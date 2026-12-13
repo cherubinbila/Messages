@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.util.Log
 import org.fossify.commons.extensions.getCompressionFormat
 import org.fossify.commons.extensions.getMyFileUri
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -89,6 +90,7 @@ class ImageCompressor(private val context: Context) {
                 callback.invoke(null)
             } catch (e: OutOfMemoryError) {
                 // an Error would crash the app, report it like any other compression failure
+                Log.w(TAG, "Not enough memory to compress the image", e)
                 callback.invoke(null)
             }
         }
@@ -185,5 +187,6 @@ class ImageCompressor(private val context: Context) {
 
     companion object {
         private const val MAX_DECODED_SIZE = 2048
+        private const val TAG = "ImageCompressor"
     }
 }

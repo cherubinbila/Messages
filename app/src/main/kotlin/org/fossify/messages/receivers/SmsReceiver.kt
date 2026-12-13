@@ -31,6 +31,8 @@ import org.fossify.messages.models.Message
 
 class SmsReceiver : BroadcastReceiver() {
 
+    // Catching everything is deliberate: a crash would kill the process and lose the SMS.
+    @Suppress("TooGenericExceptionCaught")
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
         val appContext = context.applicationContext
