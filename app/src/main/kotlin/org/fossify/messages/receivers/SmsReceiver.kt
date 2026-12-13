@@ -52,9 +52,8 @@ class SmsReceiver : BroadcastReceiver() {
                 if (isMessageFilteredOut(appContext, body)) return@ensureBackgroundThread
                 if (appContext.isNumberBlocked(address)) return@ensureBackgroundThread
                 if (appContext.baseConfig.blockUnknownNumbers) {
-                    val privateCursor =
-                        appContext.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-                    val result = SimpleContactsHelper(appContext).existsSync(address, privateCursor)
+                    val result = appContext.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+                        .use { SimpleContactsHelper(appContext).existsSync(address, it) }
                     if (result == ContactLookupResult.NotFound) return@ensureBackgroundThread
                 }
 
