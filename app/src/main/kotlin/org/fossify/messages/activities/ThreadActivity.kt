@@ -770,7 +770,9 @@ class ThreadActivity : SimpleActivity() {
      * For those, the text is copied to the input box and sending creates a new message.
      */
     private fun retryFailedMessage(messageId: Long) {
-        val message = messages.firstOrNull { it.id == messageId } ?: return
+        val message = messages.firstOrNull {
+            it.id == messageId && it.type == Telephony.Sms.MESSAGE_TYPE_FAILED
+        } ?: return
         if (message.type != Telephony.Sms.MESSAGE_TYPE_FAILED) {
             return
         }
@@ -789,7 +791,8 @@ class ThreadActivity : SimpleActivity() {
         // Mark it as sending right away, before the provider refresh, so a quick second tap
         // can't send the same SMS twice.
         messages = messages.map {
-            if (it.id == message.id) it.copy(type = Telephony.Sms.MESSAGE_TYPE_OUTBOX) else it
+            val isRetried = it.id == message.id && !it.isMMS
+            if (isRetried) it.copy(type = Telephony.Sms.MESSAGE_TYPE_OUTBOX) else it
         }
         val newItems = getThreadItems()
         threadItems = newItems
@@ -836,13 +839,13 @@ class ThreadActivity : SimpleActivity() {
         messagesToRemove.forEach { message ->
             val messageId = message.id
             if (message.isScheduled) {
-                deleteScheduledMessage(messageId)
+                deleteScheduledMessage(messageId, message.isMMS)
                 cancelScheduleSendPendingIntent(messageId)
             } else {
                 if (toRecycleBin) {
                     moveMessageToRecycleBin(message)
                 } else if (fromRecycleBin) {
-                    restoreMessageFromRecycleBin(messageId)
+                    restoreMessageFromRecycleBin(messageId, message.isMMS)
                 } else {
                     deleteMessage(messageId, message.isMMS)
                 }
@@ -1831,7 +1834,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun insertOrUpdateMessage(message: Message) {
         val updatedMessages = messages.toSortedMessages().toMutableList()
-        val messageIndex = updatedMessages.indexOfFirst { it.id == message.id }
+        val messageIndex = updatedMessages.indexOfFirst { it.id == message.id && it.isMMS == message.isMMS }
         if (messageIndex != -1) {
             updatedMessages[messageIndex] = message
         } else {
@@ -2011,8 +2014,9 @@ class ThreadActivity : SimpleActivity() {
                 .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
             addAll(scheduledMessages)
             if (config.useRecycleBin) {
-                val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
-                removeAll(recycledMessages)
+                val recycledIds = messagesDB.getThreadMessagesFromRecycleBin(threadId)
+                    .mapTo(HashSet()) { it.getStableId() }
+                removeAll { it.getStableId() in recycledIds }
             }
         }.toSortedMessages()
 
@@ -2071,7 +2075,7 @@ class ThreadActivity : SimpleActivity() {
             titleId = R.string.scheduled_message
         ) { any ->
             when (any as Int) {
-                TYPE_DELETE -> cancelScheduledMessageAndRefresh(message.id)
+                TYPE_DELETE -> cancelScheduledMessageAndRefresh(message)
                 TYPE_EDIT -> editScheduledMessage(message)
                 TYPE_SEND -> sendScheduledMessageNow(message)
             }
@@ -2080,7 +2084,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun sendScheduledMessageNow(message: Message) {
         messages = messages.toSortedMessages()
-            .filterNot { message.id == it.id }
+            .filterNot { message.id == it.id && message.isMMS == it.isMMS }
 
         // send the scheduled message as is, without touching the message being composed
         val addresses = participants.getAddresses()
@@ -2095,7 +2099,7 @@ class ThreadActivity : SimpleActivity() {
                 e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
             )
         }
-        cancelScheduledMessageAndRefresh(message.id)
+        cancelScheduledMessageAndRefresh(message)
     }
 
     private fun extractAttachments(message: Message) {
@@ -2116,12 +2120,14 @@ class ThreadActivity : SimpleActivity() {
         showScheduleMessageDialog()
     }
 
-    private fun cancelScheduledMessageAndRefresh(messageId: Long) {
-        messages.firstOrNull { it.id == messageId && it.isScheduled }?.attachment?.attachments?.forEach {
-            AudioPlayerManager.release(it.getUri())
-        }
+    private fun cancelScheduledMessageAndRefresh(message: Message) {
+        val messageId = message.id
+        messages.firstOrNull { it.id == messageId && it.isMMS == message.isMMS && it.isScheduled }
+            ?.attachment?.attachments?.forEach {
+                AudioPlayerManager.release(it.getUri())
+            }
         ensureBackgroundThread {
-            deleteScheduledMessage(messageId)
+            deleteScheduledMessage(messageId, message.isMMS)
             cancelScheduleSendPendingIntent(messageId)
             refreshMessages()
         }
@@ -2154,7 +2160,7 @@ class ThreadActivity : SimpleActivity() {
             setOnClickListener {
                 hideScheduleSendUi()
                 if (scheduledMessage != null) {
-                    cancelScheduledMessageAndRefresh(scheduledMessage!!.id)
+                    cancelScheduledMessageAndRefresh(scheduledMessage!!)
                     scheduledMessage = null
                 }
             }

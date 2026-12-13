@@ -30,7 +30,7 @@ import org.fossify.messages.models.RecycleBinMessage
         RecycleBinMessage::class,
         Draft::class
     ],
-    version = 12
+    version = 13
 )
 @TypeConverters(Converters::class)
 abstract class MessagesDatabase : RoomDatabase() {
@@ -69,6 +69,7 @@ abstract class MessagesDatabase : RoomDatabase() {
                             .addMigrations(MIGRATION_9_10)
                             .addMigrations(MIGRATION_10_11)
                             .addMigrations(MIGRATION_11_12)
+                            .addMigrations(MIGRATION_12_13)
                             .build()
                     }
                 }
@@ -180,6 +181,56 @@ abstract class MessagesDatabase : RoomDatabase() {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `messages` ADD COLUMN `date_sent` INTEGER NOT NULL DEFAULT 0")
             }
+        }
+
+        // SMS and MMS ids come from separate provider tables and can overlap, so both cache tables
+        // are keyed by (id, is_mms) instead of id alone.
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                migrateRecycleBinToCompositeKey(db)
+                migrateMessagesToCompositeKey(db)
+            }
+        }
+
+        private const val MESSAGES_COLUMNS = "`id`, `body`, `type`, `status`, `participants`, `date`, `read`, " +
+            "`thread_id`, `is_mms`, `attachment`, `sender_phone_number`, `sender_name`, `sender_photo_uri`, " +
+            "`subscription_id`, `is_scheduled`, `date_sent`"
+
+        private fun migrateMessagesToCompositeKey(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `messages_new` (`id` INTEGER NOT NULL, `body` TEXT NOT NULL, " +
+                    "`type` INTEGER NOT NULL, `status` INTEGER NOT NULL, `participants` TEXT NOT NULL, " +
+                    "`date` INTEGER NOT NULL, `read` INTEGER NOT NULL, `thread_id` INTEGER NOT NULL, " +
+                    "`is_mms` INTEGER NOT NULL, `attachment` TEXT, `sender_phone_number` TEXT NOT NULL, " +
+                    "`sender_name` TEXT NOT NULL, `sender_photo_uri` TEXT NOT NULL, " +
+                    "`subscription_id` INTEGER NOT NULL, `is_scheduled` INTEGER NOT NULL, " +
+                    "`date_sent` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`id`, `is_mms`))"
+            )
+            db.execSQL(
+                "INSERT OR REPLACE INTO `messages_new` ($MESSAGES_COLUMNS) SELECT $MESSAGES_COLUMNS FROM `messages`"
+            )
+            db.execSQL("DROP TABLE `messages`")
+            db.execSQL("ALTER TABLE `messages_new` RENAME TO `messages`")
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_messages_thread_id_date` " +
+                    "ON `messages` (`thread_id`, `date`)"
+            )
+        }
+
+        // The old table only knew the id; take is_mms from the cached message with that id (at most one, since
+        // messages was keyed by id), defaulting to SMS when the message is not cached.
+        private fun migrateRecycleBinToCompositeKey(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `recycle_bin_messages_new` (`id` INTEGER NOT NULL, " +
+                    "`is_mms` INTEGER NOT NULL, `deleted_ts` INTEGER NOT NULL, PRIMARY KEY(`id`, `is_mms`))"
+            )
+            db.execSQL(
+                "INSERT OR REPLACE INTO `recycle_bin_messages_new` (`id`, `is_mms`, `deleted_ts`) " +
+                    "SELECT r.`id`, COALESCE(m.`is_mms`, 0), r.`deleted_ts` FROM `recycle_bin_messages` r " +
+                    "LEFT JOIN `messages` m ON m.`id` = r.`id`"
+            )
+            db.execSQL("DROP TABLE `recycle_bin_messages`")
+            db.execSQL("ALTER TABLE `recycle_bin_messages_new` RENAME TO `recycle_bin_messages`")
         }
     }
 }

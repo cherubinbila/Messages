@@ -56,7 +56,7 @@ class ScheduledMessageReceiver : BroadcastReceiver() {
 
         // Claim the message by deleting it first: if the alarm fires twice (it is re-armed on app
         // start), only the receiver that actually deleted the row sends it.
-        if (context.messagesDB.deleteFromMessages(messageId) == 0) {
+        if (context.messagesDB.deleteFromMessages(messageId, message.isMMS) == 0) {
             return
         }
 

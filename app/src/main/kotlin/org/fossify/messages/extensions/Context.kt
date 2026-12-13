@@ -947,15 +947,15 @@ fun Context.moveMessageToRecycleBin(message: Message) {
     try {
         // recycle bin queries join with the messages table, so make sure the message is stored there
         messagesDB.insertOrIgnore(message)
-        messagesDB.insertRecycleBinEntry(RecycleBinMessage(message.id, System.currentTimeMillis()))
+        messagesDB.insertRecycleBinEntry(RecycleBinMessage(message.id, message.isMMS, System.currentTimeMillis()))
     } catch (e: Exception) {
         showErrorToast(e)
     }
 }
 
-fun Context.restoreMessageFromRecycleBin(id: Long) {
+fun Context.restoreMessageFromRecycleBin(id: Long, isMMS: Boolean) {
     try {
-        messagesDB.deleteFromRecycleBin(id)
+        messagesDB.deleteFromRecycleBin(id, isMMS)
     } catch (e: Exception) {
         showErrorToast(e)
     }
@@ -994,15 +994,15 @@ fun Context.deleteMessage(id: Long, isMMS: Boolean) {
     val selectionArgs = arrayOf(id.toString())
     try {
         contentResolver.delete(uri, selection, selectionArgs)
-        messagesDB.delete(id)
+        messagesDB.delete(id, isMMS)
     } catch (e: Exception) {
         showErrorToast(e)
     }
 }
 
-fun Context.deleteScheduledMessage(messageId: Long) {
+fun Context.deleteScheduledMessage(messageId: Long, isMMS: Boolean) {
     try {
-        messagesDB.delete(messageId)
+        messagesDB.delete(messageId, isMMS)
     } catch (e: Exception) {
         showErrorToast(e)
     }
@@ -1017,7 +1017,7 @@ fun Context.markMessageRead(id: Long, isMMS: Boolean) {
     val selection = "${Sms._ID} = ?"
     val selectionArgs = arrayOf(id.toString())
     contentResolver.update(uri, contentValues, selection, selectionArgs)
-    messagesDB.markRead(id)
+    messagesDB.markRead(id, isMMS)
 }
 
 fun Context.markThreadMessagesRead(threadId: Long) {
