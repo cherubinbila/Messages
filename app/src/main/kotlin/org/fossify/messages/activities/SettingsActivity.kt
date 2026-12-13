@@ -355,14 +355,47 @@ class SettingsActivity : SimpleActivity() {
             labelRes = org.fossify.commons.R.string.move_items_into_recycle_bin
         )
         settingsUseRecycleBinHolder.setOnClickListener {
-            settingsUseRecycleBin.toggle()
-            config.useRecycleBin = settingsUseRecycleBin.isChecked
-            updateRecycleBinButtons()
+            if (settingsUseRecycleBin.isChecked && recycleBinMessages > 0) {
+                // recycled messages still exist in the provider and would reappear once the bin is disabled
+                showEmptyRecycleBinDialog {
+                    toggleUseRecycleBin()
+                }
+            } else {
+                toggleUseRecycleBin()
+            }
         }
+    }
+
+    private fun toggleUseRecycleBin() = binding.apply {
+        settingsUseRecycleBin.toggle()
+        config.useRecycleBin = settingsUseRecycleBin.isChecked
+        updateRecycleBinButtons()
     }
 
     private fun updateRecycleBinButtons() = binding.apply {
         settingsEmptyRecycleBinHolder.beVisibleIf(config.useRecycleBin)
+    }
+
+    private fun showEmptyRecycleBinDialog(callback: () -> Unit) {
+        ConfirmationDialog(
+            activity = this,
+            message = "",
+            messageId = R.string.empty_recycle_bin_messages_confirmation,
+            positive = org.fossify.commons.R.string.yes,
+            negative = org.fossify.commons.R.string.no
+        ) {
+            ensureBackgroundThread {
+                emptyMessagesRecycleBin()
+            }
+            recycleBinMessages = 0
+            binding.settingsEmptyRecycleBinSize.text =
+                resources.getQuantityString(
+                    R.plurals.delete_messages,
+                    recycleBinMessages,
+                    recycleBinMessages
+                )
+            callback()
+        }
     }
 
     private fun setupEmptyRecycleBin() = binding.apply {
@@ -382,24 +415,7 @@ class SettingsActivity : SimpleActivity() {
             if (recycleBinMessages == 0) {
                 toast(org.fossify.commons.R.string.recycle_bin_empty)
             } else {
-                ConfirmationDialog(
-                    activity = this@SettingsActivity,
-                    message = "",
-                    messageId = R.string.empty_recycle_bin_messages_confirmation,
-                    positive = org.fossify.commons.R.string.yes,
-                    negative = org.fossify.commons.R.string.no
-                ) {
-                    ensureBackgroundThread {
-                        emptyMessagesRecycleBin()
-                    }
-                    recycleBinMessages = 0
-                    settingsEmptyRecycleBinSize.text =
-                        resources.getQuantityString(
-                            R.plurals.delete_messages,
-                            recycleBinMessages,
-                            recycleBinMessages
-                        )
-                }
+                showEmptyRecycleBinDialog {}
             }
         }
     }
