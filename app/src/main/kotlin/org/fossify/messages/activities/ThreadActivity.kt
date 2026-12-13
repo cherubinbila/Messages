@@ -226,7 +226,6 @@ class ThreadActivity : SimpleActivity() {
 
     private var isScheduledMessage: Boolean = false
     private var isGroupMessageConfirmationVisible = false
-    private var messageToResend: Long? = null
     private var scheduledMessage: Message? = null
     private lateinit var scheduledDateTime: DateTime
 
@@ -413,7 +412,6 @@ class ThreadActivity : SimpleActivity() {
         super.onActivityResult(requestCode, resultCode, resultData)
         if (resultCode != Activity.RESULT_OK) return
         val data = resultData?.data
-        messageToResend = null
 
         if (requestCode == CAPTURE_PHOTO_INTENT && capturedImageUri != null) {
             addAttachment(capturedImageUri!!)
@@ -698,8 +696,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
     /**
-     * Resends a failed SMS in place, reusing its row. Failed MMS keep the previous behaviour
-     * (text copied to the input box) since their attachments can't be resent from here.
+     * Resends a failed 1:1 SMS in place, reusing its row.
+     *
+     * Failed MMS and group SMS can't be resent in place: an MMS id may match an unrelated SMS
+     * row (separate id sequences), and a group SMS is fanned out to one row per recipient.
+     * For those, the text is copied to the input box and sending creates a new message.
      */
     private fun retryFailedMessage(messageId: Long) {
         val message = messages.firstOrNull { it.id == messageId } ?: return
@@ -707,9 +708,9 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
-        if (message.isMMS || message.body.isEmpty()) {
+        val addresses = participants.getAddresses()
+        if (message.isMMS || message.body.isEmpty() || addresses.size > 1) {
             binding.messageHolder.threadTypeMessage.setText(message.body)
-            messageToResend = message.id
             return
         }
 
@@ -730,7 +731,7 @@ class ThreadActivity : SimpleActivity() {
         refreshedSinceSent = false
         sendMessageCompat(
             text = message.body,
-            addresses = participants.getAddresses(),
+            addresses = addresses,
             subId = subscriptionId,
             attachments = emptyList(),
             messageId = message.id
@@ -928,7 +929,6 @@ class ThreadActivity : SimpleActivity() {
 
             threadSendMessage.isClickable = false
             threadTypeMessage.onTextChangeListener {
-                messageToResend = null
                 checkSendMessageAvailability()
                 val messageString = if (config.useSimpleCharacters) {
                     it.normalizeString()
@@ -1726,7 +1726,7 @@ class ThreadActivity : SimpleActivity() {
 
         try {
             refreshedSinceSent = false
-            sendMessageCompat(text, addresses, subscriptionId, attachments, messageToResend)
+            sendMessageCompat(text, addresses, subscriptionId, attachments)
             ensureBackgroundThread {
                 val existingMessages = messages.toSortedMessages()
                 val messages = getMessages(threadId, limit = maxOf(1, attachments.size))
