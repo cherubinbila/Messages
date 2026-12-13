@@ -959,10 +959,9 @@ class ThreadActivity : SimpleActivity() {
             }
 
             if (intent.extras?.containsKey(THREAD_ATTACHMENT_URI) == true) {
-                val uri = intent.getStringExtra(THREAD_ATTACHMENT_URI)!!.toUri()
-                addAttachment(uri)
+                intent.getStringExtra(THREAD_ATTACHMENT_URI)?.toUri()?.let { addAttachment(it) }
             } else if (intent.extras?.containsKey(THREAD_ATTACHMENT_URIS) == true) {
-                (intent.getSerializableExtra(THREAD_ATTACHMENT_URIS) as? ArrayList<Uri>)?.forEach {
+                (intent.getSerializableExtra(THREAD_ATTACHMENT_URIS) as? ArrayList<Uri?>)?.filterNotNull()?.forEach {
                     addAttachment(it)
                 }
             }
