@@ -84,6 +84,9 @@
     <string name="lock_screen_visibility">Visibilité des notifications sur l\'écran de verrouillage</string>
     <string name="sender_and_message">Expéditeur et message</string>
     <string name="sender_only">Expéditeur uniquement</string>
+    <string name="copy_code">Copier le code</string>
+    <string name="code">Code</string>
+    <string name="code_copied">Code copié</string>
     <string name="enable_delivery_reports">Activer les accusés de réception</string>
     <string name="smsc">Centre de messagerie SMS</string>
     <string name="smsc_sim_default">Celui de la SIM</string>

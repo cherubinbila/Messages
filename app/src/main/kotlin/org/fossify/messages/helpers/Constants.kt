@@ -55,6 +55,7 @@ const val CUSTOM_SMSC_PREFIX = "custom_smsc_"
 
 private const val PATH = "org.fossify.org.fossify.messages.action."
 const val MARK_AS_READ = PATH + "mark_as_read"
+const val OTP_CODE = "otp_code"
 const val REPLY = PATH + "reply"
 
 // view types for the thread list view

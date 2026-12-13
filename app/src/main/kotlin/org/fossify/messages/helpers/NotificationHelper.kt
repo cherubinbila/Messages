@@ -24,6 +24,7 @@ import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.shortcutHelper
 import org.fossify.messages.messaging.isShortCodeWithLetters
+import org.fossify.messages.receivers.CopyCodeReceiver
 import org.fossify.messages.receivers.DeleteSmsReceiver
 import org.fossify.messages.receivers.DirectReplyReceiver
 import org.fossify.messages.receivers.MarkAsReadReceiver
@@ -156,6 +157,8 @@ class NotificationHelper(private val context: Context) {
             addExtras(shownMessageIds)
         }
 
+        getCopyCodeAction(body, threadId, notificationId)?.let { builder.addAction(it) }
+
         if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
             builder.addAction(replyAction)
         }
@@ -189,6 +192,30 @@ class NotificationHelper(private val context: Context) {
                 context.shortcutHelper.reportReceiveMessageUsage(threadId)
             }
         }
+    }
+
+    /** A "Copy code" action when [body] is a verification message, put first so it stays visible. */
+    private fun getCopyCodeAction(
+        body: String,
+        threadId: Long,
+        notificationId: Int,
+    ): NotificationCompat.Action? {
+        val code = OtpCodeDetector.findCode(body) ?: return null
+        val intent = Intent(context, CopyCodeReceiver::class.java).apply {
+            putExtra(THREAD_ID, threadId)
+            putExtra(OTP_CODE, code)
+        }
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            notificationId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Action.Builder(
+            org.fossify.commons.R.drawable.ic_copy_vector,
+            context.getString(R.string.copy_code),
+            pendingIntent
+        ).build()
     }
 
     @SuppressLint("NewApi")

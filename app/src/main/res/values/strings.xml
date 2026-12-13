@@ -111,6 +111,9 @@
     <string name="lock_screen_visibility">Lock screen notification visibility</string>
     <string name="sender_and_message">Sender and message</string>
     <string name="sender_only">Sender only</string>
+    <string name="copy_code">Copy code</string>
+    <string name="code">Code</string>
+    <string name="code_copied">Code copied</string>
     <string name="enable_delivery_reports">Enable delivery reports</string>
     <string name="smsc">SMS service center</string>
     <string name="smsc_sim_default">Default of the SIM</string>

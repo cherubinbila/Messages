@@ -225,6 +225,11 @@
             android:exported="false" />
 
         <receiver
+            android:name=".receivers.CopyCodeReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
             android:name=".receivers.DirectReplyReceiver"
             android:enabled="true"
             android:exported="false" />
