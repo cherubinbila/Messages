@@ -108,6 +108,8 @@
     <string name="conversation_archived">Conversation archivée</string>
     <string name="conversation_unarchived">Conversation désarchivée</string>
     <string name="conversation_deleted">Conversation supprimée</string>
+    <string name="replying_to">Réponse à %s</string>
+    <string name="cancel_reply">Annuler la réponse</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

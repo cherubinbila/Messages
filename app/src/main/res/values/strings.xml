@@ -135,6 +135,8 @@
     <string name="conversation_archived">Conversation archived</string>
     <string name="conversation_unarchived">Conversation unarchived</string>
     <string name="conversation_deleted">Conversation deleted</string>
+    <string name="replying_to">Replying to %s</string>
+    <string name="cancel_reply">Cancel the reply</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

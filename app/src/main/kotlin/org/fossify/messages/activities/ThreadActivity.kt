@@ -47,6 +47,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.documentfile.provider.DocumentFile
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
@@ -106,6 +107,7 @@ import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
 import org.fossify.messages.adapters.AttachmentsAdapter
 import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
+import org.fossify.messages.adapters.MessageSwipeToReply
 import org.fossify.messages.adapters.ThreadAdapter
 import org.fossify.messages.databinding.ActivityThreadBinding
 import org.fossify.messages.databinding.ItemSelectedContactBinding
@@ -210,6 +212,7 @@ import java.io.File
 
 class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
+    private var replyQuote: String? = null
     private var currentSIMCardIndex = 0
     @Volatile
     private var isActivityVisible = false
@@ -675,6 +678,8 @@ class ThreadActivity : SimpleActivity() {
             )
 
             binding.threadMessagesList.adapter = currAdapter
+            ItemTouchHelper(MessageSwipeToReply(this, currAdapter) { startReply(it) })
+                .attachToRecyclerView(binding.threadMessagesList)
         }
         return currAdapter as ThreadAdapter
     }
@@ -1833,7 +1838,7 @@ class ThreadActivity : SimpleActivity() {
         }
         scrollToBottom()
 
-        text = removeDiacriticsIfNeeded(text)
+        text = removeDiacriticsIfNeeded(addReplyQuote(text))
 
         val subscriptionId = availableSIMCards.getOrNull(currentSIMCardIndex)?.subscriptionId
             ?: SmsManager.getDefaultSmsSubscriptionId()
@@ -1940,8 +1945,48 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    /** Starts a reply that quotes [message], after a swipe on it. */
+    private fun startReply(message: Message) {
+        val excerpt = getReplyExcerpt(message.body)
+        replyQuote = excerpt
+        binding.messageHolder.apply {
+            val sender = if (message.isReceivedMessage()) message.senderName else getString(R.string.me)
+            replyTitle.text = getString(R.string.replying_to, sender)
+            replyTitle.setTextColor(getProperPrimaryColor())
+            replyExcerpt.text = excerpt
+            replyExcerpt.setTextColor(getProperTextColor())
+            replyIcon.applyColorFilter(getProperTextColor())
+            cancelReply.applyColorFilter(getProperTextColor())
+            cancelReply.setOnClickListener { cancelReply() }
+            replyHolder.beVisible()
+            threadTypeMessage.requestFocus()
+            showKeyboard(threadTypeMessage)
+        }
+    }
+
+    private fun cancelReply() {
+        replyQuote = null
+        binding.messageHolder.replyHolder.beGone()
+    }
+
+    // SMS can't carry a real reply, so the quoted text goes first, on its own line
+    private fun addReplyQuote(text: String): String {
+        val quote = replyQuote ?: return text
+        return "« $quote »\n$text"
+    }
+
+    private fun getReplyExcerpt(body: String): String {
+        val oneLine = body.replace(Regex("\\s+"), " ").trim()
+        return if (oneLine.length > MAX_REPLY_EXCERPT_LENGTH) {
+            oneLine.take(MAX_REPLY_EXCERPT_LENGTH).trimEnd() + "…"
+        } else {
+            oneLine
+        }
+    }
+
     private fun clearCurrentMessage() {
         binding.messageHolder.threadTypeMessage.setText("")
+        cancelReply()
         getAttachmentsAdapter()?.clear()
         checkSendMessageAvailability()
     }
@@ -2521,6 +2566,7 @@ class ThreadActivity : SimpleActivity() {
         private const val MIN_DATE_TIME_DIFF_SECS = 300
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 3
         private const val SCROLL_TO_BOTTOM_TOLERANCE = 2
+        private const val MAX_REPLY_EXCERPT_LENGTH = 60
         private const val MAX_SCROLL_BADGE_COUNT = 99
         private const val PREFETCH_THRESHOLD = 45
         private const val CAPTURED_IMAGE_URI = "captured_image_uri"

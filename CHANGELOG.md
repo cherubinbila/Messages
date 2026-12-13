@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automatic backups of all messages to a chosen folder, every day or every week
 - Reactions sent as text, such as iPhone tapbacks ("Liked “…”"), are shown as emojis under the message they react to
 - Messages made of 1 to 3 emojis are shown larger, without a bubble
+- Swipe a conversation to archive, delete or mark it read, with "Undo"; the action of each direction is chosen in the settings
+- Swipe a message to the right to reply to it with a quote
 
 ## [1.11.0] - 2026-12-13
 ### Added

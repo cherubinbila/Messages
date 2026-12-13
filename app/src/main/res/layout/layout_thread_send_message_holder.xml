@@ -6,6 +6,71 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
+    <LinearLayout
+        android:id="@+id/reply_holder"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/normal_margin"
+        android:layout_marginTop="@dimen/medium_margin"
+        android:layout_marginEnd="@dimen/medium_margin"
+        android:background="@drawable/section_holder_stroke"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/scheduled_message_holder"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/reply_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/medium_margin"
+            android:paddingEnd="@dimen/small_margin"
+            android:src="@drawable/ic_reply_vector"
+            tools:ignore="ContentDescription" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/small_margin">
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/reply_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="@dimen/smaller_text_size"
+                android:textStyle="bold"
+                tools:text="Replying to Alice" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/reply_excerpt"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textSize="@dimen/middle_text_size"
+                tools:text="See you tomorrow at 8?" />
+
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/cancel_reply"
+            android:layout_width="@dimen/normal_icon_size"
+            android:layout_height="@dimen/normal_icon_size"
+            android:background="?selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cancel_reply"
+            android:padding="@dimen/normal_margin"
+            android:src="@drawable/ic_cross_vector" />
+
+    </LinearLayout>
+
     <RelativeLayout
         android:id="@+id/scheduled_message_holder"
         android:layout_width="0dp"
@@ -19,7 +84,7 @@
         app:layout_constraintBottom_toTopOf="@id/thread_attachments_recyclerview"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/reply_holder"
         app:layout_goneMarginBottom="@dimen/medium_margin"
         tools:visibility="visible">
 

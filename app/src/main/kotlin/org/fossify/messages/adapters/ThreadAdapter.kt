@@ -412,6 +412,8 @@ class ThreadAdapter(
         }
     }
 
+    fun isSelecting() = actModeCallback.isSelectable
+
     /** Selection mode and the release of a long press keep their own meaning over links. */
     private fun onLinkClicked(link: MessageLinkSpan, view: View) {
         if (actMode == null && !wasLinkLongPressed) {
