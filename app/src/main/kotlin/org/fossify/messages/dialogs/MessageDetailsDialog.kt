@@ -23,6 +23,9 @@ class MessageDetailsDialog(val activity: BaseSimpleActivity, val message: Messag
         if (availableSIMs.count() > 1) {
             addProperty(R.string.message_details_sim, message.getSIM(availableSIMs))
         }
+        if (message.isReceivedMessage() && message.dateSent > 0) {
+            addProperty(R.string.message_details_sent_at, formatDateTime(message.dateSent))
+        }
         addProperty(message.getSentOrReceivedAtLabel(), message.getSentOrReceivedAt())
 
         activity.getAlertDialogBuilder()
@@ -71,7 +74,10 @@ class MessageDetailsDialog(val activity: BaseSimpleActivity, val message: Messag
         }
     }
 
-    private fun Message.getSentOrReceivedAt(): String {
-        return DateTime(date * 1000L).toString("${activity.config.dateFormat} ${activity.getTimeFormatWithSeconds()}")
+    private fun Message.getSentOrReceivedAt(): String = formatDateTime(date)
+
+    private fun formatDateTime(seconds: Int): String {
+        val format = "${activity.config.dateFormat} ${activity.getTimeFormatWithSeconds()}"
+        return DateTime(seconds * 1000L).toString(format)
     }
 }

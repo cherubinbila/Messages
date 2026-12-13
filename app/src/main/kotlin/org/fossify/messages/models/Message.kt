@@ -29,7 +29,9 @@ data class Message(
     @ColumnInfo(name = "sender_name") var senderName: String,
     @ColumnInfo(name = "sender_photo_uri") val senderPhotoUri: String,
     @ColumnInfo(name = "subscription_id") var subscriptionId: Int,
-    @ColumnInfo(name = "is_scheduled") var isScheduled: Boolean = false
+    @ColumnInfo(name = "is_scheduled") var isScheduled: Boolean = false,
+    // seconds; when the sender sent a received message (SMS center timestamp), 0 if unknown
+    @ColumnInfo(name = "date_sent", defaultValue = "0") val dateSent: Int = 0
 ) : ThreadItem() {
 
     fun isReceivedMessage() = type == Telephony.Sms.MESSAGE_TYPE_INBOX

@@ -44,6 +44,8 @@ class SmsReceiver : BroadcastReceiver() {
                 val subject = parts.last().pseudoSubject.orEmpty()
                 val status = parts.last().status
                 val body = buildString { parts.forEach { append(it.messageBody.orEmpty()) } }
+                // when the SMS center got the message from the sender, i.e. when it was sent
+                val dateSent = parts.first().timestampMillis
 
                 if (isMessageFilteredOut(appContext, body)) return@ensureBackgroundThread
                 if (appContext.isNumberBlocked(address)) return@ensureBackgroundThread
@@ -64,6 +66,7 @@ class SmsReceiver : BroadcastReceiver() {
                     subject = subject,
                     body = body,
                     date = date,
+                    dateSent = dateSent,
                     threadId = threadId,
                     subscriptionId = subscriptionId,
                     status = status
@@ -80,6 +83,7 @@ class SmsReceiver : BroadcastReceiver() {
         subject: String,
         body: String,
         date: Long,
+        dateSent: Long,
         read: Int = 0,
         threadId: Long,
         type: Int = Telephony.Sms.MESSAGE_TYPE_INBOX,
@@ -97,7 +101,8 @@ class SmsReceiver : BroadcastReceiver() {
             read = read,
             threadId = threadId,
             type = type,
-            subscriptionId = subscriptionId
+            subscriptionId = subscriptionId,
+            dateSent = dateSent
         )
 
         context.getConversations(threadId).firstOrNull()?.let { conv ->
@@ -132,7 +137,8 @@ class SmsReceiver : BroadcastReceiver() {
             senderPhoneNumber = address,
             senderName = senderName,
             senderPhotoUri = photoUri,
-            subscriptionId = subscriptionId
+            subscriptionId = subscriptionId,
+            dateSent = (dateSent / 1000).toInt()
         )
 
         context.messagesDB.insertOrUpdate(message)

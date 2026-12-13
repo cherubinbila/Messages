@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Received messages show when they were sent if it differs from when they arrived ([#56])
+
 ### Changed
 - Every message now shows its time, and sent messages keep their sent/delivered ticks
 
@@ -260,6 +263,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#41]: https://github.com/FossifyOrg/Messages/issues/41
 [#45]: https://github.com/FossifyOrg/Messages/issues/45
 [#52]: https://github.com/FossifyOrg/Messages/issues/52
+[#56]: https://github.com/FossifyOrg/Messages/issues/56
 [#70]: https://github.com/FossifyOrg/Messages/issues/70
 [#75]: https://github.com/FossifyOrg/Messages/issues/75
 [#82]: https://github.com/FossifyOrg/Messages/issues/82

@@ -106,6 +106,7 @@ class ThreadAdapter(
     companion object {
         private const val MAX_MEDIA_HEIGHT_RATIO = 3
         private const val MESSAGE_INFO_TEXT_SCALE = 0.75f
+        private const val MIN_SHOWN_SENT_DELAY_SECS = 60
         private const val SIM_BITS = 21
         private const val SIM_MASK = (1L shl SIM_BITS) - 1
     }
@@ -430,7 +431,7 @@ class ThreadAdapter(
                 }
             }
 
-            text = DateTime(message.millis()).toString(activity.getTimeFormat())
+            text = getMessageInfoText(message)
             setTextColor(textColor)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * MESSAGE_INFO_TEXT_SCALE)
 
@@ -442,6 +443,27 @@ class ThreadAdapter(
             }
             setCompoundDrawables(null, null, statusIcon, null)
         }
+    }
+
+    /**
+     * The message time. For a received message that the sender sent noticeably earlier (e.g. while
+     * this phone was off), the time it was sent is added: "14:30 · sent at 14:02".
+     */
+    private fun getMessageInfoText(message: Message): String {
+        val time = DateTime(message.millis()).toString(activity.getTimeFormat())
+        val sentDelay = message.date - message.dateSent
+        if (!message.isReceivedMessage() || message.dateSent <= 0 || sentDelay < MIN_SHOWN_SENT_DELAY_SECS) {
+            return time
+        }
+
+        val sent = DateTime(message.dateSent * 1000L)
+        val sentText = if (sent.withTimeAtStartOfDay() == DateTime(message.millis()).withTimeAtStartOfDay()) {
+            activity.getString(R.string.message_sent_at_time, sent.toString(activity.getTimeFormat()))
+        } else {
+            val format = "${activity.config.dateFormat} ${activity.getTimeFormat()}"
+            activity.getString(R.string.message_sent_on_date, sent.toString(format))
+        }
+        return "$time · $sentText"
     }
 
     private fun getSentStatusIcon(message: Message): Int? {
