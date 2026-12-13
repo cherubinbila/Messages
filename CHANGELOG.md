@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Fixed sent SMS sometimes shown as failed even though they were delivered ([#220])
 
 ## [1.10.3] - 2026-11-09
 ### Changed
@@ -271,6 +273,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#185]: https://github.com/FossifyOrg/Messages/issues/185
 [#209]: https://github.com/FossifyOrg/Messages/issues/209
 [#217]: https://github.com/FossifyOrg/Messages/issues/217
+[#220]: https://github.com/FossifyOrg/Messages/issues/220
 [#225]: https://github.com/FossifyOrg/Messages/issues/225
 [#234]: https://github.com/FossifyOrg/Messages/issues/234
 [#243]: https://github.com/FossifyOrg/Messages/issues/243

@@ -65,6 +65,9 @@ interface MessagesDao {
     @Query("UPDATE messages SET type = :type WHERE id = :id")
     fun updateType(id: Long, type: Int): Int
 
+    @Query("UPDATE messages SET type = :type WHERE id = :id AND type != :excludedType")
+    fun updateTypeUnless(id: Long, type: Int, excludedType: Int): Int
+
     @Query("UPDATE messages SET status = :status WHERE id = :id")
     fun updateStatus(id: Long, status: Int): Int
 

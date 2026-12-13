@@ -119,31 +119,43 @@ class MessagingUtils(val context: Context) {
         }
     }
 
-    fun updateSmsMessageSendingStatus(messageUri: Uri?, type: Int) {
+    /**
+     * @param keepFailed when true, a message already marked as failed is left untouched. Used for
+     * per-part "sent" callbacks of multipart SMS, which can arrive in any order: one failed part
+     * must not be overwritten by a later successful one.
+     */
+    fun updateSmsMessageSendingStatus(messageUri: Uri?, type: Int, keepFailed: Boolean = false) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(Sms.Outbox.TYPE, type)
         }
 
+        val keepFailedSelection = if (keepFailed) "${Sms.TYPE} != ?" else null
+        val keepFailedArgs = if (keepFailed) arrayOf(Sms.MESSAGE_TYPE_FAILED.toString()) else null
+
         try {
             if (messageUri != null) {
-                resolver.update(messageUri, values, null, null)
+                resolver.update(messageUri, values, keepFailedSelection, keepFailedArgs)
             } else {
-                // mark latest sms as sent, need to check if this is still necessary (or reliable)
-                // as this was taken from android-smsmms. The messageUri shouldn't be null anyway
-                val cursor = resolver.query(Sms.Outbox.CONTENT_URI, null, null, null, null)
-                cursor?.use {
-                    if (cursor.moveToFirst()) {
-                        @SuppressLint("Range")
-                        val id = cursor.getString(cursor.getColumnIndex(Sms.Outbox._ID))
-                        val selection = "${Sms._ID} = ?"
-                        val selectionArgs = arrayOf(id.toString())
-                        resolver.update(Sms.Outbox.CONTENT_URI, values, selection, selectionArgs)
-                    }
-                }
+                updateLatestOutboxMessage(values)
             }
         } catch (e: Exception) {
             context.showErrorToast(e)
+        }
+    }
+
+    // mark latest sms as sent, need to check if this is still necessary (or reliable)
+    // as this was taken from android-smsmms. The messageUri shouldn't be null anyway
+    private fun updateLatestOutboxMessage(values: ContentValues) {
+        val resolver = context.contentResolver
+        resolver.query(Sms.Outbox.CONTENT_URI, null, null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                @SuppressLint("Range")
+                val id = cursor.getString(cursor.getColumnIndex(Sms.Outbox._ID))
+                val selection = "${Sms._ID} = ?"
+                val selectionArgs = arrayOf(id.toString())
+                resolver.update(Sms.Outbox.CONTENT_URI, values, selection, selectionArgs)
+            }
         }
     }
 
