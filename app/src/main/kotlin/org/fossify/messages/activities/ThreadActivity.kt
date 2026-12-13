@@ -690,11 +690,41 @@ class ThreadActivity : SimpleActivity() {
     private fun handleItemClick(any: Any) {
         when {
             any is Message && any.isScheduled -> showScheduledMessageInfo(any)
-            any is ThreadError -> {
-                binding.messageHolder.threadTypeMessage.setText(any.messageText)
-                messageToResend = any.messageId
-            }
+            any is Message && any.type == Telephony.Sms.MESSAGE_TYPE_FAILED -> retryFailedMessage(any.id)
+            any is ThreadError -> retryFailedMessage(any.messageId)
         }
+    }
+
+    /**
+     * Resends a failed SMS in place, reusing its row. Failed MMS keep the previous behaviour
+     * (text copied to the input box) since their attachments can't be resent from here.
+     */
+    private fun retryFailedMessage(messageId: Long) {
+        val message = messages.firstOrNull { it.id == messageId } ?: return
+        if (message.type != Telephony.Sms.MESSAGE_TYPE_FAILED) {
+            return
+        }
+
+        if (message.isMMS || message.body.isEmpty()) {
+            binding.messageHolder.threadTypeMessage.setText(message.body)
+            messageToResend = message.id
+            return
+        }
+
+        val subscriptionId = availableSIMCards
+            .firstOrNull { it.subscriptionId == message.subscriptionId }?.subscriptionId
+            ?: availableSIMCards.getOrNull(currentSIMCardIndex)?.subscriptionId
+            ?: SmsManager.getDefaultSmsSubscriptionId()
+
+        refreshedSinceSent = false
+        sendMessageCompat(
+            text = message.body,
+            addresses = participants.getAddresses(),
+            subId = subscriptionId,
+            attachments = emptyList(),
+            messageId = message.id
+        )
+        refreshMessages()
     }
 
     private fun deleteMessages(
