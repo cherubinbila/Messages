@@ -158,6 +158,7 @@ class MessagesImporter(private val activity: SimpleActivity) {
                         messagesFailed++
                     }
                 }
+                messageWriter.fixConversationDates()
                 refreshConversations()
             }
             when {
@@ -176,12 +177,13 @@ class MessagesImporter(private val activity: SimpleActivity) {
     private fun XmlPullParser.readSms(): SmsBackup {
         require(XmlPullParser.START_TAG, null, "sms")
 
+        val date = getAttributeValue(null, "date").toLong()
         return SmsBackup(
             subscriptionId = 0,
             address = getAttributeValue(null, "address"),
             body = getAttributeValue(null, "body"),
-            date = getAttributeValue(null, "date").toLong(),
-            dateSent = getAttributeValue(null, "date").toLong(),
+            date = date,
+            dateSent = readDateSent(fallback = date),
             locked = getAttributeValue(null, "locked").toInt(),
             protocol = getAttributeValue(null, "protocol"),
             read = getAttributeValue(null, "read").toInt(),
@@ -189,6 +191,11 @@ class MessagesImporter(private val activity: SimpleActivity) {
             type = getAttributeValue(null, "type").toInt(),
             serviceCenter = getAttributeValue(null, "service_center")
         )
+    }
+
+    private fun XmlPullParser.readDateSent(fallback: Long): Long {
+        val dateSent = getAttributeValue(null, "date_sent")?.toLongOrNull() ?: 0L
+        return if (dateSent > 0L) dateSent else fallback
     }
 
     private fun XmlPullParser.skip() {
