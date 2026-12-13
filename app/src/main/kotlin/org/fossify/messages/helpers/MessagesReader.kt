@@ -8,7 +8,7 @@ import android.provider.Telephony.Sms
 import android.util.Base64
 import org.fossify.commons.extensions.getIntValue
 import org.fossify.commons.extensions.getLongValue
-import org.fossify.commons.extensions.getStringValue
+import org.fossify.commons.extensions.getStringValueOr
 import org.fossify.commons.extensions.getStringValueOrNull
 import org.fossify.commons.extensions.queryCursor
 import org.fossify.commons.helpers.isQPlus
@@ -66,7 +66,7 @@ class MessagesReader(private val context: Context) {
                 selectionArgs = arrayOf(threadId)
             ) { cursor ->
                 val subscriptionId = cursor.getLongValue(Sms.SUBSCRIPTION_ID)
-                val address = cursor.getStringValue(Sms.ADDRESS)
+                val address = cursor.getStringValueOr(Sms.ADDRESS, "")
                 val body = cursor.getStringValueOrNull(Sms.BODY)
                 val date = cursor.getLongValue(Sms.DATE)
                 val dateSent = cursor.getLongValue(Sms.DATE_SENT)
@@ -210,7 +210,8 @@ class MessagesReader(private val context: Context) {
             val charset = cursor.getStringValueOrNull(Mms.Part.CHARSET)
             val contentId = cursor.getStringValueOrNull(Mms.Part.CONTENT_ID)
             val contentLocation = cursor.getStringValueOrNull(Mms.Part.CONTENT_LOCATION)
-            val contentType = cursor.getStringValue(Mms.Part.CONTENT_TYPE)
+            // skip broken parts without a content type instead of aborting the whole cursor
+            val contentType = cursor.getStringValueOrNull(Mms.Part.CONTENT_TYPE) ?: return@queryCursor
             val ctStart = cursor.getStringValueOrNull(Mms.Part.CT_START)
             val ctType = cursor.getStringValueOrNull(Mms.Part.CT_TYPE)
             val filename = cursor.getStringValueOrNull(Mms.Part.FILENAME)
@@ -281,7 +282,7 @@ class MessagesReader(private val context: Context) {
         val selection = "${Mms.Addr.MSG_ID}= ?"
         val selectionArgs = arrayOf(messageId.toString())
         context.queryCursor(uri, projection, selection, selectionArgs) { cursor ->
-            val address = cursor.getStringValue(Mms.Addr.ADDRESS)
+            val address = cursor.getStringValueOr(Mms.Addr.ADDRESS, "")
             val type = cursor.getIntValue(Mms.Addr.TYPE)
             val charset = cursor.getIntValue(Mms.Addr.CHARSET)
             addresses.add(MmsAddress(address, type, charset))
