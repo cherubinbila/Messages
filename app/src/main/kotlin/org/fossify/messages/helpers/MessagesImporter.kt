@@ -28,6 +28,7 @@ class MessagesImporter(private val activity: SimpleActivity) {
     private var messagesImported = 0
     private var messagesFailed = 0
 
+    /** Must be called on a background thread; UI work is posted back to the main thread. */
     fun importMessages(uri: Uri) {
         try {
             val fileType = activity.contentResolver.getType(uri).orEmpty()
@@ -70,7 +71,11 @@ class MessagesImporter(private val activity: SimpleActivity) {
                 deserializedList
             }
 
-            ImportMessagesDialog(activity, messages)
+            activity.runOnUiThread {
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    ImportMessagesDialog(activity, messages)
+                }
+            }
         } catch (_: SerializationException) {
             activity.toast(org.fossify.commons.R.string.invalid_file_format)
         } catch (_: IllegalArgumentException) {
