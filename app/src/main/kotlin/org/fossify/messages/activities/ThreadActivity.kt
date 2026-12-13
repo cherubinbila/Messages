@@ -1871,7 +1871,7 @@ class ThreadActivity : SimpleActivity() {
         val providerParticipantsChanged = reconcileProviderParticipants()
         val newThreadId = getThreadId(participants.getAddresses().toSet())
         val newMessages = getMessages(newThreadId, includeScheduledMessages = false)
-        if (messageSnapshot.isNotEmpty() && messageSnapshot.all { it.isScheduled } && newMessages.isNotEmpty()) {
+        if (shouldMoveToRealThread(messageSnapshot, newThreadId, newMessages)) {
             // update scheduled messages with real thread id
             threadId = newThreadId
             updateScheduledMessagesThreadId(
@@ -1902,6 +1902,19 @@ class ThreadActivity : SimpleActivity() {
             }
             setupSIMSelector()
         }
+    }
+
+    private fun shouldMoveToRealThread(
+        messageSnapshot: List<Message>,
+        newThreadId: Long,
+        newMessages: List<Message>
+    ): Boolean {
+        if (newMessages.isEmpty() || messageSnapshot.any { !it.isScheduled }) {
+            return false
+        }
+
+        // the snapshot is empty when the last scheduled message of a temporary thread was just sent
+        return messageSnapshot.isNotEmpty() || newThreadId != threadId
     }
 
     private fun isMmsMessage(text: String): Boolean {
