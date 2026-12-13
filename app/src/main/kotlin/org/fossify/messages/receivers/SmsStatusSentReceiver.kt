@@ -83,11 +83,11 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
             if (ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 return@post
             }
-            val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
             ensureBackgroundThread {
                 val address = context.getMessageRecipientAddress(messageId)
                 val threadId = context.getThreadId(address)
-                val recipientName = context.getNameFromAddress(address, privateCursor)
+                val recipientName = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+                    .use { context.getNameFromAddress(address, it) }
                 context.notificationHelper.showSendingFailedNotification(recipientName, threadId, messageId)
             }
         }
