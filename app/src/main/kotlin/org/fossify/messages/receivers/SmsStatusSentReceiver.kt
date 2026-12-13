@@ -23,6 +23,10 @@ import org.fossify.messages.helpers.refreshMessages
 /** Handles updating databases and states when a SMS message is sent. */
 class SmsStatusSentReceiver : SendStatusReceiver() {
 
+    // Multipart SMS get one callback per part. Only the first failed part of a send attempt
+    // reports the error, so a 4-part SMS doesn't show 4 toasts and 4 notifications.
+    private var isAlreadyFailed = false
+
     override fun updateAndroidDatabase(context: Context, intent: Intent, receiverResultCode: Int) {
         val messageUri: Uri? = intent.data
         val messagingUtils = context.messagingUtils
@@ -30,9 +34,14 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
         val type = if (receiverResultCode == Activity.RESULT_OK) {
             Sms.MESSAGE_TYPE_SENT
         } else {
+            isAlreadyFailed = messagingUtils.isSmsMessageFailed(messageUri)
             Sms.MESSAGE_TYPE_FAILED
         }
         messagingUtils.updateSmsMessageSendingStatus(messageUri, type)
+        if (isAlreadyFailed) {
+            return
+        }
+
         messagingUtils.maybeShowErrorToast(
             resultCode = receiverResultCode,
             errorCode = intent.getIntExtra(EXTRA_ERROR_CODE, NO_ERROR_CODE),
@@ -48,7 +57,9 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
                 val type = if (receiverResultCode == Activity.RESULT_OK) {
                     Sms.MESSAGE_TYPE_SENT
                 } else {
-                    showSendingFailedNotification(context, messageId)
+                    if (!isAlreadyFailed) {
+                        showSendingFailedNotification(context, messageId)
+                    }
                     Sms.MESSAGE_TYPE_FAILED
                 }
 
@@ -69,7 +80,7 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
                 val address = context.getMessageRecipientAddress(messageId)
                 val threadId = context.getThreadId(address)
                 val recipientName = context.getNameFromAddress(address, privateCursor)
-                context.notificationHelper.showSendingFailedNotification(recipientName, threadId)
+                context.notificationHelper.showSendingFailedNotification(recipientName, threadId, messageId)
             }
         }
     }

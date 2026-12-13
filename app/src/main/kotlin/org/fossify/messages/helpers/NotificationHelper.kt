@@ -189,7 +189,7 @@ class NotificationHelper(private val context: Context) {
     }
 
     @SuppressLint("NewApi")
-    fun showSendingFailedNotification(recipientName: String, threadId: Long) {
+    fun showSendingFailedNotification(recipientName: String, threadId: Long, messageId: Long) {
         val hasCustomNotifications =
             context.config.customNotifications.contains(threadId.toString())
         val notificationChannelId =
@@ -198,7 +198,9 @@ class NotificationHelper(private val context: Context) {
             createChannel(notificationChannelId, context.getString(R.string.message_not_sent_short))
         }
 
-        val notificationId = generateRandomId().hashCode()
+        // One notification per failed message: a repeated failure updates it instead of
+        // stacking a new one.
+        val notificationId = "sending_failed_$messageId".hashCode()
         val intent = Intent(context, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, threadId)
         }
@@ -224,6 +226,7 @@ class NotificationHelper(private val context: Context) {
             .setDefaults(Notification.DEFAULT_LIGHTS)
             .setCategory(Notification.CATEGORY_MESSAGE)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(true)
             .setChannelId(notificationChannelId)
 
         notificationManager.notify(notificationId, builder.build())
