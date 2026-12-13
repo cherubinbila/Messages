@@ -716,6 +716,15 @@ class ThreadActivity : SimpleActivity() {
             ?: availableSIMCards.getOrNull(currentSIMCardIndex)?.subscriptionId
             ?: SmsManager.getDefaultSmsSubscriptionId()
 
+        // Mark it as sending right away, before the provider refresh, so a quick second tap
+        // can't send the same SMS twice.
+        messages = messages.map {
+            if (it.id == message.id) it.copy(type = Telephony.Sms.MESSAGE_TYPE_OUTBOX) else it
+        }
+        val newItems = getThreadItems()
+        threadItems = newItems
+        getOrCreateThreadAdapter().updateMessages(newItems)
+
         refreshedSinceSent = false
         sendMessageCompat(
             text = message.body,
