@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Fixed sent SMS sometimes shown as failed
+- Fixed the SIM selector keeping a SIM that was removed or disabled while a conversation was open
 - Fixed tapping a failed SMS not resending it
 - Fixed deleting or recycling an SMS also affecting an unrelated MMS that had the same internal id
 
