@@ -18,8 +18,7 @@ import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.DialogExportMessagesBinding
 import org.fossify.messages.extensions.config
-import org.fossify.messages.helpers.MessagesReader
-import org.fossify.messages.models.writeJsonTo
+import org.fossify.messages.helpers.writeMessagesBackup
 
 class ExportMessagesDialog(
     private val activity: SimpleActivity,
@@ -111,27 +110,10 @@ class ExportMessagesDialog(
         }
     }
 
-    /**
-     * Streams the messages into a JSON array one message at a time, so memory usage is bounded by the
-     * largest message instead of the whole history. Returns the number of exported messages.
-     */
     private fun writeMessages(uri: Uri): Int {
-        var count = 0
-        activity.contentResolver.openOutputStream(uri)!!.buffered().use { outputStream ->
-            outputStream.write('['.code)
-            MessagesReader(activity).forEachMessageToExport(
-                getSms = config.exportSms,
-                getMms = config.exportMms
-            ) { message ->
-                if (count > 0) {
-                    outputStream.write(','.code)
-                }
-                message.writeJsonTo(outputStream)
-                count++
-            }
-            outputStream.write(']'.code)
+        return activity.contentResolver.openOutputStream(uri)!!.buffered().use { outputStream ->
+            writeMessagesBackup(activity, outputStream, getSms = config.exportSms, getMms = config.exportMms)
         }
-        return count
     }
 
     private fun dismiss() = dialog?.dismiss()

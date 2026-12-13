@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A "Copy code" button on the notification of verification messages, and in the menu of a selected message
 - Phone numbers in messages can be tapped to call, text or copy them
 - A long press on a link or e-mail address opens, copies or shares it
+- Automatic backups of all messages to a chosen folder, every day or every week
 
 ## [1.11.0] - 2026-12-13
 ### Added

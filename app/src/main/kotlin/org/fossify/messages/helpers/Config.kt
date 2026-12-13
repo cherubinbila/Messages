@@ -156,4 +156,17 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(KEEP_BLOCKED_MESSAGES_IN_SPAM, true)
         set(keepBlockedMessagesInSpam) = prefs.edit()
             .putBoolean(KEEP_BLOCKED_MESSAGES_IN_SPAM, keepBlockedMessagesInSpam).apply()
+
+    /** The folder automatic backups go to, as a document tree URI. */
+    var autoBackupTreeUri: String
+        get() = prefs.getString(AUTO_BACKUP_TREE_URI, "")!!
+        set(autoBackupTreeUri) = prefs.edit().putString(AUTO_BACKUP_TREE_URI, autoBackupTreeUri).apply()
+
+    var autoBackupIntervalDays: Int
+        get() = prefs.getInt(AUTO_BACKUP_INTERVAL_DAYS, 1)
+        set(autoBackupIntervalDays) = prefs.edit().putInt(AUTO_BACKUP_INTERVAL_DAYS, autoBackupIntervalDays).apply()
+
+    var autoBackupKeepCount: Int
+        get() = prefs.getInt(AUTO_BACKUP_KEEP_COUNT, DEFAULT_AUTO_BACKUP_KEEP_COUNT)
+        set(autoBackupKeepCount) = prefs.edit().putInt(AUTO_BACKUP_KEEP_COUNT, autoBackupKeepCount).apply()
 }

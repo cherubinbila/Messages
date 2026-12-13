@@ -1,6 +1,7 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.telephony.SubscriptionInfo
 import androidx.activity.result.contract.ActivityResultContracts
@@ -12,6 +13,7 @@ import org.fossify.commons.dialogs.SecurityDialog
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
+import org.fossify.commons.extensions.formatDate
 import org.fossify.commons.extensions.formatWithDeprecatedBadge
 import org.fossify.commons.extensions.getBlockedNumbers
 import org.fossify.commons.extensions.getFontSizeText
@@ -51,9 +53,16 @@ import org.fossify.messages.helpers.LOCK_SCREEN_NOTHING
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER_MESSAGE
 import org.fossify.messages.helpers.MessagesImporter
+import org.fossify.messages.helpers.getAutoBackupFolderName
+import org.fossify.messages.helpers.runAutoBackup
+import org.fossify.messages.helpers.scheduleAutoBackup
 import org.fossify.messages.helpers.refreshConversations
 import java.util.Locale
 import kotlin.system.exitProcess
+
+private const val DAYS_IN_WEEK = 7
+@Suppress("MagicNumber") // The choices themselves
+private val AUTO_BACKUP_KEEP_CHOICES = listOf(1, 3, 5, 10)
 
 class SettingsActivity : SimpleActivity() {
     private var blockedNumbersAtPause = -1
@@ -85,6 +94,16 @@ class SettingsActivity : SimpleActivity() {
                 toast(org.fossify.commons.R.string.exporting)
                 exportMessagesDialog?.exportMessages(uri)
             }
+        }
+
+    private var isBackingUp = false
+
+    private val pickAutoBackupFolder =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null) {
+                setAutoBackupFolder(uri)
+            }
+            setupAutoBackup()
         }
 
     private val binding by viewBinding(ActivitySettingsBinding::inflate)
@@ -128,6 +147,7 @@ class SettingsActivity : SimpleActivity() {
         setupAppPasswordProtection()
         setupMessagesExport()
         setupMessagesImport()
+        setupAutoBackup()
         updateTextColors(binding.settingsNestedScrollview)
 
         if (
@@ -161,6 +181,100 @@ class SettingsActivity : SimpleActivity() {
     private fun setupMessagesImport() {
         binding.settingsImportMessagesHolder.setOnClickListener {
             getContent.launch(messageImportFileTypes.toTypedArray())
+        }
+    }
+
+    private fun setupAutoBackup(): Unit = with(binding) {
+        val isEnabled = config.autoBackup && config.autoBackupTreeUri.isNotEmpty()
+        settingsAutoBackup.isChecked = isEnabled
+        arrayOf(
+            settingsAutoBackupFolderHolder,
+            settingsAutoBackupFrequencyHolder,
+            settingsAutoBackupKeepHolder,
+            settingsAutoBackupNowHolder
+        ).forEach { it.beVisibleIf(isEnabled) }
+
+        settingsAutoBackupHolder.setOnClickListener {
+            when {
+                isEnabled -> config.autoBackup = false
+                getAutoBackupFolderName() != null -> config.autoBackup = true
+                else -> {
+                    pickAutoBackupFolder.launch(null)
+                    return@setOnClickListener
+                }
+            }
+            scheduleAutoBackup()
+            setupAutoBackup()
+        }
+
+        settingsAutoBackupFolder.text =
+            getAutoBackupFolderName() ?: getString(R.string.auto_backup_no_folder)
+        settingsAutoBackupFolderHolder.setOnClickListener { pickAutoBackupFolder.launch(null) }
+
+        settingsAutoBackupFrequency.text = getString(
+            if (config.autoBackupIntervalDays == 1) R.string.auto_backup_daily else R.string.auto_backup_weekly
+        )
+        settingsAutoBackupFrequencyHolder.setOnClickListener {
+            val items = arrayListOf(
+                RadioItem(1, getString(R.string.auto_backup_daily)),
+                RadioItem(DAYS_IN_WEEK, getString(R.string.auto_backup_weekly))
+            )
+            RadioGroupDialog(this@SettingsActivity, items, config.autoBackupIntervalDays) {
+                config.autoBackupIntervalDays = it as Int
+                scheduleAutoBackup()
+                setupAutoBackup()
+            }
+        }
+
+        settingsAutoBackupKeep.text = config.autoBackupKeepCount.toString()
+        settingsAutoBackupKeepHolder.setOnClickListener {
+            val items = AUTO_BACKUP_KEEP_CHOICES.mapTo(ArrayList()) { RadioItem(it, it.toString()) }
+            RadioGroupDialog(this@SettingsActivity, items, config.autoBackupKeepCount) {
+                config.autoBackupKeepCount = it as Int
+                setupAutoBackup()
+            }
+        }
+
+        val lastBackup = config.lastAutoBackupTime
+        settingsAutoBackupNow.text = if (lastBackup == 0L) {
+            getString(R.string.auto_backup_never)
+        } else {
+            getString(R.string.auto_backup_last, lastBackup.formatDate(this@SettingsActivity))
+        }
+        settingsAutoBackupNowHolder.setOnClickListener { backUpNow() }
+    }
+
+    private fun setAutoBackupFolder(uri: Uri) {
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        contentResolver.takePersistableUriPermission(uri, flags)
+        val oldUri = config.autoBackupTreeUri
+        if (oldUri.isNotEmpty() && oldUri != uri.toString()) {
+            contentResolver.persistedUriPermissions
+                .filter { it.uri.toString() == oldUri }
+                .forEach { contentResolver.releasePersistableUriPermission(it.uri, flags) }
+        }
+
+        config.autoBackupTreeUri = uri.toString()
+        config.autoBackup = true
+        scheduleAutoBackup()
+    }
+
+    private fun backUpNow() {
+        if (isBackingUp) {
+            return
+        }
+
+        isBackingUp = true
+        toast(R.string.auto_backup_running)
+        ensureBackgroundThread {
+            val isDone = runAutoBackup()
+            runOnUiThread {
+                isBackingUp = false
+                if (isDone) {
+                    toast(R.string.auto_backup_done)
+                }
+                setupAutoBackup()
+            }
         }
     }
 

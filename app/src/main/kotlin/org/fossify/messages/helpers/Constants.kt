@@ -52,6 +52,10 @@ const val IS_LAUNCHED_FROM_SHORTCUT = "is_launched_from_shortcut"
 const val KEEP_CONVERSATIONS_ARCHIVED = "keep_conversations_archived"
 const val KEEP_BLOCKED_MESSAGES_IN_SPAM = "keep_blocked_messages_in_spam"
 const val CUSTOM_SMSC_PREFIX = "custom_smsc_"
+const val AUTO_BACKUP_TREE_URI = "auto_backup_tree_uri"
+const val AUTO_BACKUP_INTERVAL_DAYS = "auto_backup_interval_days"
+const val AUTO_BACKUP_KEEP_COUNT = "auto_backup_keep_count"
+const val DEFAULT_AUTO_BACKUP_KEEP_COUNT = 3
 
 private const val PATH = "org.fossify.org.fossify.messages.action."
 const val MARK_AS_READ = PATH + "mark_as_read"
