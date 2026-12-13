@@ -26,19 +26,10 @@ class DirectReplyReceiver : BroadcastReceiver() {
         body = context.removeDiacriticsIfNeeded(body)
 
         if (address != null) {
-            var subscriptionId: Int? = null
-            val availableSIMs = context.subscriptionManagerCompat().activeSubscriptionInfoList
-            if ((availableSIMs?.size ?: 0) > 1) {
-                val currentSIMCardIndex = context.config.getUseSIMIdAtNumber(address)
-                val wantedId = availableSIMs?.getOrNull(currentSIMCardIndex)
-                if (wantedId != null) {
-                    subscriptionId = wantedId.subscriptionId
-                }
-            }
-
             ensureBackgroundThread {
                 var messageId = 0L
                 try {
+                    val subscriptionId = getReplySubscriptionId(context, address, threadId)
                     context.sendMessageCompat(body, listOf(address), subscriptionId, emptyList())
                     val message = context.getMessages(
                         threadId = threadId, includeScheduledMessages = false, limit = 1
@@ -72,5 +63,34 @@ class DirectReplyReceiver : BroadcastReceiver() {
                 context.conversationsDB.markRead(threadId)
             }
         }
+    }
+
+    /**
+     * Same SIM choice as in the thread screen: the SIM picked for this number, else the SIM the
+     * last message was received on, else null to use the system default.
+     * Note that the stored preference is a subscription id, not an index in the SIM list.
+     */
+    @SuppressLint("MissingPermission")
+    private fun getReplySubscriptionId(context: Context, address: String, threadId: Long): Int? {
+        val availableSIMs = context.subscriptionManagerCompat().activeSubscriptionInfoList
+        if (availableSIMs.isNullOrEmpty() || availableSIMs.size < 2) {
+            return null
+        }
+
+        val preferredId = context.config.getUseSIMIdAtNumber(address)
+        availableSIMs.firstOrNull { it.subscriptionId == preferredId }?.let {
+            return it.subscriptionId
+        }
+
+        val lastMessage = context.getMessages(
+            threadId = threadId, includeScheduledMessages = false, limit = 1
+        ).lastOrNull()
+        if (lastMessage?.isReceivedMessage() == true) {
+            availableSIMs.firstOrNull { it.subscriptionId == lastMessage.subscriptionId }?.let {
+                return it.subscriptionId
+            }
+        }
+
+        return null
     }
 }
