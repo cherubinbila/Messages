@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import android.util.Log
 import org.fossify.commons.extensions.getCompressionFormat
 import org.fossify.commons.extensions.getMyFileUri
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -40,9 +41,8 @@ class ImageCompressor(private val context: Context) {
                 if (fileSize > compressSize) {
                     val mimeType = contentResolver.getType(uri)!!
                     if (mimeType.isImageMimeType()) {
-                        val byteArray = contentResolver.openInputStream(uri)?.readBytes()!!
                         var imageFile = File(outputDirectory, System.currentTimeMillis().toString().plus(mimeType.getExtensionFromMimeType()))
-                        imageFile.writeBytes(byteArray)
+                        copyToFile(uri, imageFile)
                         val bitmap = loadBitmap(imageFile)
                         val format = if (lossy) {
                             Bitmap.CompressFormat.JPEG
@@ -88,7 +88,17 @@ class ImageCompressor(private val context: Context) {
                 }
             } catch (e: Exception) {
                 callback.invoke(null)
+            } catch (e: OutOfMemoryError) {
+                // an Error would crash the app, report it like any other compression failure
+                Log.w(TAG, "Not enough memory to compress the image", e)
+                callback.invoke(null)
             }
+        }
+    }
+
+    private fun copyToFile(uri: Uri, destination: File) {
+        contentResolver.openInputStream(uri)!!.use { input ->
+            destination.outputStream().use { input.copyTo(it) }
         }
     }
 
@@ -117,8 +127,17 @@ class ImageCompressor(private val context: Context) {
         }
     }
 
-    private fun loadBitmap(imageFile: File) = BitmapFactory.decodeFile(imageFile.absolutePath).run {
-        determineImageRotation(imageFile, this)
+    /**
+     * Huge photos are decoded at a reduced size, as the full size bitmap may not fit in memory
+     * (twice, with the rotated copy). It stays far above what an MMS can carry.
+     */
+    private fun loadBitmap(imageFile: File): Bitmap {
+        val bitmap = decodeSampledBitmapFromFile(imageFile, MAX_DECODED_SIZE, MAX_DECODED_SIZE)
+        val rotated = determineImageRotation(imageFile, bitmap)
+        if (rotated !== bitmap) {
+            bitmap.recycle()
+        }
+        return rotated
     }
 
     private fun determineImageRotation(imageFile: File, bitmap: Bitmap): Bitmap {
@@ -164,5 +183,10 @@ class ImageCompressor(private val context: Context) {
         }
 
         return inSampleSize
+    }
+
+    companion object {
+        private const val MAX_DECODED_SIZE = 2048
+        private const val TAG = "ImageCompressor"
     }
 }
