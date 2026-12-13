@@ -27,19 +27,23 @@ import org.fossify.messages.models.Message
 
 class MmsReceiver : MmsReceivedReceiver() {
 
-    override fun isAddressBlocked(context: Context, address: String): Boolean {
+    // The library passes null when it can't parse the sender from the PDU (e.g. an error body
+    // returned by the carrier). A non-null parameter would make Kotlin throw and crash the app.
+    // An unidentifiable sender counts as unknown, so it's blocked when unknown numbers are.
+    override fun isAddressBlocked(context: Context, address: String?): Boolean {
+        if (address.isNullOrEmpty()) return context.baseConfig.blockUnknownNumbers
         if (context.isNumberBlocked(address)) return true
         if (context.baseConfig.blockUnknownNumbers) {
             val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-            val result = SimpleContactsHelper(context).existsSync(address, privateCursor)
+            val result = privateCursor.use { SimpleContactsHelper(context).existsSync(address, it) }
             return result == ContactLookupResult.NotFound
         }
 
         return false
     }
 
-    override fun isContentBlocked(context: Context, content: String): Boolean {
-        return isMessageFilteredOut(context, content)
+    override fun isContentBlocked(context: Context, content: String?): Boolean {
+        return content != null && isMessageFilteredOut(context, content)
     }
 
     override fun onMessageReceived(context: Context, messageUri: Uri?) {
