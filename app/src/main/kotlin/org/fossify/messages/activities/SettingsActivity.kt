@@ -66,7 +66,9 @@ class SettingsActivity : SimpleActivity() {
     private val getContent =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
-                MessagesImporter(this).importMessages(uri)
+                ensureBackgroundThread {
+                    MessagesImporter(this).importMessages(uri)
+                }
             }
         }
 
