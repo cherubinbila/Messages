@@ -24,7 +24,7 @@ class MessagesWriter(private val context: Context) {
     private val INVALID_ID = -1L
     private val contentResolver = context.contentResolver
     private val modifiedThreadIds = mutableSetOf<Long>()
-    private val ownNumbers by lazy { getOwnNumbers() }
+    private val ownNumbers by lazy { readOwnNumbers() }
 
     fun writeSmsMessage(smsBackup: SmsBackup) {
         val contentValues = smsBackup.toContentValues()
@@ -121,7 +121,7 @@ class MessagesWriter(private val context: Context) {
 
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    private fun getOwnNumbers(): List<String> {
+    private fun readOwnNumbers(): List<String> {
         return try {
             context.subscriptionManagerCompat().activeSubscriptionInfoList
                 ?.mapNotNull { it.number?.takeIf { number -> number.isNotBlank() } }
