@@ -181,6 +181,17 @@ class MessagingUtils(val context: Context) {
         }
     }
 
+    fun isSmsMessageFailed(messageUri: Uri?): Boolean {
+        messageUri ?: return false
+        return try {
+            context.contentResolver.query(messageUri, arrayOf(Sms.TYPE), null, null, null)?.use {
+                it.moveToFirst() && it.getInt(0) == Sms.MESSAGE_TYPE_FAILED
+            } ?: false
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun getSmsMessageFromDeliveryReport(intent: Intent): SmsMessage? {
         val pdu = intent.getByteArrayExtra("pdu")
         val format = intent.getStringExtra("format")

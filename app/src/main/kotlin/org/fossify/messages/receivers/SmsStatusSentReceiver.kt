@@ -23,12 +23,19 @@ import org.fossify.messages.helpers.refreshMessages
 /** Handles updating databases and states when a SMS message is sent. */
 class SmsStatusSentReceiver : SendStatusReceiver() {
 
+    // Multipart SMS get one callback per part. Only the first failed part of a send attempt
+    // reports the error, so a 4-part SMS doesn't show 4 toasts and 4 notifications.
+    private var isAlreadyFailed = false
+
     override fun updateAndroidDatabase(context: Context, intent: Intent, receiverResultCode: Int) {
         val messageUri: Uri? = intent.data
         val messagingUtils = context.messagingUtils
 
         val isSuccess = receiverResultCode == Activity.RESULT_OK
         val type = if (isSuccess) Sms.MESSAGE_TYPE_SENT else Sms.MESSAGE_TYPE_FAILED
+        if (!isSuccess) {
+            isAlreadyFailed = messagingUtils.isSmsMessageFailed(messageUri)
+        }
         // Multipart SMS report one callback per part, in no guaranteed order.
         // A successful part must never override a failed one.
         messagingUtils.updateSmsMessageSendingStatus(
@@ -37,6 +44,10 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
             keepFailed = isSuccess,
             errorCode = if (isSuccess) null else receiverResultCode
         )
+        if (isAlreadyFailed) {
+            return
+        }
+
         messagingUtils.maybeShowErrorToast(
             resultCode = receiverResultCode,
             errorCode = intent.getIntExtra(EXTRA_ERROR_CODE, NO_ERROR_CODE),
@@ -56,7 +67,9 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
                         excludedType = Sms.MESSAGE_TYPE_FAILED
                     )
                 } else {
-                    showSendingFailedNotification(context, messageId)
+                    if (!isAlreadyFailed) {
+                        showSendingFailedNotification(context, messageId)
+                    }
                     context.messagesDB.updateType(messageId, Sms.MESSAGE_TYPE_FAILED)
                 }
                 refreshMessages()
@@ -75,7 +88,7 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
                 val address = context.getMessageRecipientAddress(messageId)
                 val threadId = context.getThreadId(address)
                 val recipientName = context.getNameFromAddress(address, privateCursor)
-                context.notificationHelper.showSendingFailedNotification(recipientName, threadId)
+                context.notificationHelper.showSendingFailedNotification(recipientName, threadId, messageId)
             }
         }
     }
