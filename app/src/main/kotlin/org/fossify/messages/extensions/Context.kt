@@ -78,7 +78,6 @@ import org.fossify.messages.models.NamePhoto
 import org.fossify.messages.models.RecycleBinMessage
 import org.xmlpull.v1.XmlPullParserException
 import java.io.FileNotFoundException
-import kotlin.time.Duration.Companion.minutes
 
 val Context.config: Config
     get() = Config.newInstance(applicationContext)
@@ -1325,15 +1324,15 @@ fun Context.updateScheduledMessagesThreadId(messages: List<Message>, newThreadId
     messagesDB.insertMessages(*scheduledMessages)
 }
 
+/**
+ * Deletes the temporary thread of [threadId] once it has no messages left. Overdue scheduled messages are kept on
+ * purpose: they are rescheduled on app start and deleted by the receiver once they have been sent.
+ */
 fun Context.clearExpiredScheduledMessages(threadId: Long, messagesToDelete: List<Message>? = null) {
     val messages = messagesToDelete ?: messagesDB.getScheduledThreadMessages(threadId)
-    val cutoff = System.currentTimeMillis() - 1.minutes.inWholeMilliseconds
 
     try {
-        messages.filter { it.isScheduled && it.millis() < cutoff }.forEach { msg ->
-            messagesDB.delete(msg.id)
-        }
-        if (messages.filterNot { it.isScheduled && it.millis() < cutoff }.isEmpty()) {
+        if (messages.isEmpty()) {
             // delete empty temporary thread
             val conversation = conversationsDB.getConversationWithThreadId(threadId)
             if (conversation != null && conversation.isScheduled) {
