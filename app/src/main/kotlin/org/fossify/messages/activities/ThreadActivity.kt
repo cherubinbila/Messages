@@ -35,6 +35,7 @@ import android.view.animation.OvershootInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
+import android.widget.PopupMenu
 import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.annotation.StringRes
@@ -117,6 +118,7 @@ import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.quickReplies
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.copyToUri
 import org.fossify.messages.extensions.createTemporaryThread
@@ -1077,6 +1079,7 @@ class ThreadActivity : SimpleActivity() {
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
+            threadQuickReplies.applyColorFilter(textColor)
 
             val properPrimaryColor = getProperPrimaryColor()
             threadMessagesFastscroller.updateColors(properPrimaryColor)
@@ -1153,6 +1156,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             threadTypeMessage.setText(intent.getStringExtra(THREAD_TEXT))
+            threadQuickReplies.setOnClickListener { showQuickReplies() }
             threadAddAttachment.setOnClickListener {
                 if (attachmentPickerHolder.isVisible()) {
                     isAttachmentPickerVisible = false
@@ -1942,6 +1946,33 @@ class ThreadActivity : SimpleActivity() {
             showErrorToast(
                 e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
             )
+        }
+    }
+
+    /** Offers the quick replies; the chosen one goes into the input, to send as is or edit. */
+    private fun showQuickReplies() {
+        val anchor = binding.messageHolder.threadQuickReplies
+        PopupMenu(this, anchor).apply {
+            quickReplies.forEach { reply ->
+                menu.add(reply).setOnMenuItemClickListener {
+                    insertQuickReply(reply)
+                    true
+                }
+            }
+            menu.add(R.string.manage_quick_replies).setOnMenuItemClickListener {
+                startActivity(Intent(this@ThreadActivity, ManageQuickRepliesActivity::class.java))
+                true
+            }
+            show()
+        }
+    }
+
+    private fun insertQuickReply(reply: String) {
+        binding.messageHolder.threadTypeMessage.apply {
+            val current = value
+            setText(if (current.isBlank()) reply else "$current $reply")
+            setSelection(text?.length ?: 0)
+            requestFocus()
         }
     }
 

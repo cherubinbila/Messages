@@ -137,6 +137,19 @@
     <string name="conversation_deleted">Conversation deleted</string>
     <string name="replying_to">Replying to %s</string>
     <string name="cancel_reply">Cancel the reply</string>
+    <string name="quick_replies">Quick replies</string>
+    <string name="quick_reply">Quick reply</string>
+    <string name="manage_quick_replies">Manage quick replies</string>
+    <string name="add_quick_reply">Add a quick reply</string>
+    <string name="edit_quick_reply">Edit the quick reply</string>
+    <string name="quick_replies_description">Ready-made replies, offered by the button next to the input and under the reply field of notifications. Tap one to edit or delete it, long press and drag to reorder.</string>
+    <string-array name="default_quick_replies">
+        <item>On my way</item>
+        <item>I\'ll call you back</item>
+        <item>In a meeting, I\'ll reply later</item>
+        <item>OK 👍</item>
+        <item>Thanks!</item>
+    </string-array>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

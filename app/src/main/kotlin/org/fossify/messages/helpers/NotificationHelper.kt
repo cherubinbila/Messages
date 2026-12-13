@@ -22,6 +22,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.quickReplies
 import org.fossify.messages.extensions.shortcutHelper
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.receivers.CopyCodeReceiver
@@ -98,8 +99,10 @@ class NotificationHelper(private val context: Context) {
         val isNoReplySms = isShortCodeWithLetters(address)
         if (!isNoReplySms) {
             val replyLabel = context.getString(R.string.reply)
+            // The quick replies show up as ready-made answers under the reply field
             val remoteInput = RemoteInput.Builder(REPLY)
                 .setLabel(replyLabel)
+                .setChoices(context.quickReplies.ifEmpty { null }?.toTypedArray())
                 .build()
 
             val replyIntent = Intent(context, DirectReplyReceiver::class.java).apply {

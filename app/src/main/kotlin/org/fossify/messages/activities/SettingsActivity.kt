@@ -133,6 +133,7 @@ class SettingsActivity : SimpleActivity() {
         setupLanguage()
         setupManageBlockedNumbers()
         setupManageBlockedKeywords()
+        setupManageQuickReplies()
         setupKeepBlockedMessagesInSpam()
         setupShowReactionsAsEmojis()
         setupSwipeActions()
@@ -334,6 +335,12 @@ class SettingsActivity : SimpleActivity() {
             Intent(this@SettingsActivity, ManageBlockedNumbersActivity::class.java).apply {
                 startActivity(this)
             }
+        }
+    }
+
+    private fun setupManageQuickReplies() {
+        binding.settingsManageQuickRepliesHolder.setOnClickListener {
+            startActivity(Intent(this, ManageQuickRepliesActivity::class.java))
         }
     }
 

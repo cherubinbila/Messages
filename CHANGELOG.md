@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Messages made of 1 to 3 emojis are shown larger, without a bubble
 - Swipe a conversation to archive, delete or mark it read, with "Undo"; the action of each direction is chosen in the settings
 - Swipe a message to the right to reply to it with a quote
+- Quick replies: ready-made answers from a button next to the input and under the reply field of notifications, managed in the settings
 
 ## [1.11.0] - 2026-12-13
 ### Added
