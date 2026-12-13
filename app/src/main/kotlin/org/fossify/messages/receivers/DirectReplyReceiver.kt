@@ -39,7 +39,8 @@ class DirectReplyReceiver : BroadcastReceiver() {
             ensureBackgroundThread {
                 var messageId = 0L
                 try {
-                    context.sendMessageCompat(body, listOf(address), subscriptionId, emptyList())
+                    val addresses = getReplyAddresses(context, threadId, address)
+                    context.sendMessageCompat(body, addresses, subscriptionId, emptyList())
                     val message = context.getMessages(
                         threadId = threadId, includeScheduledMessages = false, limit = 1
                     ).lastOrNull()
@@ -72,5 +73,14 @@ class DirectReplyReceiver : BroadcastReceiver() {
                 context.conversationsDB.markRead(threadId)
             }
         }
+    }
+
+    private fun getReplyAddresses(context: Context, threadId: Long, address: String): List<String> {
+        if (threadId <= 0L) {
+            return listOf(address)
+        }
+
+        val participants = context.getThreadParticipants(threadId, null).getAddresses()
+        return if (participants.size > 1) participants else listOf(address)
     }
 }
