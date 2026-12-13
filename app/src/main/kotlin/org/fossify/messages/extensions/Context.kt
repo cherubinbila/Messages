@@ -32,6 +32,7 @@ import org.fossify.commons.extensions.getIntValueOr
 import org.fossify.commons.extensions.getLongValue
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.getStringValue
+import org.fossify.commons.extensions.getStringValueOrNull
 import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.extensions.isNumberBlocked
 import org.fossify.commons.extensions.normalizeString
@@ -513,7 +514,8 @@ fun Context.getMmsAttachment(id: Long): MessageAttachment {
     var attachmentCount = 0
     queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
         val partId = cursor.getLongValue(Mms._ID)
-        val mimetype = cursor.getStringValue(Mms.Part.CONTENT_TYPE)
+        // treat parts without a content type as generic files instead of dropping the rest
+        val mimetype = cursor.getStringValueOrNull(Mms.Part.CONTENT_TYPE) ?: "application/octet-stream"
         if (mimetype == "text/plain") {
             messageAttachment.text = cursor
                 .getStringValue(Mms.Part.TEXT)
