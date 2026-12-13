@@ -2209,7 +2209,7 @@ class ThreadActivity : SimpleActivity() {
             read = false,
             threadId = threadId,
             isMMS = isMmsMessage(text),
-            attachment = MessageAttachment(messageId, text, buildMessageAttachments(messageId)),
+            attachment = MessageAttachment(messageId, text, buildScheduledAttachments(messageId)),
             senderPhoneNumber = "",
             senderName = "",
             senderPhotoUri = "",
@@ -2221,6 +2221,40 @@ class ThreadActivity : SimpleActivity() {
     private fun buildMessageAttachments(messageId: Long = -1L) = getAttachmentSelections()
         .map { Attachment(null, messageId, it.uri.toString(), it.mimetype, 0, 0, it.filename) }
         .toArrayList()
+
+    /**
+     * The read access to a picked or shared file ends with this screen, so the scheduled message
+     * keeps its own copy of each attachment to still be able to send it later.
+     */
+    private fun buildScheduledAttachments(messageId: Long): ArrayList<Attachment> {
+        val attachments = buildMessageAttachments(messageId)
+        attachments.forEachIndexed { index, attachment ->
+            copyScheduledAttachment(attachment, messageId, index)?.let {
+                attachment.uriString = it.toString()
+            }
+        }
+        return attachments
+    }
+
+    private fun copyScheduledAttachment(attachment: Attachment, messageId: Long, index: Int): Uri? {
+        val uri = attachment.getUri()
+        if (uri.authority == "$packageName.provider") {
+            // already one of our files
+            return null
+        }
+
+        return try {
+            val dir = File(getAttachmentsDir(), "scheduled_$messageId").apply { mkdirs() }
+            val name = File(attachment.filename).name.ifBlank { "attachment" }
+            val file = File(dir, "${index}_$name")
+            val input = contentResolver.openInputStream(uri) ?: return null
+            input.use { file.outputStream().use { output -> it.copyTo(output) } }
+            getMyFileUri(file)
+        } catch (e: Exception) {
+            // keep the original uri, it may still be readable when the message is sent
+            null
+        }
+    }
 
     private fun setupAttachmentPickerView() = binding.messageHolder.attachmentPicker.apply {
         val buttonColors = arrayOf(
