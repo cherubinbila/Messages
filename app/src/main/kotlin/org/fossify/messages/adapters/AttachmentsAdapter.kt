@@ -149,6 +149,15 @@ class AttachmentsAdapter(
         submitList(attachments.toList())
     }
 
+    /** Replaces the attachment in place, unless it was removed in the meantime. */
+    private fun replaceAttachment(attachment: AttachmentSelection) {
+        val index = attachments.indexOfFirst { AttachmentSelection.areItemsTheSame(it, attachment) }
+        if (index != -1) {
+            attachments[index] = attachment
+            submitList(attachments.toList())
+        }
+    }
+
     private fun removeAttachment(attachment: AttachmentSelection) {
         AudioPlayerManager.release(attachment.uri)
         attachments.removeAll { AttachmentSelection.areItemsTheSame(it, attachment) }
@@ -192,10 +201,7 @@ class AttachmentsAdapter(
                                 removeAttachment(attachment)
                             }
 
-                            else -> {
-                                attachments.remove(attachment)
-                                addAttachment(attachment.copy(uri = compressedUri, isPending = false))
-                            }
+                            else -> replaceAttachment(attachment.copy(uri = compressedUri, isPending = false))
                         }
                         onReady()
                     }
