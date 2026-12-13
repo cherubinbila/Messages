@@ -115,7 +115,8 @@ android {
         )
     }
 
-    namespace = project.property("APP_ID").toString()
+    // the code package stays org.fossify.messages; only the application id (APP_ID) differs in this fork
+    namespace = "org.fossify.messages"
 
     lint {
         checkReleaseBuilds = false
