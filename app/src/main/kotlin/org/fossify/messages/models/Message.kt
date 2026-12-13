@@ -4,7 +4,6 @@ import android.provider.Telephony
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
@@ -12,10 +11,12 @@ import org.fossify.messages.helpers.generateStableId
 
 @Entity(
     tableName = "messages",
+    // SMS and MMS ids come from separate provider tables and can overlap
+    primaryKeys = ["id", "is_mms"],
     indices = [Index(value = ["thread_id", "date"])]
 )
 data class Message(
-    @PrimaryKey val id: Long,
+    @ColumnInfo(name = "id") val id: Long,
     @ColumnInfo(name = "body") val body: String,
     @ColumnInfo(name = "type") val type: Int,
     @ColumnInfo(name = "status") val status: Int,
@@ -44,19 +45,24 @@ data class Message(
             ?: participants.firstOrNull()
 
     fun getStableId(): Long {
-        val providerBit = if (isMMS) 1L else 0L
-        val key = (id shl 1) or providerBit
         val type = if (isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
-        return generateStableId(type, key)
+        return generateStableId(type, getProviderKey())
     }
 
     fun getSelectionKey(): Int {
-        return (id xor (id ushr Int.SIZE_BITS)).toInt()
+        val key = getProviderKey()
+        return (key xor (key ushr Int.SIZE_BITS)).toInt()
+    }
+
+    /** Unique across the SMS and MMS providers, whose ids overlap. */
+    private fun getProviderKey(): Long {
+        val providerBit = if (isMMS) 1L else 0L
+        return (id shl 1) or providerBit
     }
 
     companion object {
         fun areItemsTheSame(old: Message, new: Message): Boolean {
-            return old.id == new.id
+            return old.id == new.id && old.isMMS == new.isMMS
         }
 
         fun areContentsTheSame(old: Message, new: Message): Boolean {
