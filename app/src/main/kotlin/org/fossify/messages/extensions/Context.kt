@@ -1030,17 +1030,51 @@ fun Context.markThreadMessagesRead(threadId: Long) {
 }
 
 fun Context.markThreadMessagesUnread(threadId: Long) {
-    arrayOf(Sms.CONTENT_URI, Mms.CONTENT_URI).forEach { uri ->
+    // only mark the latest received message as unread, so the unread count doesn't include the whole thread
+    val args = arrayOf(threadId.toString())
+    val latestSms = getLatestMessageIdAndDate(
+        uri = Sms.CONTENT_URI,
+        selection = "${Sms.THREAD_ID} = ? AND ${Sms.TYPE} = ${Sms.MESSAGE_TYPE_INBOX}",
+        selectionArgs = args
+    )
+    val latestMms = getLatestMessageIdAndDate(
+        uri = Mms.CONTENT_URI,
+        selection = "${Mms.THREAD_ID} = ? AND ${Mms.MESSAGE_BOX} = ${Mms.MESSAGE_BOX_INBOX}",
+        selectionArgs = args
+    )
+
+    // sms dates are stored in milliseconds, mms dates in seconds
+    val smsDate = latestSms?.second?.div(1000) ?: -1L
+    val mmsDate = latestMms?.second ?: -1L
+    val (uri, messageId) = when {
+        latestMms != null && mmsDate > smsDate -> Mms.CONTENT_URI to latestMms.first
+        latestSms != null -> Sms.CONTENT_URI to latestSms.first
+        else -> null to null
+    }
+
+    if (uri != null && messageId != null) {
         val contentValues = ContentValues().apply {
             put(Sms.READ, 0)
             put(Sms.SEEN, 0)
         }
-        val selection = "${Sms.THREAD_ID} = ?"
-        val selectionArgs = arrayOf(threadId.toString())
-        contentResolver.update(uri, contentValues, selection, selectionArgs)
+        contentResolver.update(uri, contentValues, "${Sms._ID} = ?", arrayOf(messageId.toString()))
     }
     conversationsDB.markUnread(threadId)
-} 
+}
+
+private fun Context.getLatestMessageIdAndDate(
+    uri: Uri,
+    selection: String,
+    selectionArgs: Array<String>,
+): Pair<Long, Long>? {
+    var result: Pair<Long, Long>? = null
+    val projection = arrayOf(Sms._ID, Sms.DATE)
+    val sortOrder = "${Sms.DATE} DESC LIMIT 1"
+    queryCursor(uri, projection, selection, selectionArgs, sortOrder, showErrors = false) { cursor ->
+        result = cursor.getLongValue(Sms._ID) to cursor.getLongValue(Sms.DATE)
+    }
+    return result
+}
 
 @SuppressLint("NewApi")
 fun Context.getThreadId(address: String): Long {
