@@ -42,6 +42,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
+import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -219,6 +220,7 @@ class ThreadActivity : SimpleActivity() {
     private val availableSIMCards = ArrayList<SIMCard>()
     private var pendingAttachmentsToSave: List<Attachment>? = null
     private var capturedImageUri: Uri? = null
+    private var restoredAttachmentUris: List<Uri>? = null
     private var loadingOlderMessages = false
     private var allMessagesFetched = false
     private var isJumpingToMessage = false
@@ -271,10 +273,34 @@ class ThreadActivity : SimpleActivity() {
         bus = EventBus.getDefault()
         bus!!.register(this)
 
+        savedInstanceState?.let { restoreInstanceState(it) }
         loadConversation()
         setupAttachmentPickerView()
         hideAttachmentPicker()
         maybeSetupRecycleBinView()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelable(CAPTURED_IMAGE_URI, capturedImageUri)
+        val attachmentUris = getAttachmentSelections().map { it.uri }
+        outState.putParcelableArrayList(ATTACHMENT_URIS, ArrayList(attachmentUris))
+    }
+
+    private fun restoreInstanceState(savedInstanceState: Bundle) {
+        capturedImageUri = BundleCompat.getParcelable(savedInstanceState, CAPTURED_IMAGE_URI, Uri::class.java)
+        restoredAttachmentUris = BundleCompat.getParcelableArrayList(
+            savedInstanceState, ATTACHMENT_URIS, Uri::class.java
+        )
+    }
+
+    private fun addRestoredAttachments() {
+        val attachmentUris = restoredAttachmentUris ?: return
+        restoredAttachmentUris = null
+        // the saved selection supersedes the attachments the activity was launched with
+        intent.removeExtra(THREAD_ATTACHMENT_URI)
+        intent.removeExtra(THREAD_ATTACHMENT_URIS)
+        attachmentUris.forEach { addAttachment(it) }
     }
 
     override fun onResume() {
@@ -1014,6 +1040,7 @@ class ThreadActivity : SimpleActivity() {
                 binding.messageHolder.threadTypeMessage.requestApplyInsets()
             }
 
+            addRestoredAttachments()
             if (intent.extras?.containsKey(THREAD_ATTACHMENT_URI) == true) {
                 val uri = intent.getStringExtra(THREAD_ATTACHMENT_URI)!!.toUri()
                 addAttachment(uri)
@@ -2298,5 +2325,7 @@ class ThreadActivity : SimpleActivity() {
         private const val MIN_DATE_TIME_DIFF_SECS = 300
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 20
         private const val PREFETCH_THRESHOLD = 45
+        private const val CAPTURED_IMAGE_URI = "captured_image_uri"
+        private const val ATTACHMENT_URIS = "attachment_uris"
     }
 }
