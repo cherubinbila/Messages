@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.12.0] - 2026-12-13
 ### Added
 - Blocked messages are kept in a new Spam folder for 30 days, from where they can be restored ([#59])
 
@@ -374,7 +376,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#927]: https://github.com/FossifyOrg/Messages/issues/927
 [#967]: https://github.com/FossifyOrg/Messages/issues/967
 
-[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.11.0...HEAD
+[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.12.0...HEAD
+[1.12.0]: https://github.com/cherubinbila/Messages/compare/1.11.0...1.12.0
 [1.11.0]: https://github.com/cherubinbila/Messages/compare/1.10.3...1.11.0
 [1.10.3]: https://github.com/FossifyOrg/Messages/compare/1.10.2...1.10.3
 [1.10.2]: https://github.com/FossifyOrg/Messages/compare/1.10.1...1.10.2
