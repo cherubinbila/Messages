@@ -1199,8 +1199,12 @@ class ThreadActivity : SimpleActivity() {
 
     @SuppressLint("MissingPermission")
     private fun setupSIMSelector() {
-        val availableSIMs = subscriptionManagerCompat().activeSubscriptionInfoList ?: return
-        if (availableSIMs.size > 1) {
+        // rebuilt on every refresh, so a SIM removed or disabled meanwhile is never picked
+        availableSIMCards.clear()
+        val availableSIMs = subscriptionManagerCompat().activeSubscriptionInfoList.orEmpty()
+        if (availableSIMs.size <= 1) {
+            hideSIMSelector()
+        } else {
             availableSIMs.forEachIndexed { index, subscriptionInfo ->
                 var label = subscriptionInfo.displayName?.toString() ?: ""
                 if (subscriptionInfo.number?.isNotEmpty() == true) {
@@ -1253,9 +1257,14 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    private fun hideSIMSelector() {
+        binding.messageHolder.threadSelectSimIcon.beGone()
+        binding.messageHolder.threadSelectSimNumber.beGone()
+    }
+
     @SuppressLint("MissingPermission")
     private fun getProperSimIndex(
-        availableSIMs: MutableList<SubscriptionInfo>,
+        availableSIMs: List<SubscriptionInfo>,
         numbers: List<String>,
     ): Int {
         val userPreferredSimId = config.getUseSIMIdAtNumber(numbers.first())
