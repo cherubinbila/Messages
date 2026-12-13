@@ -5,9 +5,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
-### Changed
-- Sent messages now show ticks in the bubble: one when sent, two when delivered
-
 ### Fixed
 - Fixed sent SMS sometimes shown as failed
 
