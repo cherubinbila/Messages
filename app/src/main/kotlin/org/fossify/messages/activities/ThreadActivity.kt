@@ -1983,15 +1983,29 @@ class ThreadActivity : SimpleActivity() {
             when (any as Int) {
                 TYPE_DELETE -> cancelScheduledMessageAndRefresh(message.id)
                 TYPE_EDIT -> editScheduledMessage(message)
-                TYPE_SEND -> {
-                    messages = messages.toSortedMessages()
-                        .filterNot { message.id == it.id }
-                    extractAttachments(message)
-                    sendNormalMessage(message.body, message.subscriptionId)
-                    cancelScheduledMessageAndRefresh(message.id)
-                }
+                TYPE_SEND -> sendScheduledMessageNow(message)
             }
         }
+    }
+
+    private fun sendScheduledMessageNow(message: Message) {
+        messages = messages.toSortedMessages()
+            .filterNot { message.id == it.id }
+
+        // send the scheduled message as is, without touching the message being composed
+        val addresses = participants.getAddresses()
+        val attachments = message.attachment?.attachments.orEmpty()
+        try {
+            refreshedSinceSent = false
+            sendMessageCompat(message.body, addresses, message.subscriptionId, attachments)
+        } catch (e: Exception) {
+            showErrorToast(e)
+        } catch (e: Error) {
+            showErrorToast(
+                e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
+            )
+        }
+        cancelScheduledMessageAndRefresh(message.id)
     }
 
     private fun extractAttachments(message: Message) {
