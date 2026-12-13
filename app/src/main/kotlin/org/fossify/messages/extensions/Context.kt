@@ -1270,7 +1270,11 @@ fun Context.insertOrUpdateConversation(
 fun Context.renameConversation(conversation: Conversation, newTitle: String): Conversation {
     val updatedConv = conversation.copy(title = newTitle, usesCustomTitle = true)
     try {
-        conversationsDB.insertOrUpdate(updatedConv)
+        // only update the title to avoid overwriting newer data with the possibly stale conversation
+        val updatedRows = conversationsDB.updateTitle(conversation.threadId, newTitle, usesCustomTitle = true)
+        if (updatedRows == 0) {
+            conversationsDB.insertOrUpdate(updatedConv)
+        }
         ensureBackgroundThread {
             shortcutHelper.createOrUpdateShortcut(updatedConv)
         }

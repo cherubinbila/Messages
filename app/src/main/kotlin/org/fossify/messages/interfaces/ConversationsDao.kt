@@ -48,6 +48,9 @@ interface ConversationsDao {
     @Query("UPDATE conversations SET read = 0 WHERE thread_id = :threadId")
     fun markUnread(threadId: Long)
 
+    @Query("UPDATE conversations SET title = :title, uses_custom_title = :usesCustomTitle WHERE thread_id = :threadId")
+    fun updateTitle(threadId: Long, title: String, usesCustomTitle: Boolean): Int
+
     @Query("UPDATE conversations SET archived = 1 WHERE thread_id = :threadId")
     fun moveToArchive(threadId: Long)
 
