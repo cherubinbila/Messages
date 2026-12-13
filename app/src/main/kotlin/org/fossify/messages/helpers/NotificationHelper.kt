@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.RingtoneManager
+import android.os.Bundle
 import androidx.core.app.NotificationCompat
 import androidx.core.app.Person
 import androidx.core.app.RemoteInput
@@ -78,10 +79,11 @@ class NotificationHelper(private val context: Context) {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
+        // Delete removes every message shown in the notification, not only the newest one
+        val shownMessageIds = getShownMessageIds(notificationId, messageId, isMms)
         val deleteSmsIntent = Intent(context, DeleteSmsReceiver::class.java).apply {
             putExtra(THREAD_ID, threadId)
-            putExtra(MESSAGE_ID, messageId)
-            putExtra(IS_MMS, isMms)
+            putExtras(shownMessageIds)
         }
         val deleteSmsPendingIntent =
             PendingIntent.getBroadcast(
@@ -151,6 +153,7 @@ class NotificationHelper(private val context: Context) {
             setAutoCancel(true)
             setOnlyAlertOnce(alertOnlyOnce)
             setSound(soundUri, AudioManager.STREAM_NOTIFICATION)
+            addExtras(shownMessageIds)
         }
 
         if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
@@ -271,6 +274,31 @@ class NotificationHelper(private val context: Context) {
             val newMessage =
                 NotificationCompat.MessagingStyle.Message(body, System.currentTimeMillis(), sender)
             style.addMessage(newMessage)
+        }
+    }
+
+    /**
+     * The ids of the messages the notification will show, kept in its extras. Older messages are
+     * only shown with the messaging style, otherwise the notification shows the new one alone.
+     */
+    private fun getShownMessageIds(notificationId: Int, messageId: Long, isMms: Boolean): Bundle {
+        val oldExtras = if (context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
+            notificationManager.activeNotifications.find { it.id == notificationId }?.notification?.extras
+        } else {
+            null
+        }
+
+        var smsIds = oldExtras?.getLongArray(NOTIFICATION_SMS_IDS) ?: LongArray(0)
+        var mmsIds = oldExtras?.getLongArray(NOTIFICATION_MMS_IDS) ?: LongArray(0)
+        if (messageId > 0L && isMms) {
+            mmsIds += messageId
+        } else if (messageId > 0L) {
+            smsIds += messageId
+        }
+
+        return Bundle().apply {
+            putLongArray(NOTIFICATION_SMS_IDS, smsIds)
+            putLongArray(NOTIFICATION_MMS_IDS, mmsIds)
         }
     }
 
