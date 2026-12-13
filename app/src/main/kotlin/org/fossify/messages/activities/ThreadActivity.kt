@@ -611,13 +611,15 @@ class ThreadActivity : SimpleActivity() {
             threadItems = latestThreadItems
             refreshMenuItems()
             getOrCreateThreadAdapter().apply {
-                val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-                val lastPosition = itemCount - 1
-                val lastVisiblePosition = layoutManager.findLastVisibleItemPosition()
-                val shouldScrollToBottom =
-                    currentList.lastOrNull() != latestThreadItems.lastOrNull() &&
-                            lastPosition - lastVisiblePosition == 1
-                updateMessages(latestThreadItems, if (shouldScrollToBottom) lastPosition else -1)
+                val hasNewItems = currentList.isNotEmpty() &&
+                    currentList.lastOrNull() != latestThreadItems.lastOrNull()
+                val wasAtBottom = isScrolledToBottom()
+                val scrollPosition = if (hasNewItems && wasAtBottom) latestThreadItems.lastIndex else -1
+                updateMessages(latestThreadItems, scrollPosition)
+                if (hasNewItems && !wasAtBottom) {
+                    // a new message arrived below the visible area, offer a way down to it
+                    binding.scrollToBottomFab.show()
+                }
             }
         }
 
@@ -661,6 +663,16 @@ class ThreadActivity : SimpleActivity() {
                 addSelectedContact(contact)
             }
         }
+    }
+
+    /**
+     * Whether the list shows its last items. A new message often adds two items (date and message),
+     * and the last one can be a small status row, so allow a couple of items below the screen.
+     */
+    private fun isScrolledToBottom(): Boolean {
+        val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
+        val lastVisiblePosition = layoutManager.findLastVisibleItemPosition()
+        return lastVisiblePosition >= getOrCreateThreadAdapter().itemCount - SCROLL_TO_BOTTOM_TOLERANCE
     }
 
     private fun scrollToBottom() {
@@ -2204,7 +2216,8 @@ class ThreadActivity : SimpleActivity() {
         private const val TYPE_SEND = 15
         private const val TYPE_DELETE = 16
         private const val MIN_DATE_TIME_DIFF_SECS = 300
-        private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 20
+        private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 3
+        private const val SCROLL_TO_BOTTOM_TOLERANCE = 2
         private const val PREFETCH_THRESHOLD = 45
     }
 }
