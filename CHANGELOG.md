@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Fixed messages sometimes staying in "Sending…" forever
 
 ## [1.10.3] - 2026-11-09
 ### Changed
@@ -306,6 +308,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#713]: https://github.com/FossifyOrg/Messages/issues/713
 [#829]: https://github.com/FossifyOrg/Messages/issues/829
 [#834]: https://github.com/FossifyOrg/Messages/issues/834
+[#899]: https://github.com/FossifyOrg/Messages/issues/899
 
 [Unreleased]: https://github.com/FossifyOrg/Messages/compare/1.10.3...HEAD
 [1.10.3]: https://github.com/FossifyOrg/Messages/compare/1.10.2...1.10.3

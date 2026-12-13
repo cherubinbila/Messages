@@ -14,9 +14,17 @@ abstract class SendStatusReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val resultCode = resultCode
+        // Keep the process alive until the status is written. Without this, a process started
+        // only for this callback can be killed once onReceive returns, leaving the message
+        // stuck as "Sending…" forever.
+        val pendingResult = goAsync()
         ensureBackgroundThread {
-            updateAndroidDatabase(context, intent, resultCode)
-            updateAppDatabase(context, intent, resultCode)
+            try {
+                updateAndroidDatabase(context, intent, resultCode)
+                updateAppDatabase(context, intent, resultCode)
+            } finally {
+                pendingResult.finish()
+            }
         }
     }
 
