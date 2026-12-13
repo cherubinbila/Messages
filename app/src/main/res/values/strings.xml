@@ -52,6 +52,8 @@
     <string name="message_details_receiver">Receiver</string>
     <string name="message_details_sent_at">Sent at</string>
     <string name="message_details_received_at">Received at</string>
+    <string name="message_sent_at_time">sent at %s</string>
+    <string name="message_sent_on_date">sent on %s</string>
     <!-- Notifications -->
     <string name="channel_received_sms">Received SMS</string>
     <string name="new_message">New message</string>

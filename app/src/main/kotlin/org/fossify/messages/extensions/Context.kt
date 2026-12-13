@@ -127,7 +127,8 @@ fun Context.getMessages(
         Sms.READ,
         Sms.THREAD_ID,
         Sms.SUBSCRIPTION_ID,
-        Sms.STATUS
+        Sms.STATUS,
+        Sms.DATE_SENT
     )
 
     val rangeQuery = if (dateFrom == -1) "" else "AND ${Sms.DATE} < ${dateFrom.toLong() * 1000}"
@@ -160,6 +161,7 @@ fun Context.getMessages(
         )
 
         val status = cursor.getIntValue(Sms.STATUS)
+        val dateSent = (cursor.getLongValue(Sms.DATE_SENT) / 1000).toInt()
         val participants = senderNumber.split(ADDRESS_SEPARATOR).map { number ->
             val phoneNumber = PhoneNumber(number, 0, "", number)
             val participantPhoto = getNameAndPhotoFromPhoneNumber(number)
@@ -189,7 +191,8 @@ fun Context.getMessages(
                 senderPhoneNumber = senderNumber,
                 senderName = senderName,
                 senderPhotoUri = photoUri,
-                subscriptionId = subscriptionId
+                subscriptionId = subscriptionId,
+                dateSent = dateSent
             )
         messages.add(message)
     }
@@ -225,6 +228,7 @@ fun Context.getMMS(
     val projection = arrayOf(
         Mms._ID,
         Mms.DATE,
+        Mms.DATE_SENT,
         Mms.READ,
         Mms.MESSAGE_BOX,
         Mms.THREAD_ID,
@@ -252,6 +256,7 @@ fun Context.getMMS(
         val mmsId = cursor.getLongValue(Mms._ID)
         val type = cursor.getIntValue(Mms.MESSAGE_BOX)
         val date = cursor.getLongValue(Mms.DATE).toInt()
+        val dateSent = cursor.getLongValue(Mms.DATE_SENT).toInt()
         val read = cursor.getIntValue(Mms.READ) == 1
         val threadId = cursor.getLongValue(Mms.THREAD_ID)
         val subscriptionId = cursor.getIntValue(Mms.SUBSCRIPTION_ID)
@@ -287,7 +292,8 @@ fun Context.getMMS(
                 senderPhoneNumber = senderNumber,
                 senderName = senderName,
                 senderPhotoUri = senderPhotoUri,
-                subscriptionId = subscriptionId
+                subscriptionId = subscriptionId,
+                dateSent = dateSent
             )
         messages.add(message)
 
@@ -830,6 +836,7 @@ fun Context.insertNewSMS(
     threadId: Long,
     type: Int,
     subscriptionId: Int,
+    dateSent: Long = 0L,
 ): Long {
     val uri = Sms.CONTENT_URI
     val contentValues = ContentValues().apply {
@@ -837,6 +844,9 @@ fun Context.insertNewSMS(
         put(Sms.SUBJECT, subject)
         put(Sms.BODY, body)
         put(Sms.DATE, date)
+        if (dateSent > 0) {
+            put(Sms.DATE_SENT, dateSent)
+        }
         put(Sms.READ, read)
         put(Sms.THREAD_ID, threadId)
         put(Sms.TYPE, type)
