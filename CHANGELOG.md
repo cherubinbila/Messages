@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.12.0] - 2026-12-13
 ### Added
 - Blocked messages are kept in a new Spam folder for 30 days, from where they can be restored ([#59])
-- The SMS service center can be set for each SIM in the settings
+- The SMS service center can be set for each SIM in the settings, with each SIM's number shown in the list
 - A "Copy code" button on the notification of verification messages, and in the menu of a selected message
 - Phone numbers in messages can be tapped to call, text or copy them
 - A long press on a link or e-mail address opens, copies or shares it
@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Messages made of 1 to 3 emojis are shown larger, without a bubble
 - Swipe a conversation to archive, delete or mark it read, with "Undo"; the action of each direction is chosen in the settings
 - Swipe a message to the right to reply to it with a quote
-- Quick replies: ready-made answers from a button next to the input and under the reply field of notifications, managed in the settings
+- Quick replies: ready-made answers from a button next to the input and under the reply field of notifications, managed in the settings. Replies fitting the received message come first (yes/no for a question, "On my way" for "Where are you?"), then the most used ones
 
 ## [1.11.0] - 2026-12-13
 ### Added

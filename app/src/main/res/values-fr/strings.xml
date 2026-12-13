@@ -125,6 +125,37 @@
     </string-array>
     <string name="use_custom_smsc">Choisir le centre de messagerie SMS de chaque SIM</string>
     <string name="smsc_number_of_sim">%s (celui de la SIM)</string>
+    <string name="suggested_replies">Suggestions</string>
+    <string name="quick_replies_in_notifications">Suggérer des réponses dans les notifications</string>
+    <string-array name="replies_where_are_you">
+        <item>J\'arrive</item>
+        <item>J\'y suis dans 10 minutes</item>
+    </string-array>
+    <string-array name="replies_call">
+        <item>Je te rappelle</item>
+        <item>Je ne peux pas parler, écris-moi</item>
+    </string-array>
+    <string-array name="replies_thanks">
+        <item>De rien 😊</item>
+        <item>Avec plaisir</item>
+    </string-array>
+    <string-array name="replies_good_night">
+        <item>Bonne nuit 😴</item>
+    </string-array>
+    <string-array name="replies_congrats">
+        <item>Merci beaucoup ! 🎉</item>
+    </string-array>
+    <string-array name="replies_apology">
+        <item>Pas de souci 👍</item>
+    </string-array>
+    <string-array name="replies_greeting">
+        <item>Salut ! 👋</item>
+    </string-array>
+    <string-array name="replies_question">
+        <item>Oui</item>
+        <item>Non</item>
+        <item>Je te dis ça</item>
+    </string-array>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

@@ -22,6 +22,9 @@ class DirectReplyReceiver : BroadcastReceiver() {
         val address = intent.getStringExtra(THREAD_NUMBER)
         val threadId = intent.getLongExtra(THREAD_ID, 0L)
         var body = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(REPLY)?.toString() ?: return
+        if (body in context.quickReplies) {
+            context.recordQuickReplyUse(body)
+        }
 
         body = context.removeDiacriticsIfNeeded(body)
 

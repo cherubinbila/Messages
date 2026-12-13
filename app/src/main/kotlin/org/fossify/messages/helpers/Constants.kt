@@ -60,6 +60,8 @@ const val DEFAULT_AUTO_BACKUP_KEEP_COUNT = 3
 const val SHOW_REACTIONS_AS_EMOJIS = "show_reactions_as_emojis"
 const val SWIPE_RIGHT_ACTION = "swipe_right_action"
 const val QUICK_REPLIES = "quick_replies"
+const val QUICK_REPLY_USES = "quick_reply_uses"
+const val QUICK_REPLIES_IN_NOTIFICATIONS = "quick_replies_in_notifications"
 const val SWIPE_LEFT_ACTION = "swipe_left_action"
 
 // swipe actions on conversation lists

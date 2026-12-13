@@ -118,7 +118,9 @@ import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
-import org.fossify.messages.extensions.quickReplies
+import org.fossify.messages.extensions.getContextualReplies
+import org.fossify.messages.extensions.getQuickRepliesByUse
+import org.fossify.messages.extensions.recordQuickReplyUse
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.copyToUri
 import org.fossify.messages.extensions.createTemporaryThread
@@ -1949,21 +1951,39 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    /** Offers the quick replies; the chosen one goes into the input, to send as is or edit. */
+    /**
+     * Offers replies fitting the last received message, then the quick replies, the most used
+     * first. The chosen one goes into the input, to send as is or edit.
+     */
     private fun showQuickReplies() {
         val anchor = binding.messageHolder.threadQuickReplies
+        val lastMessage = messages.lastOrNull()
+        val received = lastMessage?.takeIf { it.isReceivedMessage() }?.body
+        val contextual = getContextualReplies(received)
+        val personal = getQuickRepliesByUse().filterNot { reply ->
+            contextual.any { it.equals(reply, ignoreCase = true) }
+        }
+
         PopupMenu(this, anchor).apply {
-            quickReplies.forEach { reply ->
-                menu.add(reply).setOnMenuItemClickListener {
-                    insertQuickReply(reply)
-                    true
-                }
+            if (contextual.isNotEmpty()) {
+                menu.add(R.string.suggested_replies).isEnabled = false
+                contextual.forEach { reply -> addQuickReplyItem(reply) }
+                menu.add(R.string.quick_replies).isEnabled = false
             }
+            personal.forEach { reply -> addQuickReplyItem(reply) }
             menu.add(R.string.manage_quick_replies).setOnMenuItemClickListener {
                 startActivity(Intent(this@ThreadActivity, ManageQuickRepliesActivity::class.java))
                 true
             }
             show()
+        }
+    }
+
+    private fun PopupMenu.addQuickReplyItem(reply: String) {
+        menu.add(reply).setOnMenuItemClickListener {
+            recordQuickReplyUse(reply)
+            insertQuickReply(reply)
+            true
         }
     }
 

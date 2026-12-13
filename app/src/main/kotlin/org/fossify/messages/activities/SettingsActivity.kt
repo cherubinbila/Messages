@@ -44,6 +44,7 @@ import org.fossify.messages.extensions.getCustomSmsc
 import org.fossify.messages.extensions.getSimSmsc
 import org.fossify.messages.extensions.isCustomSmscEnabled
 import org.fossify.messages.extensions.setCustomSmscEnabled
+import org.fossify.messages.extensions.showQuickRepliesInNotifications
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
@@ -341,9 +342,14 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
-    private fun setupManageQuickReplies() {
-        binding.settingsManageQuickRepliesHolder.setOnClickListener {
-            startActivity(Intent(this, ManageQuickRepliesActivity::class.java))
+    private fun setupManageQuickReplies() = binding.apply {
+        settingsManageQuickRepliesHolder.setOnClickListener {
+            startActivity(Intent(this@SettingsActivity, ManageQuickRepliesActivity::class.java))
+        }
+        settingsQuickRepliesInNotifications.isChecked = showQuickRepliesInNotifications
+        settingsQuickRepliesInNotificationsHolder.setOnClickListener {
+            settingsQuickRepliesInNotifications.toggle()
+            showQuickRepliesInNotifications = settingsQuickRepliesInNotifications.isChecked
         }
     }
 
