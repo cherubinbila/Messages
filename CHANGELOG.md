@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Fixed sent SMS sometimes shown as failed
 - Fixed tapping a failed SMS not resending it
+- Fixed a crash on receiving a malformed SMS
 
 ## [1.10.3] - 2026-11-09
 ### Changed

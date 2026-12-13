@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
+import android.telephony.SmsMessage
+import android.util.Log
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.isNumberBlocked
@@ -29,13 +31,15 @@ import org.fossify.messages.models.Message
 
 class SmsReceiver : BroadcastReceiver() {
 
+    // Catching everything is deliberate: a crash would kill the process and lose the SMS.
+    @Suppress("TooGenericExceptionCaught")
     override fun onReceive(context: Context, intent: Intent) {
         val pending = goAsync()
         val appContext = context.applicationContext
 
         ensureBackgroundThread {
             try {
-                val parts = Telephony.Sms.Intents.getMessagesFromIntent(intent)
+                val parts = getMessageParts(intent)
                 if (parts.isEmpty()) return@ensureBackgroundThread
 
                 // this is how it has always worked, but need to revisit this.
@@ -71,10 +75,18 @@ class SmsReceiver : BroadcastReceiver() {
                     subscriptionId = subscriptionId,
                     status = status
                 )
+            } catch (e: Exception) {
+                // a crash would kill the process and the SMS with it, as nothing else stores it
+                Log.e(TAG, "Failed to handle an incoming SMS", e)
             } finally {
                 pending.finish()
             }
         }
+    }
+
+    /** A malformed PDU gives a null part, or no parts at all. */
+    private fun getMessageParts(intent: Intent): List<SmsMessage> {
+        return Telephony.Sms.Intents.getMessagesFromIntent(intent)?.filterNotNull().orEmpty()
     }
 
     private fun handleMessageSync(
@@ -90,9 +102,6 @@ class SmsReceiver : BroadcastReceiver() {
         subscriptionId: Int,
         status: Int
     ) {
-        val photoUri = SimpleContactsHelper(context).getPhotoUriFromPhoneNumber(address)
-        val bitmap = context.getNotificationBitmap(photoUri)
-
         val newMessageId = context.insertNewSMS(
             address = address,
             subject = subject,
@@ -108,6 +117,10 @@ class SmsReceiver : BroadcastReceiver() {
         context.getConversations(threadId).firstOrNull()?.let { conv ->
             runCatching { context.insertOrUpdateConversation(conv) }
         }
+
+        // looked up only once the message is stored, so that a failure here can't lose it
+        val photoUri = SimpleContactsHelper(context).getPhotoUriFromPhoneNumber(address)
+        val bitmap = context.getNotificationBitmap(photoUri)
 
         val senderName = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true).use {
             context.getNameFromAddress(address, it)
@@ -158,5 +171,9 @@ class SmsReceiver : BroadcastReceiver() {
             threadId = threadId,
             bitmap = bitmap
         )
+    }
+
+    companion object {
+        private const val TAG = "SmsReceiver"
     }
 }
