@@ -2,6 +2,7 @@ package org.fossify.messages.activities
 
 import android.content.Intent
 import android.os.Bundle
+import android.telephony.SubscriptionInfo
 import androidx.activity.result.contract.ActivityResultContracts
 import org.fossify.commons.activities.ManageBlockedNumbersActivity
 import org.fossify.commons.dialogs.ChangeDateTimeFormatDialog
@@ -32,8 +33,12 @@ import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.dialogs.ExportMessagesDialog
+import org.fossify.messages.dialogs.SmscDialog
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
+import org.fossify.messages.extensions.getActiveSims
+import org.fossify.messages.extensions.getCustomSmsc
+import org.fossify.messages.extensions.getSimSmsc
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
@@ -112,6 +117,7 @@ class SettingsActivity : SimpleActivity() {
         setupUseSimpleCharacters()
         setupSendOnEnter()
         setupEnableDeliveryReports()
+        setupSmsc()
         setupSendLongMessageAsMMS()
         setupGroupMessageAsMMS()
         setupKeepConversationsArchived()
@@ -280,6 +286,46 @@ class SettingsActivity : SimpleActivity() {
             settingsEnableDeliveryReports.toggle()
             config.enableDeliveryReports = settingsEnableDeliveryReports.isChecked
         }
+    }
+
+    private fun setupSmsc() = binding.apply {
+        val sims = getActiveSims()
+        settingsSmscHolder.beVisibleIf(sims.isNotEmpty())
+        settingsSmsc.text = sims.joinToString("\n") { sim ->
+            val address = getCustomSmsc(sim.subscriptionId)
+                .ifEmpty { getString(R.string.smsc_sim_default) }
+            if (sims.size > 1) "${getSimLabel(sim)} : $address" else address
+        }
+
+        settingsSmscHolder.setOnClickListener {
+            if (sims.size == 1) {
+                showSmscDialog(sims.first())
+            } else {
+                val items = sims.mapIndexed { index, sim ->
+                    RadioItem(index, getSimLabel(sim), sim)
+                }
+                RadioGroupDialog(this@SettingsActivity, ArrayList(items), titleId = R.string.smsc) {
+                    showSmscDialog(it as SubscriptionInfo)
+                }
+            }
+        }
+    }
+
+    private fun showSmscDialog(sim: SubscriptionInfo) {
+        ensureBackgroundThread {
+            val simSmsc = getSimSmsc(sim.subscriptionId)
+            runOnUiThread {
+                SmscDialog(this, sim.subscriptionId, getSimLabel(sim), simSmsc) {
+                    setupSmsc()
+                }
+            }
+        }
+    }
+
+    private fun getSimLabel(sim: SubscriptionInfo): String {
+        val name = sim.displayName?.toString().orEmpty()
+            .ifEmpty { getString(R.string.smsc_sim_number, sim.simSlotIndex + 1) }
+        return "${sim.simSlotIndex + 1} - $name"
     }
 
     private fun setupSendLongMessageAsMMS() = binding.apply {

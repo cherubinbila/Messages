@@ -13,6 +13,7 @@ import com.klinker.android.send_message.Settings
 import com.klinker.android.send_message.Transaction
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
+import org.fossify.messages.extensions.getCustomSmscOrNull
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.isPlainTextMimeType
 import org.fossify.messages.extensions.smsSender
@@ -104,6 +105,7 @@ class MessagingUtils(val context: Context) {
             null
         }
 
+        val serviceCenter = context.getCustomSmscOrNull(subId)
         for (address in addresses) {
             val threadId = context.getThreadId(address)
             val messageUri = insertSmsMessage(
@@ -113,7 +115,7 @@ class MessagingUtils(val context: Context) {
             )
             try {
                 context.smsSender.sendMessage(
-                    subId = subId, destination = address, body = text, serviceCenter = null,
+                    subId = subId, destination = address, body = text, serviceCenter = serviceCenter,
                     requireDeliveryReport = requireDeliveryReport, messageUri = messageUri
                 )
             } catch (e: Exception) {
