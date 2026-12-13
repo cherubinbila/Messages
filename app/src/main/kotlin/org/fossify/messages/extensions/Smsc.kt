@@ -9,6 +9,7 @@ import android.util.Log
 import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.commons.helpers.isRPlus
 import org.fossify.messages.helpers.CUSTOM_SMSC_PREFIX
+import org.fossify.messages.helpers.USE_CUSTOM_SMSC
 import org.fossify.messages.messaging.getSmsManager
 
 private const val TAG = "Smsc"
@@ -51,8 +52,25 @@ fun Context.setCustomSmsc(subId: Int, address: String) {
     editor.apply()
 }
 
+/**
+ * Whether the custom service centers are used. Off by default, unless one was already entered
+ * before the switch existed.
+ */
+fun Context.isCustomSmscEnabled(): Boolean {
+    val prefs = getSharedPrefs()
+    val hasCustomSmsc = prefs.all.keys.any { it.startsWith(CUSTOM_SMSC_PREFIX) }
+    return prefs.getBoolean(USE_CUSTOM_SMSC, hasCustomSmsc)
+}
+
+fun Context.setCustomSmscEnabled(enabled: Boolean) {
+    getSharedPrefs().edit().putBoolean(USE_CUSTOM_SMSC, enabled).apply()
+}
+
 /** The service center address chosen in the app for [subId], or null to use the SIM's own. */
 fun Context.getCustomSmscOrNull(subId: Int): String? {
+    if (!isCustomSmscEnabled()) {
+        return null
+    }
     return getCustomSmsc(resolveSmsSubscriptionId(subId)).ifEmpty { null }
 }
 

@@ -150,6 +150,8 @@
         <item>OK 👍</item>
         <item>Thanks!</item>
     </string-array>
+    <string name="use_custom_smsc">Set the SMS service center of each SIM</string>
+    <string name="smsc_number_of_sim">%s (from the SIM)</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

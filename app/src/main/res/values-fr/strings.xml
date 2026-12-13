@@ -123,6 +123,8 @@
         <item>D\'accord 👍</item>
         <item>Merci !</item>
     </string-array>
+    <string name="use_custom_smsc">Choisir le centre de messagerie SMS de chaque SIM</string>
+    <string name="smsc_number_of_sim">%s (celui de la SIM)</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

@@ -34,6 +34,7 @@ import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R
 import org.fossify.messages.databinding.ActivitySettingsBinding
+import org.fossify.messages.databinding.ItemSettingsSmscSimBinding
 import org.fossify.messages.dialogs.ExportMessagesDialog
 import org.fossify.messages.dialogs.SmscDialog
 import org.fossify.messages.extensions.config
@@ -41,6 +42,8 @@ import org.fossify.messages.extensions.emptyMessagesRecycleBin
 import org.fossify.messages.extensions.getActiveSims
 import org.fossify.messages.extensions.getCustomSmsc
 import org.fossify.messages.extensions.getSimSmsc
+import org.fossify.messages.extensions.isCustomSmscEnabled
+import org.fossify.messages.extensions.setCustomSmscEnabled
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
@@ -415,27 +418,43 @@ class SettingsActivity : SimpleActivity() {
         }
     }
 
-    private fun setupSmsc() = binding.apply {
+    /**
+     * A switch turns the custom service centers on. Each SIM then gets a row showing the number
+     * used, its own or the one entered, and a tap edits it.
+     */
+    private fun setupSmsc(): Unit = with(binding) {
         val sims = getActiveSims()
-        settingsSmscHolder.beVisibleIf(sims.isNotEmpty())
-        settingsSmsc.text = sims.joinToString("\n") { sim ->
-            val address = getCustomSmsc(sim.subscriptionId)
-                .ifEmpty { getString(R.string.smsc_sim_default) }
-            if (sims.size > 1) "${getSimLabel(sim)} : $address" else address
+        settingsCustomSmscHolder.beVisibleIf(sims.isNotEmpty())
+        settingsCustomSmsc.isChecked = isCustomSmscEnabled()
+        settingsCustomSmscHolder.setOnClickListener {
+            settingsCustomSmsc.toggle()
+            setCustomSmscEnabled(settingsCustomSmsc.isChecked)
+            setupSmsc()
         }
 
-        settingsSmscHolder.setOnClickListener {
-            if (sims.size == 1) {
-                showSmscDialog(sims.first())
-            } else {
-                val items = sims.mapIndexed { index, sim ->
-                    RadioItem(index, getSimLabel(sim), sim)
-                }
-                RadioGroupDialog(this@SettingsActivity, ArrayList(items), titleId = R.string.smsc) {
-                    showSmscDialog(it as SubscriptionInfo)
+        settingsSmscSims.removeAllViews()
+        settingsSmscSims.beVisibleIf(settingsCustomSmsc.isChecked && sims.isNotEmpty())
+        if (!settingsCustomSmsc.isChecked) {
+            return
+        }
+
+        sims.forEach { sim ->
+            val row = ItemSettingsSmscSimBinding.inflate(layoutInflater, settingsSmscSims, true)
+            row.smscSimLabel.text = getSimLabel(sim)
+            row.smscSimHolder.setOnClickListener { showSmscDialog(sim) }
+            val customSmsc = getCustomSmsc(sim.subscriptionId)
+            row.smscSimNumber.text = customSmsc.ifEmpty { getString(R.string.smsc_sim_default) }
+            if (customSmsc.isEmpty()) {
+                // Reading the SIM can take a moment: show its number once known
+                ensureBackgroundThread {
+                    val simSmsc = getSimSmsc(sim.subscriptionId) ?: return@ensureBackgroundThread
+                    runOnUiThread {
+                        row.smscSimNumber.text = getString(R.string.smsc_number_of_sim, simSmsc)
+                    }
                 }
             }
         }
+        updateTextColors(settingsSmscSims)
     }
 
     private fun showSmscDialog(sim: SubscriptionInfo) {
