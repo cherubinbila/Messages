@@ -205,6 +205,7 @@ import java.io.File
 class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
     private var currentSIMCardIndex = 0
+    @Volatile
     private var isActivityVisible = false
     private var refreshedSinceSent = false
     private var threadItems: List<ThreadItem> = emptyList()
@@ -1368,7 +1369,8 @@ class ThreadActivity : SimpleActivity() {
                 items.add(ThreadSending(message.id))
             }
 
-            if (!message.read) {
+            // messages are marked as read in onResume() if they arrive while the thread is in the background
+            if (!message.read && isActivityVisible) {
                 hadUnreadItems = true
                 markMessageRead(message.id, message.isMMS)
                 conversationsDB.markRead(threadId)
