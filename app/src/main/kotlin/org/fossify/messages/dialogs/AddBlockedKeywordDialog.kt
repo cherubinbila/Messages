@@ -29,7 +29,7 @@ class AddBlockedKeywordDialog(val activity: BaseSimpleActivity, private val orig
                             activity.config.removeBlockedKeyword(originalKeyword)
                         }
 
-                        if (newBlockedKeyword.isNotEmpty()) {
+                        if (newBlockedKeyword.isNotBlank()) {
                             activity.config.addBlockedKeyword(newBlockedKeyword)
                         }
 

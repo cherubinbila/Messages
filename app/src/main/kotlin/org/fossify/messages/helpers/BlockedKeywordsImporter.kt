@@ -17,8 +17,9 @@ class BlockedKeywordsImporter(
         return try {
             val inputStream = File(path).inputStream()
             val keywords = inputStream.bufferedReader().use {
-                val content = it.readText().trimEnd().split(BLOCKED_KEYWORDS_EXPORT_DELIMITER)
-                content
+                it.readText().trimEnd()
+                    .split(BLOCKED_KEYWORDS_EXPORT_DELIMITER)
+                    .filter { keyword -> keyword.isNotBlank() }
             }
             if (keywords.isNotEmpty()) {
                 keywords.forEach { keyword: String ->
