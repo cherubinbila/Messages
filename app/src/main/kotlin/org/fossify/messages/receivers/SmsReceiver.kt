@@ -14,6 +14,7 @@ import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.PhoneNumber
 import org.fossify.commons.models.SimpleContact
+import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getNameFromAddress
 import org.fossify.messages.extensions.getNotificationBitmap
@@ -21,6 +22,7 @@ import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.insertNewSMS
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.saveSpamMessage
 import org.fossify.messages.extensions.shouldUnarchive
 import org.fossify.messages.extensions.showReceivedMessageNotification
 import org.fossify.messages.extensions.updateConversationArchivedStatus
@@ -28,6 +30,7 @@ import org.fossify.messages.helpers.ReceiverUtils.isMessageFilteredOut
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.models.Message
+import org.fossify.messages.models.SpamMessage
 
 class SmsReceiver : BroadcastReceiver() {
 
@@ -51,17 +54,25 @@ class SmsReceiver : BroadcastReceiver() {
                 // when the SMS center got the message from the sender, i.e. when it was sent
                 val dateSent = parts.first().timestampMillis
 
-                if (isMessageFilteredOut(appContext, body)) return@ensureBackgroundThread
-                if (appContext.isNumberBlocked(address)) return@ensureBackgroundThread
-                if (appContext.baseConfig.blockUnknownNumbers) {
-                    val result = appContext.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-                        .use { SimpleContactsHelper(appContext).existsSync(address, it) }
-                    if (result == ContactLookupResult.NotFound) return@ensureBackgroundThread
+                val date = System.currentTimeMillis()
+                val subscriptionId = intent.getIntExtra("subscription", -1)
+
+                // a blocked message must never reach the SMS provider, at most our own spam folder
+                val blockReason = getBlockReason(appContext, address, body)
+                if (blockReason != null) {
+                    val spamMessage = SpamMessage(
+                        address = address,
+                        body = body,
+                        date = date,
+                        dateSent = dateSent,
+                        subscriptionId = subscriptionId,
+                        reason = blockReason
+                    )
+                    keepAsSpamIfEnabled(appContext, spamMessage)
+                    return@ensureBackgroundThread
                 }
 
-                val date = System.currentTimeMillis()
                 val threadId = appContext.getThreadId(address)
-                val subscriptionId = intent.getIntExtra("subscription", -1)
 
                 handleMessageSync(
                     context = appContext,
@@ -81,6 +92,29 @@ class SmsReceiver : BroadcastReceiver() {
                 pending.finish()
             }
         }
+    }
+
+    /** Returns why the message must be blocked, as a [SpamMessage] reason, or null if it is allowed. */
+    private fun getBlockReason(context: Context, address: String, body: String): Int? = when {
+        isMessageFilteredOut(context, body) -> SpamMessage.REASON_BLOCKED_KEYWORD
+        context.isNumberBlocked(address) -> SpamMessage.REASON_BLOCKED_NUMBER
+        context.baseConfig.blockUnknownNumbers && isUnknownNumber(context, address) ->
+            SpamMessage.REASON_UNKNOWN_NUMBER
+
+        else -> null
+    }
+
+    /** Without the setting, blocked messages are dropped. Nothing is notified either way. */
+    private fun keepAsSpamIfEnabled(context: Context, spamMessage: SpamMessage) {
+        if (context.config.keepBlockedMessagesInSpam) {
+            context.saveSpamMessage(spamMessage)
+        }
+    }
+
+    private fun isUnknownNumber(context: Context, address: String): Boolean {
+        val result = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+            .use { SimpleContactsHelper(context).existsSync(address, it) }
+        return result == ContactLookupResult.NotFound
     }
 
     /** A malformed PDU gives a null part, or no parts at all. */

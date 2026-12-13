@@ -50,6 +50,7 @@ const val IS_ARCHIVE_AVAILABLE = "is_archive_available"
 const val CUSTOM_NOTIFICATIONS = "custom_notifications"
 const val IS_LAUNCHED_FROM_SHORTCUT = "is_launched_from_shortcut"
 const val KEEP_CONVERSATIONS_ARCHIVED = "keep_conversations_archived"
+const val KEEP_BLOCKED_MESSAGES_IN_SPAM = "keep_blocked_messages_in_spam"
 
 private const val PATH = "org.fossify.org.fossify.messages.action."
 const val MARK_AS_READ = PATH + "mark_as_read"
@@ -108,6 +109,10 @@ fun refreshMessages() {
 
 fun refreshConversations() {
     EventBus.getDefault().post(Events.RefreshConversations())
+}
+
+fun refreshSpam() {
+    EventBus.getDefault().post(Events.RefreshSpam())
 }
 
 /** Not to be used with real messages persisted in the telephony db. This is for internal use only (e.g. scheduled messages, notification ids etc). */

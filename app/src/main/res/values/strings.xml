@@ -71,6 +71,17 @@
     <string name="archive_emptied_successfully">The archive has been emptied successfully</string>
     <string name="empty_archive_confirmation">Are you sure you want to empty the archive? All archived conversations will be permanently lost.</string>
     <string name="keep_conversations_archived">Keep conversations archived</string>
+    <!-- Spam -->
+    <string name="spam">Spam</string>
+    <string name="no_spam_messages">No spam</string>
+    <string name="not_spam">Not spam</string>
+    <string name="empty_spam_folder">Empty spam folder</string>
+    <string name="empty_spam_folder_confirmation">Are you sure you want to empty the spam folder? The messages will be permanently lost.</string>
+    <string name="spam_message_restored">The message has been moved to your conversations</string>
+    <string name="spam_reason_blocked_keyword">Blocked keyword</string>
+    <string name="spam_reason_blocked_number">Blocked number</string>
+    <string name="spam_reason_unknown_number">Unknown number</string>
+    <string name="keep_blocked_messages_in_spam">Keep blocked messages in the spam folder</string>
     <!-- Recycle bin -->
     <string name="restore">Restore</string>
     <string name="restore_all_messages">Restore all messages</string>

@@ -105,6 +105,7 @@ class SettingsActivity : SimpleActivity() {
         setupLanguage()
         setupManageBlockedNumbers()
         setupManageBlockedKeywords()
+        setupKeepBlockedMessagesInSpam()
         setupChangeDateTimeFormat()
         setupFontSize()
         setupShowCharacterCounter()
@@ -302,6 +303,14 @@ class SettingsActivity : SimpleActivity() {
         settingsKeepConversationsArchivedHolder.setOnClickListener {
             settingsKeepConversationsArchived.toggle()
             config.keepConversationsArchived = settingsKeepConversationsArchived.isChecked
+        }
+    }
+
+    private fun setupKeepBlockedMessagesInSpam() = binding.apply {
+        settingsKeepBlockedMessagesInSpam.isChecked = config.keepBlockedMessagesInSpam
+        settingsKeepBlockedMessagesInSpamHolder.setOnClickListener {
+            settingsKeepBlockedMessagesInSpam.toggle()
+            config.keepBlockedMessagesInSpam = settingsKeepBlockedMessagesInSpam.isChecked
         }
     }
 

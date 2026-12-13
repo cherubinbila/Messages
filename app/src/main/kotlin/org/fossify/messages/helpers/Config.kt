@@ -151,4 +151,9 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(KEEP_CONVERSATIONS_ARCHIVED, false)
         set(keepConversationsArchived) = prefs.edit()
             .putBoolean(KEEP_CONVERSATIONS_ARCHIVED, keepConversationsArchived).apply()
+
+    var keepBlockedMessagesInSpam: Boolean
+        get() = prefs.getBoolean(KEEP_BLOCKED_MESSAGES_IN_SPAM, true)
+        set(keepBlockedMessagesInSpam) = prefs.edit()
+            .putBoolean(KEEP_BLOCKED_MESSAGES_IN_SPAM, keepBlockedMessagesInSpam).apply()
 }

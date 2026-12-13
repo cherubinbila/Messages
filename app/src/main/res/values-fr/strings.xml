@@ -123,6 +123,16 @@
     <string name="import_blocked_keywords">Importer des mots clés bloqués</string>
     <string name="keywords">Mots-clés</string>
     <string name="keep_conversations_archived">Garder les conversations archivées</string>
+    <string name="spam">Spam</string>
+    <string name="no_spam_messages">Aucun spam</string>
+    <string name="not_spam">Pas un spam</string>
+    <string name="empty_spam_folder">Vider le dossier spam</string>
+    <string name="empty_spam_folder_confirmation">Êtes-vous sûr de vouloir vider le dossier spam ? Les messages seront définitivement perdus.</string>
+    <string name="spam_message_restored">Le message a été déplacé vers vos conversations</string>
+    <string name="spam_reason_blocked_keyword">Mot-clé bloqué</string>
+    <string name="spam_reason_blocked_number">Numéro bloqué</string>
+    <string name="spam_reason_unknown_number">Numéro inconnu</string>
+    <string name="keep_blocked_messages_in_spam">Garder les messages bloqués dans le dossier spam</string>
     <string name="faq_4_text">Vous devez sélectionner \"Envoyer les messages groupés en MMS\" dans les paramètres de l\'application. Cela garantie que les messages groupés soient envoyés comme MMS, ce qui permet à tous les participants de voir les réponses des autres.</string>
     <string name="faq_4_title">Pourquoi mes réponses à des messages dans un groupe apparaissent comme messages individuels pour les destinataires ?</string>
     <string name="send_group_message">Format des messages de groupe</string>
