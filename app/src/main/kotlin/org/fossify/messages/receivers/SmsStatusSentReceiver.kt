@@ -27,12 +27,11 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
         val messageUri: Uri? = intent.data
         val messagingUtils = context.messagingUtils
 
-        val type = if (receiverResultCode == Activity.RESULT_OK) {
-            Sms.MESSAGE_TYPE_SENT
-        } else {
-            Sms.MESSAGE_TYPE_FAILED
-        }
-        messagingUtils.updateSmsMessageSendingStatus(messageUri, type)
+        val isSuccess = receiverResultCode == Activity.RESULT_OK
+        val type = if (isSuccess) Sms.MESSAGE_TYPE_SENT else Sms.MESSAGE_TYPE_FAILED
+        // Multipart SMS report one callback per part, in no guaranteed order.
+        // A successful part must never override a failed one.
+        messagingUtils.updateSmsMessageSendingStatus(messageUri, type, keepFailed = isSuccess)
         messagingUtils.maybeShowErrorToast(
             resultCode = receiverResultCode,
             errorCode = intent.getIntExtra(EXTRA_ERROR_CODE, NO_ERROR_CODE),
@@ -45,14 +44,16 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
         if (messageUri != null) {
             val messageId = messageUri.lastPathSegment?.toLong() ?: 0L
             ensureBackgroundThread {
-                val type = if (receiverResultCode == Activity.RESULT_OK) {
-                    Sms.MESSAGE_TYPE_SENT
+                if (receiverResultCode == Activity.RESULT_OK) {
+                    context.messagesDB.updateTypeUnless(
+                        id = messageId,
+                        type = Sms.MESSAGE_TYPE_SENT,
+                        excludedType = Sms.MESSAGE_TYPE_FAILED
+                    )
                 } else {
                     showSendingFailedNotification(context, messageId)
-                    Sms.MESSAGE_TYPE_FAILED
+                    context.messagesDB.updateType(messageId, Sms.MESSAGE_TYPE_FAILED)
                 }
-
-                context.messagesDB.updateType(messageId, type)
                 refreshMessages()
                 refreshConversations()
             }

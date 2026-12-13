@@ -9,6 +9,7 @@ import android.provider.Telephony.Sms
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.messagingUtils
+import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.refreshMessages
 
 /** Handles updating databases and states when a sent SMS message is delivered. */
@@ -49,6 +50,8 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
                         Sms.STATUS_PENDING
                     }
                 }
+            } else {
+                status = normalizeGsmStatus(status)
             }
         } catch (e: NullPointerException) {
             // Sometimes, SmsMessage.mWrappedSmsMessage is null causing NPE when we access
@@ -66,6 +69,11 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
                 put(Sms.Sent.STATUS, status)
             }
             put(Sms.Sent.DATE_SENT, timeSentInMillis)
+            // The recipient got the message, so it was sent: fix a "failed" status left by a
+            // lost network acknowledgement or an out-of-order multipart callback.
+            if (status == Sms.STATUS_COMPLETE) {
+                put(Sms.TYPE, Sms.MESSAGE_TYPE_SENT)
+            }
         }
 
         if (messageUri != null) {
@@ -85,6 +93,17 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
         }
     }
 
+    /**
+     * Maps a raw GSM TP-Status (3GPP TS 23.040, 9.2.3.15) to the provider's status values.
+     * 0x00..0x1F: transaction completed, 0x20..0x3F: SC still trying, 0x40 and above: failed.
+     */
+    private fun normalizeGsmStatus(rawStatus: Int): Int = when {
+        rawStatus < 0 -> Sms.STATUS_NONE
+        rawStatus < GSM_STATUS_PENDING_MIN -> Sms.STATUS_COMPLETE
+        rawStatus < GSM_STATUS_FAILED_MIN -> Sms.STATUS_PENDING
+        else -> Sms.STATUS_FAILED
+    }
+
     override fun updateAppDatabase(context: Context, intent: Intent, receiverResultCode: Int) {
         val messageUri: Uri? = intent.data
         if (messageUri != null) {
@@ -93,8 +112,17 @@ class SmsStatusDeliveredReceiver : SendStatusReceiver() {
                 if (status != Sms.Sent.STATUS_NONE) {
                     context.messagesDB.updateStatus(messageId, status)
                 }
+                if (status == Sms.STATUS_COMPLETE) {
+                    context.messagesDB.updateType(messageId, Sms.MESSAGE_TYPE_SENT)
+                    refreshConversations()
+                }
                 refreshMessages()
             }
         }
+    }
+
+    private companion object {
+        const val GSM_STATUS_PENDING_MIN = 0x20
+        const val GSM_STATUS_FAILED_MIN = 0x40
     }
 }
