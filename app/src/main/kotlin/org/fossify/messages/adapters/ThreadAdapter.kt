@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.provider.Telephony
 import android.util.TypedValue
 import android.view.Menu
 import android.view.View
@@ -59,7 +60,6 @@ import org.fossify.messages.databinding.ItemMessageBinding
 import org.fossify.messages.databinding.ItemThreadDateTimeBinding
 import org.fossify.messages.databinding.ItemThreadErrorBinding
 import org.fossify.messages.databinding.ItemThreadSendingBinding
-import org.fossify.messages.databinding.ItemThreadSuccessBinding
 import org.fossify.messages.dialogs.DeleteConfirmationDialog
 import org.fossify.messages.dialogs.MessageDetailsDialog
 import org.fossify.messages.dialogs.SelectTextDialog
@@ -78,7 +78,6 @@ import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_ERROR
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENDING
-import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENT
 import org.fossify.messages.helpers.generateStableId
 import org.fossify.messages.helpers.setupAudio
 import org.fossify.messages.helpers.setupDocumentPreview
@@ -89,7 +88,6 @@ import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
 import org.fossify.messages.models.ThreadItem.ThreadError
 import org.fossify.messages.models.ThreadItem.ThreadSending
-import org.fossify.messages.models.ThreadItem.ThreadSent
 import org.joda.time.DateTime
 
 class ThreadAdapter(
@@ -107,6 +105,7 @@ class ThreadAdapter(
 
     companion object {
         private const val MAX_MEDIA_HEIGHT_RATIO = 3
+        private const val MESSAGE_INFO_TEXT_SCALE = 0.75f
         private const val SIM_BITS = 21
         private const val SIM_MASK = (1L shl SIM_BITS) - 1
     }
@@ -176,7 +175,6 @@ class ThreadAdapter(
         val binding = when (viewType) {
             THREAD_DATE_TIME -> ItemThreadDateTimeBinding.inflate(layoutInflater, parent, false)
             THREAD_SENT_MESSAGE_ERROR -> ItemThreadErrorBinding.inflate(layoutInflater, parent, false)
-            THREAD_SENT_MESSAGE_SENT -> ItemThreadSuccessBinding.inflate(layoutInflater, parent, false)
             THREAD_SENT_MESSAGE_SENDING -> ItemThreadSendingBinding.inflate(layoutInflater, parent, false)
             else -> ItemMessageBinding.inflate(layoutInflater, parent, false)
         }
@@ -192,7 +190,6 @@ class ThreadAdapter(
             when (item) {
                 is ThreadDateTime -> setupDateTime(itemView, item)
                 is ThreadError -> setupThreadError(itemView)
-                is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                 is ThreadSending -> setupThreadSending(itemView)
                 is Message -> setupView(holder, itemView, item)
             }
@@ -210,7 +207,6 @@ class ThreadAdapter(
             }
             is ThreadError -> generateStableId(THREAD_SENT_MESSAGE_ERROR, item.messageId)
             is ThreadSending -> generateStableId(THREAD_SENT_MESSAGE_SENDING, item.messageId)
-            is ThreadSent -> generateStableId(THREAD_SENT_MESSAGE_SENT, item.messageId)
         }
     }
 
@@ -218,7 +214,6 @@ class ThreadAdapter(
         return when (val item = getItem(position)) {
             is ThreadDateTime -> THREAD_DATE_TIME
             is ThreadError -> THREAD_SENT_MESSAGE_ERROR
-            is ThreadSent -> THREAD_SENT_MESSAGE_SENT
             is ThreadSending -> THREAD_SENT_MESSAGE_SENDING
             is Message -> if (item.isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         }
@@ -388,6 +383,7 @@ class ThreadAdapter(
             } else {
                 setupSentMessageView(messageBinding = this, message = message)
             }
+            setupMessageInfo(messageBinding = this, message = message)
 
             threadMessageAttachmentsHolder.removeAllViews()
             if (message.attachment?.attachments?.isNotEmpty() == true) {
@@ -408,6 +404,55 @@ class ThreadAdapter(
                 threadMessageAttachmentsHolder.beGone()
                 threadMessagePlayOutline.beGone()
             }
+        }
+    }
+
+    /**
+     * The time of every message, below its bubble, followed for sent messages by one tick once
+     * sent and two ticks once the delivery report confirms reception.
+     */
+    private fun setupMessageInfo(messageBinding: ItemMessageBinding, message: Message) {
+        messageBinding.threadMessageInfo.apply {
+            // attachment-only messages have no visible body to anchor to
+            val anchorId = if (message.body.isNotEmpty()) {
+                messageBinding.threadMessageBody.id
+            } else {
+                messageBinding.threadMessageAttachmentsHolder.id
+            }
+            updateLayoutParams<RelativeLayout.LayoutParams> {
+                addRule(RelativeLayout.BELOW, anchorId)
+                if (message.isReceivedMessage()) {
+                    removeRule(RelativeLayout.ALIGN_PARENT_END)
+                    addRule(RelativeLayout.ALIGN_START, anchorId)
+                } else {
+                    removeRule(RelativeLayout.ALIGN_START)
+                    addRule(RelativeLayout.ALIGN_PARENT_END)
+                }
+            }
+
+            text = DateTime(message.millis()).toString(activity.getTimeFormat())
+            setTextColor(textColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * MESSAGE_INFO_TEXT_SCALE)
+
+            val statusIcon = getSentStatusIcon(message)?.let {
+                AppCompatResources.getDrawable(activity, it)?.mutate()?.apply {
+                    applyColorFilter(textColor)
+                    setBounds(0, 0, lineHeight, lineHeight)
+                }
+            }
+            setCompoundDrawables(null, null, statusIcon, null)
+        }
+    }
+
+    private fun getSentStatusIcon(message: Message): Int? {
+        if (message.isReceivedMessage() || message.isScheduled || message.type != Telephony.Sms.MESSAGE_TYPE_SENT) {
+            return null
+        }
+
+        return if (message.status == Telephony.Sms.STATUS_COMPLETE) {
+            R.drawable.ic_check_double_vector
+        } else {
+            org.fossify.commons.R.drawable.ic_check_vector
         }
     }
 
@@ -625,13 +670,6 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadSuccess(view: View, isDelivered: Boolean) {
-        ItemThreadSuccessBinding.bind(view).apply {
-            threadSuccess.setImageResource(if (isDelivered) R.drawable.ic_check_double_vector else org.fossify.commons.R.drawable.ic_check_vector)
-            threadSuccess.applyColorFilter(textColor)
-        }
-    }
-
     private fun setupThreadError(view: View) {
         val binding = ItemThreadErrorBinding.bind(view)
         binding.threadError.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize - 4)
@@ -663,7 +701,6 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
         if (oldItem::class.java != newItem::class.java) return false
         return when (oldItem) {
             is ThreadError -> oldItem.messageId == (newItem as ThreadError).messageId
-            is ThreadSent -> oldItem.messageId == (newItem as ThreadSent).messageId
             is ThreadSending -> oldItem.messageId == (newItem as ThreadSending).messageId
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
             is ThreadDateTime -> {
@@ -679,7 +716,6 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
             is ThreadSending -> true
             is ThreadDateTime -> oldItem.simID == (newItem as ThreadDateTime).simID
             is ThreadError -> oldItem.messageText == (newItem as ThreadError).messageText
-            is ThreadSent -> oldItem.delivered == (newItem as ThreadSent).delivered
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
         }
     }

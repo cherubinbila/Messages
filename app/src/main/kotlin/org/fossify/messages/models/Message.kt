@@ -59,6 +59,8 @@ data class Message(
 
         fun areContentsTheSame(old: Message, new: Message): Boolean {
             return old.body == new.body &&
+                old.type == new.type &&
+                old.status == new.status &&
                 old.threadId == new.threadId &&
                 old.date == new.date &&
                 old.isMMS == new.isMMS &&
