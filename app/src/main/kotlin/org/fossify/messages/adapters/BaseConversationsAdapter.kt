@@ -99,6 +99,12 @@ abstract class BaseConversationsAdapter(
         submitList(lastConversations.filter { it.threadId !in hiddenThreadIds })
     }
 
+    /** Shows a change right away, before the list is reloaded. */
+    fun replaceConversation(conversation: Conversation) {
+        lastConversations = lastConversations.map { if (it.threadId == conversation.threadId) conversation else it }
+        submitList(currentList.map { if (it.threadId == conversation.threadId) conversation else it })
+    }
+
     /** Stops filtering a conversation whose action is done, so it may come back if it changes. */
     fun forgetHiddenConversation(threadId: Long) {
         hiddenThreadIds.remove(threadId)

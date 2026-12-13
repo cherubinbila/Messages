@@ -64,6 +64,13 @@ class ConversationSwipeActions(
     }
 
     private fun toggleRead(conversation: Conversation) {
+        val isNowRead = !conversation.read
+        adapter.replaceConversation(
+            conversation.copy(
+                read = isNowRead,
+                unreadCount = if (isNowRead) 0 else maxOf(conversation.unreadCount, 1)
+            )
+        )
         ensureBackgroundThread {
             if (conversation.read) {
                 activity.markThreadMessagesUnread(conversation.threadId)

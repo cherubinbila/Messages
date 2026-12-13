@@ -42,10 +42,11 @@ interface ConversationsDao {
     @Query("SELECT * FROM conversations WHERE title LIKE :text")
     fun getConversationsWithText(text: String): List<Conversation>
 
-    @Query("UPDATE conversations SET read = 1 WHERE thread_id = :threadId")
+    @Query("UPDATE conversations SET read = 1, unread_count = 0 WHERE thread_id = :threadId")
     fun markRead(threadId: Long)
 
-    @Query("UPDATE conversations SET read = 0 WHERE thread_id = :threadId")
+    // Marking unread flags the latest received message, so the badge shows at least 1 at once
+    @Query("UPDATE conversations SET read = 0, unread_count = MAX(unread_count, 1) WHERE thread_id = :threadId")
     fun markUnread(threadId: Long)
 
     @Query("UPDATE conversations SET title = :title, uses_custom_title = :usesCustomTitle WHERE thread_id = :threadId")

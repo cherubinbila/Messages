@@ -4,7 +4,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.util.TypedValue
+import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.withSave
@@ -16,6 +18,7 @@ import org.fossify.messages.helpers.SWIPE_ACTION_ARCHIVE
 import org.fossify.messages.helpers.SWIPE_ACTION_DELETE
 import org.fossify.messages.helpers.SWIPE_ACTION_MARK_READ
 import org.fossify.messages.models.Conversation
+import kotlin.math.abs
 
 /** Draws the colored band, icon and label revealed under a swiped conversation. */
 class ConversationSwipePainter(
@@ -24,6 +27,7 @@ class ConversationSwipePainter(
     private val actions: ConversationSwipeActions,
 ) {
     private val backgroundPaint = Paint()
+    private var hasPassedThreshold = false
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         isFakeBoldText = true
@@ -89,5 +93,23 @@ class ConversationSwipePainter(
         return AppCompatResources.getDrawable(activity, iconId)?.mutate()?.apply {
             applyColorFilter(Color.WHITE)
         }
+    }
+
+    // A short vibration tells that releasing now will act
+    fun updateThresholdFeedback(itemView: View, dX: Float, threshold: Float) {
+        val isPastThreshold = abs(dX) >= itemView.width * threshold
+        if (isPastThreshold && !hasPassedThreshold) {
+            val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE
+            } else {
+                HapticFeedbackConstants.CONTEXT_CLICK
+            }
+            itemView.performHapticFeedback(feedback)
+        }
+        hasPassedThreshold = isPastThreshold
+    }
+
+    fun resetThresholdFeedback() {
+        hasPassedThreshold = false
     }
 }
