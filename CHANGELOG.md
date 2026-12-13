@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Fixed sent SMS sometimes shown as failed
 - Fixed tapping a failed SMS not resending it
+- Fixed running out of memory when exporting or importing many MMS ([#285], [#967])
 
 ## [1.10.3] - 2026-11-09
 ### Changed
@@ -290,6 +291,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#274]: https://github.com/FossifyOrg/Messages/issues/274
 [#279]: https://github.com/FossifyOrg/Messages/issues/279
 [#282]: https://github.com/FossifyOrg/Messages/issues/282
+[#285]: https://github.com/FossifyOrg/Messages/issues/285
 [#287]: https://github.com/FossifyOrg/Messages/issues/287
 [#288]: https://github.com/FossifyOrg/Messages/issues/288
 [#290]: https://github.com/FossifyOrg/Messages/issues/290
@@ -316,6 +318,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#713]: https://github.com/FossifyOrg/Messages/issues/713
 [#829]: https://github.com/FossifyOrg/Messages/issues/829
 [#834]: https://github.com/FossifyOrg/Messages/issues/834
+[#967]: https://github.com/FossifyOrg/Messages/issues/967
 
 [Unreleased]: https://github.com/FossifyOrg/Messages/compare/1.10.3...HEAD
 [1.10.3]: https://github.com/FossifyOrg/Messages/compare/1.10.2...1.10.3

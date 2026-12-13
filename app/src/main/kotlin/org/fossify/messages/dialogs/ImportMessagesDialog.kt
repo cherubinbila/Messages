@@ -1,5 +1,6 @@
 package org.fossify.messages.dialogs
 
+import android.net.Uri
 import androidx.appcompat.app.AlertDialog
 import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.getProperPrimaryColor
@@ -13,11 +14,10 @@ import org.fossify.messages.databinding.DialogImportMessagesBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.MessagesImporter
 import org.fossify.messages.models.ImportResult
-import org.fossify.messages.models.MessagesBackup
 
 class ImportMessagesDialog(
     private val activity: SimpleActivity,
-    private val messages: List<MessagesBackup>,
+    private val uri: Uri,
 ) {
 
     private val config = activity.config
@@ -70,7 +70,7 @@ class ImportMessagesDialog(
                         }
 
                         ensureBackgroundThread {
-                            MessagesImporter(activity).restoreMessages(messages) {
+                            MessagesImporter(activity).restoreMessages(uri) {
                                 handleParseResult(it)
                                 alertDialog.dismiss()
                             }
