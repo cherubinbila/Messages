@@ -126,6 +126,7 @@
     <string name="auto_backup_done">Backup done</string>
     <string name="auto_backup_failed">Automatic backup failed</string>
     <string name="auto_backup_folder_unavailable">The backup folder can no longer be reached. Choose it again in the settings.</string>
+    <string name="show_reactions_as_emojis">Show reactions as emojis under the message</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

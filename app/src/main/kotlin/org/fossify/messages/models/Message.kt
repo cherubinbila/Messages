@@ -55,7 +55,7 @@ data class Message(
     }
 
     /** Unique across the SMS and MMS providers, whose ids overlap. */
-    private fun getProviderKey(): Long {
+    fun getProviderKey(): Long {
         val providerBit = if (isMMS) 1L else 0L
         return (id shl 1) or providerBit
     }

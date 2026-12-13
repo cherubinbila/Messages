@@ -176,6 +176,8 @@ import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.THREAD_ID
+import org.fossify.messages.helpers.ThreadReactionsSummary
+import org.fossify.messages.helpers.collectReactions
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -198,6 +200,7 @@ import org.fossify.messages.models.SIMCard
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
 import org.fossify.messages.models.ThreadItem.ThreadError
+import org.fossify.messages.models.ThreadItem.ThreadReactions
 import org.fossify.messages.models.ThreadItem.ThreadSending
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -1558,12 +1561,15 @@ class ThreadActivity : SimpleActivity() {
             subscriptionIdToSimId[subscriptionInfo.subscriptionId] = "${index + 1}"
         }
 
+        val reactions = if (config.showReactionsAsEmojis) collectReactions(messageSnapshot) else null
+        val shownMessages = getShownMessages(messageSnapshot, reactions)
+
         var prevDateTime = 0
         var prevSIMId = -2
-        var hadUnreadItems = false
-        val cnt = messageSnapshot.size
+        var hadUnreadItems = markReactionsRead(messageSnapshot, reactions)
+        val cnt = shownMessages.size
         for (i in 0 until cnt) {
-            val message = messageSnapshot.getOrNull(i) ?: continue
+            val message = shownMessages.getOrNull(i) ?: continue
             // do not show the date/time above every message, only if the difference between the 2 messages is at least MIN_DATE_TIME_DIFF_SECS,
             // or if the message is sent from a different SIM
             if (shouldShowThreadDateTime(message, prevDateTime, prevSIMId)) {
@@ -1572,6 +1578,7 @@ class ThreadActivity : SimpleActivity() {
                 prevDateTime = message.date
             }
             items.add(message)
+            getReactionsItem(message, reactions)?.let { items.add(it) }
 
             if (message.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
                 items.add(ThreadError(message.id, message.body, getSendFailureReason(message)))
@@ -1596,6 +1603,28 @@ class ThreadActivity : SimpleActivity() {
         }
 
         return items
+    }
+
+    private fun getReactionsItem(message: Message, reactions: ThreadReactionsSummary?): ThreadReactions? {
+        val key = message.getProviderKey()
+        val messageReactions = reactions?.reactionsByMessageKey?.get(key) ?: return null
+        return ThreadReactions(key, messageReactions, message.isReceivedMessage())
+    }
+
+    private fun getShownMessages(messages: List<Message>, reactions: ThreadReactionsSummary?): List<Message> {
+        reactions ?: return messages
+        return messages.filter { it.getProviderKey() !in reactions.hiddenMessageKeys }
+    }
+
+    /** Reaction messages are hidden, so they are read as soon as the conversation is seen. */
+    private fun markReactionsRead(messages: List<Message>, reactions: ThreadReactionsSummary?): Boolean {
+        if (reactions == null || !isActivityVisible) {
+            return false
+        }
+
+        val unread = messages.filter { !it.read && it.getProviderKey() in reactions.hiddenMessageKeys }
+        unread.forEach { markMessageRead(it.id, it.isMMS) }
+        return unread.isNotEmpty()
     }
 
     private fun getSendFailureReason(message: Message): String? {

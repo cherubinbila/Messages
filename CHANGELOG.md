@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Phone numbers in messages can be tapped to call, text or copy them
 - A long press on a link or e-mail address opens, copies or shares it
 - Automatic backups of all messages to a chosen folder, every day or every week
+- Reactions sent as text, such as iPhone tapbacks ("Liked “…”"), are shown as emojis under the message they react to
+- Messages made of 1 to 3 emojis are shown larger, without a bubble
 
 ## [1.11.0] - 2026-12-13
 ### Added

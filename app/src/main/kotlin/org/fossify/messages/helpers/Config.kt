@@ -169,4 +169,8 @@ class Config(context: Context) : BaseConfig(context) {
     var autoBackupKeepCount: Int
         get() = prefs.getInt(AUTO_BACKUP_KEEP_COUNT, DEFAULT_AUTO_BACKUP_KEEP_COUNT)
         set(autoBackupKeepCount) = prefs.edit().putInt(AUTO_BACKUP_KEEP_COUNT, autoBackupKeepCount).apply()
+
+    var showReactionsAsEmojis: Boolean
+        get() = prefs.getBoolean(SHOW_REACTIONS_AS_EMOJIS, true)
+        set(showReactionsAsEmojis) = prefs.edit().putBoolean(SHOW_REACTIONS_AS_EMOJIS, showReactionsAsEmojis).apply()
 }

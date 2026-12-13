@@ -130,6 +130,7 @@ class SettingsActivity : SimpleActivity() {
         setupManageBlockedNumbers()
         setupManageBlockedKeywords()
         setupKeepBlockedMessagesInSpam()
+        setupShowReactionsAsEmojis()
         setupChangeDateTimeFormat()
         setupFontSize()
         setupShowCharacterCounter()
@@ -471,6 +472,14 @@ class SettingsActivity : SimpleActivity() {
         settingsKeepBlockedMessagesInSpamHolder.setOnClickListener {
             settingsKeepBlockedMessagesInSpam.toggle()
             config.keepBlockedMessagesInSpam = settingsKeepBlockedMessagesInSpam.isChecked
+        }
+    }
+
+    private fun setupShowReactionsAsEmojis() = binding.apply {
+        settingsShowReactionsAsEmojis.isChecked = config.showReactionsAsEmojis
+        settingsShowReactionsAsEmojisHolder.setOnClickListener {
+            settingsShowReactionsAsEmojis.toggle()
+            config.showReactionsAsEmojis = settingsShowReactionsAsEmojis.isChecked
         }
     }
 

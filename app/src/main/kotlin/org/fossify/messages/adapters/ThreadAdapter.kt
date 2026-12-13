@@ -9,6 +9,7 @@ import android.provider.Telephony
 import android.text.method.LinkMovementMethod
 import android.util.TypedValue
 import android.view.Menu
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -62,6 +63,7 @@ import org.fossify.messages.databinding.ItemAttachmentVcardBinding
 import org.fossify.messages.databinding.ItemMessageBinding
 import org.fossify.messages.databinding.ItemThreadDateTimeBinding
 import org.fossify.messages.databinding.ItemThreadErrorBinding
+import org.fossify.messages.databinding.ItemThreadReactionsBinding
 import org.fossify.messages.databinding.ItemThreadSendingBinding
 import org.fossify.messages.dialogs.DeleteConfirmationDialog
 import org.fossify.messages.dialogs.MessageDetailsDialog
@@ -79,11 +81,13 @@ import org.fossify.messages.extensions.startContactDetailsIntent
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
 import org.fossify.messages.helpers.MessageLinkActions
 import org.fossify.messages.helpers.MessageLinkSpan
+import org.fossify.messages.helpers.EmojiDetector
 import org.fossify.messages.helpers.OtpCodeDetector
 import org.fossify.messages.helpers.THREAD_DATE_TIME
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_ERROR
+import org.fossify.messages.helpers.THREAD_REACTIONS
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENDING
 import org.fossify.messages.helpers.findMessageLinkAt
 import org.fossify.messages.helpers.generateStableId
@@ -96,6 +100,7 @@ import org.fossify.messages.models.Message
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
 import org.fossify.messages.models.ThreadItem.ThreadError
+import org.fossify.messages.models.ThreadItem.ThreadReactions
 import org.fossify.messages.models.ThreadItem.ThreadSending
 import org.joda.time.DateTime
 
@@ -107,8 +112,11 @@ class ThreadAdapter(
     val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
+    private val sideMargin = activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.activity_margin)
+    private val receivedReactionsPadding = sideMargin +
+        activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.list_icon_size_medium) +
+        activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.medium_margin)
 
-    @SuppressLint("MissingPermission")
     private val linkActions = MessageLinkActions(activity)
 
     // Where the last touch of a message started, to find the link under a long press
@@ -122,6 +130,7 @@ class ThreadAdapter(
     companion object {
         private const val MAX_MEDIA_HEIGHT_RATIO = 3
         private const val MESSAGE_INFO_TEXT_SCALE = 0.75f
+        private const val BIG_EMOJI_SCALE = 2.5f
         private const val MIN_SHOWN_SENT_DELAY_SECS = 60
         private const val SIM_BITS = 21
         private const val SIM_MASK = (1L shl SIM_BITS) - 1
@@ -195,6 +204,7 @@ class ThreadAdapter(
             THREAD_DATE_TIME -> ItemThreadDateTimeBinding.inflate(layoutInflater, parent, false)
             THREAD_SENT_MESSAGE_ERROR -> ItemThreadErrorBinding.inflate(layoutInflater, parent, false)
             THREAD_SENT_MESSAGE_SENDING -> ItemThreadSendingBinding.inflate(layoutInflater, parent, false)
+            THREAD_REACTIONS -> ItemThreadReactionsBinding.inflate(layoutInflater, parent, false)
             else -> ItemMessageBinding.inflate(layoutInflater, parent, false)
         }
 
@@ -210,6 +220,7 @@ class ThreadAdapter(
                 is ThreadDateTime -> setupDateTime(itemView, item)
                 is ThreadError -> setupThreadError(itemView, item)
                 is ThreadSending -> setupThreadSending(itemView)
+                is ThreadReactions -> setupThreadReactions(itemView, item)
                 is Message -> setupView(holder, itemView, item)
             }
         }
@@ -226,6 +237,7 @@ class ThreadAdapter(
             }
             is ThreadError -> generateStableId(THREAD_SENT_MESSAGE_ERROR, item.messageId)
             is ThreadSending -> generateStableId(THREAD_SENT_MESSAGE_SENDING, item.messageId)
+            is ThreadReactions -> generateStableId(THREAD_REACTIONS, item.messageKey)
         }
     }
 
@@ -234,6 +246,7 @@ class ThreadAdapter(
             is ThreadDateTime -> THREAD_DATE_TIME
             is ThreadError -> THREAD_SENT_MESSAGE_ERROR
             is ThreadSending -> THREAD_SENT_MESSAGE_SENDING
+            is ThreadReactions -> THREAD_REACTIONS
             is Message -> if (item.isReceivedMessage()) THREAD_RECEIVED_MESSAGE else THREAD_SENT_MESSAGE
         }
     }
@@ -442,6 +455,11 @@ class ThreadAdapter(
                 setupSentMessageView(messageBinding = this, message = message)
             }
             setupMessageInfo(messageBinding = this, message = message)
+            if (EmojiDetector.isBigEmojiMessage(message.body)) {
+                // Large emojis stand on their own, like stickers
+                threadMessageBody.background = null
+                threadMessageBody.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * BIG_EMOJI_SCALE)
+            }
 
             threadMessageAttachmentsHolder.removeAllViews()
             if (message.attachment?.attachments?.isNotEmpty() == true) {
@@ -759,6 +777,20 @@ class ThreadAdapter(
         }
     }
 
+    private fun setupThreadReactions(view: View, reactions: ThreadReactions) {
+        ItemThreadReactionsBinding.bind(view).apply {
+            threadReactionsHolder.gravity = if (reactions.isReceived) Gravity.START else Gravity.END
+            // Received reactions line up with the bubble, after the sender photo
+            val startPadding = if (reactions.isReceived) receivedReactionsPadding else sideMargin
+            threadReactionsHolder.setPaddingRelative(startPadding, 0, sideMargin, 0)
+            threadReactions.apply {
+                text = reactions.reactions.joinToString("  ")
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+                setTextColor(textColor)
+            }
+        }
+    }
+
     private fun setupThreadSending(view: View) {
         ItemThreadSendingBinding.bind(view).threadSending.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
@@ -786,6 +818,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
         return when (oldItem) {
             is ThreadError -> oldItem.messageId == (newItem as ThreadError).messageId
             is ThreadSending -> oldItem.messageId == (newItem as ThreadSending).messageId
+            is ThreadReactions -> oldItem.messageKey == (newItem as ThreadReactions).messageKey
             is Message -> Message.areItemsTheSame(oldItem, newItem as Message)
             is ThreadDateTime -> {
                 val new = newItem as ThreadDateTime
@@ -798,6 +831,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
         if (oldItem::class.java != newItem::class.java) return false
         return when (oldItem) {
             is ThreadSending -> true
+            is ThreadReactions -> oldItem == newItem
             is ThreadDateTime -> oldItem.simID == (newItem as ThreadDateTime).simID
             is ThreadError -> oldItem == newItem
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)

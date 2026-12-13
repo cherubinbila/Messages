@@ -99,6 +99,7 @@
     <string name="auto_backup_done">Sauvegarde terminée</string>
     <string name="auto_backup_failed">La sauvegarde automatique a échoué</string>
     <string name="auto_backup_folder_unavailable">Le dossier de sauvegarde n\'est plus accessible. Choisissez-le à nouveau dans les paramètres.</string>
+    <string name="show_reactions_as_emojis">Afficher les réactions en emoji sous le message</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

@@ -11,4 +11,11 @@ sealed class ThreadItem {
         val reason: String? = null
     ) : ThreadItem()
     data class ThreadSending(val messageId: Long) : ThreadItem()
+
+    /** The reactions shown under the message whose provider key is [messageKey]. */
+    data class ThreadReactions(
+        val messageKey: Long,
+        val reactions: List<String>,
+        val isReceived: Boolean,
+    ) : ThreadItem()
 }

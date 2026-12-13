@@ -56,6 +56,7 @@ const val AUTO_BACKUP_TREE_URI = "auto_backup_tree_uri"
 const val AUTO_BACKUP_INTERVAL_DAYS = "auto_backup_interval_days"
 const val AUTO_BACKUP_KEEP_COUNT = "auto_backup_keep_count"
 const val DEFAULT_AUTO_BACKUP_KEEP_COUNT = 3
+const val SHOW_REACTIONS_AS_EMOJIS = "show_reactions_as_emojis"
 
 private const val PATH = "org.fossify.org.fossify.messages.action."
 const val MARK_AS_READ = PATH + "mark_as_read"
@@ -67,6 +68,7 @@ const val THREAD_DATE_TIME = 1
 const val THREAD_RECEIVED_MESSAGE = 2
 const val THREAD_SENT_MESSAGE = 3
 const val THREAD_SENT_MESSAGE_ERROR = 4
+const val THREAD_REACTIONS = 5
 const val THREAD_SENT_MESSAGE_SENDING = 6
 const val THREAD_TYPE_BITS = 3
 const val THREAD_KEY_BITS = Long.SIZE_BITS - THREAD_TYPE_BITS
