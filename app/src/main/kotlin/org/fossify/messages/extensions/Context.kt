@@ -929,9 +929,11 @@ fun Context.restoreAllMessagesFromRecycleBinForConversation(threadId: Long) {
     messagesDB.deleteThreadMessagesFromRecycleBin(threadId)
 }
 
-fun Context.moveMessageToRecycleBin(id: Long) {
+fun Context.moveMessageToRecycleBin(message: Message) {
     try {
-        messagesDB.insertRecycleBinEntry(RecycleBinMessage(id, System.currentTimeMillis()))
+        // recycle bin queries join with the messages table, so make sure the message is stored there
+        messagesDB.insertOrIgnore(message)
+        messagesDB.insertRecycleBinEntry(RecycleBinMessage(message.id, System.currentTimeMillis()))
     } catch (e: Exception) {
         showErrorToast(e)
     }
