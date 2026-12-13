@@ -498,16 +498,6 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupThread(callback: () -> Unit) {
-        if (conversation == null && isLaunchedFromShortcut) {
-            if (isTaskRoot) {
-                Intent(this, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    startActivity(this)
-                }
-            }
-            finish()
-            return
-        }
         val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ensureBackgroundThread {
             privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
@@ -974,7 +964,23 @@ class ThreadActivity : SimpleActivity() {
     private fun setupConversation() {
         ensureBackgroundThread {
             conversation = conversationsDB.getConversationWithThreadId(threadId)
+            // checked here, once loaded: the thread setup runs in parallel and may finish first
+            if (conversation == null && isLaunchedFromShortcut) {
+                runOnUiThread { closeDeletedShortcutThread() }
+            }
         }
+    }
+
+    /** The shortcut points to a conversation that was deleted. */
+    private fun closeDeletedShortcutThread() {
+        if (isFinishing || isDestroyed) return
+        if (isTaskRoot) {
+            Intent(this, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                startActivity(this)
+            }
+        }
+        finish()
     }
 
     private fun setupButtons() = binding.apply {
