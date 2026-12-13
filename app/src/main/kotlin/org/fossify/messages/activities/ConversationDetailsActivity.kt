@@ -151,13 +151,15 @@ class ConversationDetailsActivity : SimpleActivity() {
 
             text = conversation?.title
             setOnClickListener {
+                // the thread may have no stored conversation, e.g. if it was deleted meanwhile
+                val currentConversation = conversation ?: return@setOnClickListener
                 RenameConversationDialog(
                     this@ConversationDetailsActivity,
-                    conversation!!
+                    currentConversation
                 ) { title ->
                     text = title
                     ensureBackgroundThread {
-                        conversation = renameConversation(conversation!!, newTitle = title)
+                        conversation = renameConversation(currentConversation, newTitle = title)
                     }
                 }
             }
