@@ -145,6 +145,22 @@
             app:layout_constraintEnd_toEndOf="@id/thread_messages_fastscroller"
             tools:ignore="ContentDescription" />
 
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/scroll_to_bottom_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/small_icon_size"
+            android:background="@drawable/circle_background"
+            android:elevation="@dimen/medium_margin"
+            android:gravity="center"
+            android:minWidth="@dimen/small_icon_size"
+            android:paddingHorizontal="@dimen/tiny_margin"
+            android:textSize="@dimen/list_tertiary_text_size"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="@id/scroll_to_bottom_fab"
+            app:layout_constraintTop_toTopOf="@id/scroll_to_bottom_fab"
+            tools:text="3"
+            tools:visibility="visible" />
+
         <include
             android:id="@+id/short_code_holder"
             layout="@layout/layout_invalid_short_code_info"

@@ -214,6 +214,7 @@ class ThreadActivity : SimpleActivity() {
     private var privateContacts = ArrayList<SimpleContact>()
     private var messages: List<Message> = emptyList()
     private val availableSIMCards = ArrayList<SIMCard>()
+    private var newMessagesBelowCount = 0
     private var pendingAttachmentsToSave: List<Attachment>? = null
     private var capturedImageUri: Uri? = null
     private var loadingOlderMessages = false
@@ -614,11 +615,17 @@ class ThreadActivity : SimpleActivity() {
                 val hasNewItems = currentList.isNotEmpty() &&
                     currentList.lastOrNull() != latestThreadItems.lastOrNull()
                 val wasAtBottom = isScrolledToBottom()
+                val newReceivedCount = if (hasNewItems && !wasAtBottom) {
+                    countNewReceivedMessages(currentList, latestThreadItems)
+                } else {
+                    0
+                }
                 val scrollPosition = if (hasNewItems && wasAtBottom) latestThreadItems.lastIndex else -1
                 updateMessages(latestThreadItems, scrollPosition)
                 if (hasNewItems && !wasAtBottom) {
                     // a new message arrived below the visible area, offer a way down to it
-                    binding.scrollToBottomFab.show()
+                    newMessagesBelowCount += newReceivedCount
+                    showScrollToBottomButton()
                 }
             }
         }
@@ -675,6 +682,29 @@ class ThreadActivity : SimpleActivity() {
         return lastVisiblePosition >= getOrCreateThreadAdapter().itemCount - SCROLL_TO_BOTTOM_TOLERANCE
     }
 
+    private fun countNewReceivedMessages(oldItems: List<ThreadItem>, newItems: List<ThreadItem>): Int {
+        val oldIds = oldItems.filterIsInstance<Message>().mapTo(HashSet()) { it.getStableId() }
+        return newItems.count { it is Message && it.isReceivedMessage() && it.getStableId() !in oldIds }
+    }
+
+    private fun showScrollToBottomButton() {
+        binding.scrollToBottomFab.show()
+        binding.scrollToBottomBadge.apply {
+            beVisibleIf(newMessagesBelowCount > 0)
+            text = if (newMessagesBelowCount > MAX_SCROLL_BADGE_COUNT) {
+                "$MAX_SCROLL_BADGE_COUNT+"
+            } else {
+                newMessagesBelowCount.toString()
+            }
+        }
+    }
+
+    private fun hideScrollToBottomButton() {
+        newMessagesBelowCount = 0
+        binding.scrollToBottomFab.hide()
+        binding.scrollToBottomBadge.beGone()
+    }
+
     private fun scrollToBottom() {
         val position = getOrCreateThreadAdapter().currentList.lastIndex
         if (position >= 0) {
@@ -690,8 +720,7 @@ class ThreadActivity : SimpleActivity() {
                 val lastVisibleItemPosition = layoutManager.findLastCompletelyVisibleItemPosition()
                 val isCloseToBottom =
                     lastVisibleItemPosition >= getOrCreateThreadAdapter().itemCount - SCROLL_TO_BOTTOM_FAB_LIMIT
-                val fab = binding.scrollToBottomFab
-                if (isCloseToBottom) fab.hide() else fab.show()
+                if (isCloseToBottom) hideScrollToBottomButton() else showScrollToBottomButton()
             },
             onScrollStateChanged = { newState ->
                 if (newState == RecyclerView.SCROLL_STATE_IDLE) tryLoadMoreMessages()
@@ -983,6 +1012,9 @@ class ThreadActivity : SimpleActivity() {
             }
             scrollToBottomFab.backgroundTintList = ColorStateList.valueOf(getBottomBarColor())
             scrollToBottomFab.applyColorFilter(textColor)
+            val primaryColor = getProperPrimaryColor()
+            scrollToBottomBadge.setTextColor(primaryColor.getContrastColor())
+            scrollToBottomBadge.background?.applyColorFilter(primaryColor)
         }
 
         setupScheduleSendUi()
@@ -2218,6 +2250,7 @@ class ThreadActivity : SimpleActivity() {
         private const val MIN_DATE_TIME_DIFF_SECS = 300
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 3
         private const val SCROLL_TO_BOTTOM_TOLERANCE = 2
+        private const val MAX_SCROLL_BADGE_COUNT = 99
         private const val PREFETCH_THRESHOLD = 45
     }
 }
