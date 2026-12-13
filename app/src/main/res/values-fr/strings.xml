@@ -3,6 +3,7 @@
     <string name="type_a_message">Écrivez un message…</string>
     <string name="message_not_sent_short">Message non envoyé</string>
     <string name="message_not_sent_touch_retry">Non envoyé. Appuyez pour réessayer.</string>
+    <string name="touch_to_retry">Appuyez pour réessayer.</string>
     <string name="message_sending_error">Votre message à %s n\'a pas été envoyé</string>
     <string name="add_person">Ajouter une personne</string>
     <string name="attachment">Pièce jointe</string>

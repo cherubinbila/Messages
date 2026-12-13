@@ -191,7 +191,7 @@ class ThreadAdapter(
         holder.bindView(item, isClickable, isLongClickable) { itemView, _ ->
             when (item) {
                 is ThreadDateTime -> setupDateTime(itemView, item)
-                is ThreadError -> setupThreadError(itemView)
+                is ThreadError -> setupThreadError(itemView, item)
                 is ThreadSent -> setupThreadSuccess(itemView, item.delivered)
                 is ThreadSending -> setupThreadSending(itemView)
                 is Message -> setupView(holder, itemView, item)
@@ -632,9 +632,14 @@ class ThreadAdapter(
         }
     }
 
-    private fun setupThreadError(view: View) {
+    private fun setupThreadError(view: View, error: ThreadError) {
         val binding = ItemThreadErrorBinding.bind(view)
         binding.threadError.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize - 4)
+        binding.threadError.text = if (error.reason != null) {
+            "${error.reason}\n${activity.getString(R.string.touch_to_retry)}"
+        } else {
+            activity.getString(R.string.message_not_sent_touch_retry)
+        }
     }
 
     private fun setupThreadSending(view: View) {
@@ -678,7 +683,7 @@ private class ThreadItemDiffCallback : DiffUtil.ItemCallback<ThreadItem>() {
         return when (oldItem) {
             is ThreadSending -> true
             is ThreadDateTime -> oldItem.simID == (newItem as ThreadDateTime).simID
-            is ThreadError -> oldItem.messageText == (newItem as ThreadError).messageText
+            is ThreadError -> oldItem == newItem
             is ThreadSent -> oldItem.delivered == (newItem as ThreadSent).delivered
             is Message -> Message.areContentsTheSame(oldItem, newItem as Message)
         }

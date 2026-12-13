@@ -123,11 +123,21 @@ class MessagingUtils(val context: Context) {
      * @param keepFailed when true, a message already marked as failed is left untouched. Used for
      * per-part "sent" callbacks of multipart SMS, which can arrive in any order: one failed part
      * must not be overwritten by a later successful one.
+     * @param errorCode the send result code of a failed message, kept in [Sms.ERROR_CODE] so the
+     * failure reason can be shown below the message.
      */
-    fun updateSmsMessageSendingStatus(messageUri: Uri?, type: Int, keepFailed: Boolean = false) {
+    fun updateSmsMessageSendingStatus(
+        messageUri: Uri?,
+        type: Int,
+        keepFailed: Boolean = false,
+        errorCode: Int? = null
+    ) {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(Sms.Outbox.TYPE, type)
+            if (errorCode != null) {
+                put(Sms.ERROR_CODE, errorCode)
+            }
         }
 
         val keepFailedSelection = if (keepFailed) "${Sms.TYPE} != ?" else null
@@ -156,6 +166,18 @@ class MessagingUtils(val context: Context) {
                 val selectionArgs = arrayOf(id.toString())
                 resolver.update(Sms.Outbox.CONTENT_URI, values, selection, selectionArgs)
             }
+        }
+    }
+
+    /** Returns the send result code stored for a failed SMS, or null if there is none. */
+    fun getSmsSendErrorCode(messageId: Long): Int? {
+        val uri = Uri.withAppendedPath(Sms.CONTENT_URI, messageId.toString())
+        return try {
+            context.contentResolver.query(uri, arrayOf(Sms.ERROR_CODE), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) cursor.getInt(0).takeIf { it > 0 } else null
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 

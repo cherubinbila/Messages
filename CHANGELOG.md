@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Failed SMS now show the reason they were not sent
+
 ### Fixed
 - Fixed sent SMS sometimes shown as failed
 - Fixed tapping a failed SMS not resending it

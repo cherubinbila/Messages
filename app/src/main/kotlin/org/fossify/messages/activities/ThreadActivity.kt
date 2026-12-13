@@ -140,6 +140,7 @@ import org.fossify.messages.extensions.markMessageRead
 import org.fossify.messages.extensions.markThreadMessagesRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.moveMessageToRecycleBin
 import org.fossify.messages.extensions.onScroll
 import org.fossify.messages.extensions.removeDiacriticsIfNeeded
@@ -180,6 +181,7 @@ import org.fossify.messages.helpers.generateRandomId
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.refreshMessages
 import org.fossify.messages.messaging.cancelScheduleSendPendingIntent
+import org.fossify.messages.messaging.getSmsSendingError
 import org.fossify.messages.messaging.isLongMmsMessage
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.messaging.scheduleMessage
@@ -1400,7 +1402,7 @@ class ThreadActivity : SimpleActivity() {
             items.add(message)
 
             if (message.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
-                items.add(ThreadError(message.id, message.body))
+                items.add(ThreadError(message.id, message.body, getSendFailureReason(message)))
             }
 
             if (message.type == Telephony.Sms.MESSAGE_TYPE_OUTBOX) {
@@ -1429,6 +1431,14 @@ class ThreadActivity : SimpleActivity() {
         }
 
         return items
+    }
+
+    private fun getSendFailureReason(message: Message): String? {
+        if (message.isMMS) {
+            return null
+        }
+        val resultCode = messagingUtils.getSmsSendErrorCode(message.id) ?: return null
+        return getSmsSendingError(resultCode)
     }
 
     private fun launchActivityForResult(

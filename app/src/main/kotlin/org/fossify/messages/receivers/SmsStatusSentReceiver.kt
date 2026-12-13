@@ -31,7 +31,12 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
         val type = if (isSuccess) Sms.MESSAGE_TYPE_SENT else Sms.MESSAGE_TYPE_FAILED
         // Multipart SMS report one callback per part, in no guaranteed order.
         // A successful part must never override a failed one.
-        messagingUtils.updateSmsMessageSendingStatus(messageUri, type, keepFailed = isSuccess)
+        messagingUtils.updateSmsMessageSendingStatus(
+            messageUri = messageUri,
+            type = type,
+            keepFailed = isSuccess,
+            errorCode = if (isSuccess) null else receiverResultCode
+        )
         messagingUtils.maybeShowErrorToast(
             resultCode = receiverResultCode,
             errorCode = intent.getIntExtra(EXTRA_ERROR_CODE, NO_ERROR_CODE),
