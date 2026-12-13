@@ -24,6 +24,7 @@ class MessagesWriter(private val context: Context) {
     private val INVALID_ID = -1L
     private val contentResolver = context.contentResolver
     private val modifiedThreadIds = mutableSetOf<Long>()
+    private val claimedMmsIds = mutableSetOf<Long>()
     private val ownNumbers by lazy { readOwnNumbers() }
 
     fun writeSmsMessage(smsBackup: SmsBackup) {
@@ -51,23 +52,32 @@ class MessagesWriter(private val context: Context) {
         return exists
     }
 
+    /**
+     * Writes an MMS with its parts and addresses unless it already exists. Parts and addresses are only written
+     * into a newly inserted MMS, never into one that existed before, to avoid merging different messages that
+     * share the same timestamp and to avoid duplicating parts on re-import.
+     */
     fun writeMmsMessage(mmsBackup: MmsBackup) {
-        // 1. write mms msg, get the msg_id, check if mms exists before writing
-        // 2. write parts - parts depend on the msg id, check if part exist before writing, write data if it is a non-text part
-        // 3. write the addresses, address depends on msg id too, check if address exist before writing
-        val contentValues = mmsBackup.toContentValues()
         val threadId = getMmsThreadId(mmsBackup)
-        if (threadId != INVALID_ID) {
-            contentValues.put(Mms.THREAD_ID, threadId)
-            if (!mmsExist(mmsBackup)) {
-                modifiedThreadIds.add(threadId)
-                contentResolver.insert(Mms.CONTENT_URI, contentValues)
-            }
-            val messageId = getMmsId(mmsBackup)
-            if (messageId != INVALID_ID) {
-                mmsBackup.parts.forEach { writeMmsPart(it, messageId) }
-                mmsBackup.addresses.forEach { writeMmsAddress(it, messageId) }
-            }
+        if (threadId == INVALID_ID) {
+            return
+        }
+
+        val existingId = findUnclaimedMmsId(mmsBackup, threadId)
+        if (existingId != INVALID_ID) {
+            claimedMmsIds.add(existingId)
+            return
+        }
+
+        val contentValues = mmsBackup.toContentValues()
+        contentValues.put(Mms.THREAD_ID, threadId)
+        val messageId = contentResolver.insert(Mms.CONTENT_URI, contentValues)
+            ?.lastPathSegment?.toLongOrNull() ?: INVALID_ID
+        if (messageId != INVALID_ID) {
+            claimedMmsIds.add(messageId)
+            modifiedThreadIds.add(threadId)
+            mmsBackup.parts.forEach { writeMmsPart(it, messageId) }
+            mmsBackup.addresses.forEach { writeMmsAddress(it, messageId) }
         }
     }
 
@@ -131,27 +141,33 @@ class MessagesWriter(private val context: Context) {
         }
     }
 
-    private fun getMmsId(mmsBackup: MmsBackup): Long {
-        val threadId = getMmsThreadId(mmsBackup)
-        val uri = Mms.CONTENT_URI
-        val projection = arrayOf(Mms._ID)
-        val selection = "${Mms.DATE} = ? AND ${Mms.DATE_SENT} = ? AND ${Mms.THREAD_ID} = ? AND ${Mms.MESSAGE_BOX} = ?"
-        val selectionArgs = arrayOf(
+    /**
+     * Returns the id of an existing MMS matching [mmsBackup] that was not already matched by another message of
+     * this import. MMS dates only have a precision of seconds, so several MMS sent together (e.g. one per
+     * attachment) can share the same date; each of them must be matched to a different existing message.
+     */
+    private fun findUnclaimedMmsId(mmsBackup: MmsBackup, threadId: Long): Long {
+        var selection = "${Mms.DATE} = ? AND ${Mms.DATE_SENT} = ? AND ${Mms.THREAD_ID} = ? AND ${Mms.MESSAGE_BOX} = ?"
+        val selectionArgs = mutableListOf(
             mmsBackup.date.toString(),
             mmsBackup.dateSent.toString(),
             threadId.toString(),
             mmsBackup.messageBox.toString()
         )
+        if (mmsBackup.transactionId != null) {
+            selection += " AND ${Mms.TRANSACTION_ID} = ?"
+            selectionArgs.add(mmsBackup.transactionId)
+        }
+
         var id = INVALID_ID
-        context.queryCursor(uri, projection, selection, selectionArgs) {
-            id = it.getLongValue(Mms._ID)
+        context.queryCursor(Mms.CONTENT_URI, arrayOf(Mms._ID), selection, selectionArgs.toTypedArray()) { cursor ->
+            val candidateId = cursor.getLongValue(Mms._ID)
+            if (id == INVALID_ID && candidateId !in claimedMmsIds) {
+                id = candidateId
+            }
         }
 
         return id
-    }
-
-    private fun mmsExist(mmsBackup: MmsBackup): Boolean {
-        return getMmsId(mmsBackup) != INVALID_ID
     }
 
     @SuppressLint("NewApi")
@@ -193,43 +209,22 @@ class MessagesWriter(private val context: Context) {
 
     @SuppressLint("NewApi")
     private fun writeMmsPart(mmsPart: MmsPart, messageId: Long) {
-        if (!mmsPartExist(mmsPart, messageId)) {
-            val uri = Uri.parse("content://mms/${messageId}/part")
-            val contentValues = mmsPart.toContentValues()
-            contentValues.put(Mms.Part.MSG_ID, messageId)
-            val partUri = contentResolver.insert(uri, contentValues)
-            try {
-                if (partUri != null) {
-                    if (mmsPart.isNonText()) {
-                        contentResolver.openOutputStream(partUri).use {
-                            val arr = Base64.decode(mmsPart.data, Base64.DEFAULT)
-                            it!!.write(arr)
-                        }
+        val uri = Uri.parse("content://mms/${messageId}/part")
+        val contentValues = mmsPart.toContentValues()
+        contentValues.put(Mms.Part.MSG_ID, messageId)
+        val partUri = contentResolver.insert(uri, contentValues)
+        try {
+            if (partUri != null) {
+                if (mmsPart.isNonText()) {
+                    contentResolver.openOutputStream(partUri).use {
+                        val arr = Base64.decode(mmsPart.data, Base64.DEFAULT)
+                        it!!.write(arr)
                     }
                 }
-            } catch (e: Exception) {
-
             }
-        }
-    }
+        } catch (e: Exception) {
 
-    @SuppressLint("NewApi")
-    private fun mmsPartExist(mmsPart: MmsPart, messageId: Long): Boolean {
-        val uri = Uri.parse("content://mms/${messageId}/part")
-        val projection = arrayOf(Mms.Part._ID)
-        val selection = "${Mms.Part.CONTENT_LOCATION} = ? AND ${Mms.Part.CONTENT_TYPE} = ? AND ${Mms.Part.MSG_ID} = ? AND ${Mms.Part.CONTENT_ID} = ?"
-        val selectionArgs = arrayOf(
-            mmsPart.contentLocation.toString(),
-            mmsPart.contentType,
-            messageId.toString(),
-            mmsPart.contentId.toString()
-        )
-
-        var exists = false
-        context.queryCursor(uri, projection, selection, selectionArgs) {
-            exists = it.count > 0
         }
-        return exists
     }
 
     /** Fixes the timestamps of all conversations modified by previous writes. */
