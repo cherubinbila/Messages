@@ -48,7 +48,8 @@ class MessagingUtils(val context: Context) {
                 put(Sms.SUBSCRIPTION_ID, subId)
             }
 
-            if (status != Sms.STATUS_NONE) {
+            // when updating an existing row, also reset any previous status
+            if (status != Sms.STATUS_NONE || messageId != null) {
                 put(Sms.STATUS, status)
             }
             if (type != Sms.MESSAGE_TYPE_ALL) {
@@ -88,16 +89,19 @@ class MessagingUtils(val context: Context) {
         requireDeliveryReport: Boolean,
         messageId: Long? = null
     ) {
-        if (addresses.size > 1) {
-            // insert a dummy message for this thread if it is a group message
+        val isGroup = addresses.size > 1
+        val summaryUri = if (isGroup) {
+            // insert a dummy message for this thread if it is a group message. Nothing reports
+            // the delivery of this row, so don't mark it as delivered.
             val broadCastThreadId = context.getThreadId(addresses.toSet())
             val mergedAddresses = addresses.joinToString(ADDRESS_SEPARATOR)
             insertSmsMessage(
                 subId = subId, dest = mergedAddresses, text = text,
                 timestamp = System.currentTimeMillis(), threadId = broadCastThreadId,
-                status = Sms.Sent.STATUS_COMPLETE, type = Sms.Sent.MESSAGE_TYPE_SENT,
-                messageId = messageId
+                type = Sms.Sent.MESSAGE_TYPE_SENT, messageId = messageId
             )
+        } else {
+            null
         }
 
         for (address in addresses) {
@@ -105,7 +109,7 @@ class MessagingUtils(val context: Context) {
             val messageUri = insertSmsMessage(
                 subId = subId, dest = address, text = text,
                 timestamp = System.currentTimeMillis(), threadId = threadId,
-                messageId = messageId
+                messageId = if (isGroup) null else messageId
             )
             try {
                 context.smsSender.sendMessage(
@@ -114,6 +118,7 @@ class MessagingUtils(val context: Context) {
                 )
             } catch (e: Exception) {
                 updateSmsMessageSendingStatus(messageUri, Sms.Outbox.MESSAGE_TYPE_FAILED)
+                summaryUri?.let { updateSmsMessageSendingStatus(it, Sms.Outbox.MESSAGE_TYPE_FAILED) }
                 throw e // propagate error to caller
             }
         }
