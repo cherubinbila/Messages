@@ -32,6 +32,7 @@ import org.fossify.messages.receivers.DirectReplyReceiver
 import org.fossify.messages.receivers.MarkAsReadReceiver
 
 private const val MAX_NOTIFICATION_REPLIES = 4
+private const val MAX_NOTIFICATION_ACTIONS = 3
 
 class NotificationHelper(private val context: Context) {
 
@@ -170,10 +171,15 @@ class NotificationHelper(private val context: Context) {
             addExtras(shownMessageIds)
         }
 
-        getCopyCodeAction(body, threadId, notificationId)?.let { builder.addAction(it) }
+        var actionCount = 1 // "Mark as read"
+        getCopyCodeAction(body, threadId, notificationId)?.let {
+            builder.addAction(it)
+            actionCount++
+        }
 
         if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
             builder.addAction(replyAction)
+            actionCount++
         }
 
         builder.addAction(
@@ -188,6 +194,12 @@ class NotificationHelper(private val context: Context) {
                 context.getString(org.fossify.commons.R.string.delete),
                 deleteSmsPendingIntent
             ).setChannelId(notificationChannelId)
+            actionCount++
+        }
+
+        // Android shows 3 actions at most: "Remind me later" only fits when there is room
+        if (actionCount < MAX_NOTIFICATION_ACTIONS) {
+            builder.addAction(getRemindLaterAction(threadId, notificationId, sender ?: address, body))
         }
 
         var shortcut = context.shortcutHelper.getShortcut(threadId)
@@ -205,6 +217,34 @@ class NotificationHelper(private val context: Context) {
                 context.shortcutHelper.reportReceiveMessageUsage(threadId)
             }
         }
+    }
+
+    /** Opens the conversation and asks when to be reminded of the message. */
+    private fun getRemindLaterAction(
+        threadId: Long,
+        notificationId: Int,
+        sender: String,
+        body: String,
+    ): NotificationCompat.Action {
+        val intent = Intent(context, ThreadActivity::class.java).apply {
+            // A distinct action keeps this intent apart from the notification's own content intent
+            action = REMIND_LATER
+            putExtra(THREAD_ID, threadId)
+            putExtra(REMIND_LATER, true)
+            putExtra(REMIND_LATER_SENDER, sender)
+            putExtra(REMIND_LATER_BODY, body)
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            notificationId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        return NotificationCompat.Action.Builder(
+            org.fossify.commons.R.drawable.ic_clock_vector,
+            context.getString(R.string.remind_me_later),
+            pendingIntent
+        ).build()
     }
 
     /** A "Copy code" action when [body] is a verification message, put first so it stays visible. */

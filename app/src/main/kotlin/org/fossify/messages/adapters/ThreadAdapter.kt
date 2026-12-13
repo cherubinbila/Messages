@@ -158,6 +158,7 @@ class ThreadAdapter(
             findItem(R.id.cab_save_as).isVisible = showSaveAs
             findItem(R.id.cab_share).isVisible = isOneItemSelected && hasText
             findItem(R.id.cab_forward_message).isVisible = isOneItemSelected
+            findItem(R.id.cab_remind_later).isVisible = isOneItemSelected && hasText && !isRecycleBin
             findItem(R.id.cab_select_text).isVisible = isOneItemSelected && hasText
             findItem(R.id.cab_properties).isVisible = isOneItemSelected
             findItem(R.id.cab_restore).isVisible = isRecycleBin
@@ -175,6 +176,7 @@ class ThreadAdapter(
             R.id.cab_save_as -> saveAs()
             R.id.cab_share -> shareText()
             R.id.cab_forward_message -> forwardMessage()
+            R.id.cab_remind_later -> remindLater()
             R.id.cab_select_text -> selectText()
             R.id.cab_delete -> askConfirmDelete()
             R.id.cab_restore -> askConfirmRestore()
@@ -269,6 +271,12 @@ class ThreadAdapter(
         if (textToCopy.isNotEmpty()) {
             activity.copyToClipboard(textToCopy)
         }
+    }
+
+    private fun remindLater() {
+        val message = getSelectedItems().singleOrNull() as? Message ?: return
+        (activity as ThreadActivity).remindLater(message)
+        finishActMode()
     }
 
     private fun getSelectedCode(): String? {

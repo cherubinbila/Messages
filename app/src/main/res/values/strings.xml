@@ -183,6 +183,14 @@
         <item>No</item>
         <item>I\'ll let you know</item>
     </string-array>
+    <string name="remind_me_later">Remind me later</string>
+    <string name="reminders">Reminders</string>
+    <string name="reminder_title">Reminder: %s</string>
+    <string name="reminder_set">You\'ll be reminded on %s</string>
+    <string name="remind_in_one_hour">In 1 hour</string>
+    <string name="remind_in_three_hours">In 3 hours</string>
+    <string name="remind_this_evening">This evening at %s</string>
+    <string name="remind_tomorrow_morning">Tomorrow at %s</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

@@ -114,6 +114,7 @@ import org.fossify.messages.databinding.ActivityThreadBinding
 import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.GroupMessageSendDialog
 import org.fossify.messages.dialogs.InvalidNumberDialog
+import org.fossify.messages.dialogs.RemindLaterDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
@@ -181,7 +182,11 @@ import org.fossify.messages.helpers.PICK_VIDEO_INTENT
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
+import org.fossify.messages.helpers.REMIND_LATER
+import org.fossify.messages.helpers.REMIND_LATER_BODY
+import org.fossify.messages.helpers.REMIND_LATER_SENDER
 import org.fossify.messages.helpers.THREAD_ID
+import org.fossify.messages.helpers.addReminder
 import org.fossify.messages.helpers.ThreadReactionsSummary
 import org.fossify.messages.helpers.collectReactions
 import org.fossify.messages.helpers.THREAD_NUMBER
@@ -292,6 +297,9 @@ class ThreadActivity : SimpleActivity() {
         }
 
         threadId = intent.getLongExtra(THREAD_ID, 0L)
+        if (intent.getBooleanExtra(REMIND_LATER, false)) {
+            askRemindLaterFromNotification()
+        }
         intent.getStringExtra(THREAD_TITLE)?.let {
             binding.threadToolbar.title = it
         }
@@ -1994,6 +2002,30 @@ class ThreadActivity : SimpleActivity() {
             setSelection(text?.length ?: 0)
             requestFocus()
         }
+    }
+
+    /** Asks when to be reminded of [message], from its long press menu. */
+    fun remindLater(message: Message) {
+        val sender = if (message.isReceivedMessage()) message.senderName else getString(R.string.me)
+        RemindLaterDialog(this) { time ->
+            ensureBackgroundThread { addReminder(threadId, sender, message.body, time) }
+            showReminderSetToast(time)
+        }
+    }
+
+    // From the "Remind me later" action of a notification, which then goes away
+    private fun askRemindLaterFromNotification() {
+        val sender = intent.getStringExtra(REMIND_LATER_SENDER).orEmpty()
+        val body = intent.getStringExtra(REMIND_LATER_BODY).orEmpty()
+        notificationManager.cancel(threadId.hashCode())
+        RemindLaterDialog(this) { time ->
+            ensureBackgroundThread { addReminder(threadId, sender, body, time) }
+            showReminderSetToast(time)
+        }
+    }
+
+    private fun showReminderSetToast(time: Long) {
+        toast(getString(R.string.reminder_set, time.formatDate(this)))
     }
 
     /** Starts a reply that quotes [message], after a swipe on it. */
