@@ -5,12 +5,15 @@ import android.content.Context
 import android.net.Uri
 import android.provider.Telephony.Mms
 import android.provider.Telephony.Sms
+import android.provider.Telephony.Threads
+import android.telephony.PhoneNumberUtils
 import android.util.Base64
 import com.google.android.mms.pdu_alt.PduHeaders
 import com.klinker.android.send_message.Utils
 import org.fossify.commons.extensions.getLongValue
 import org.fossify.commons.extensions.queryCursor
 import org.fossify.commons.helpers.isRPlus
+import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.extensions.updateLastConversationMessage
 import org.fossify.messages.models.MmsAddress
 import org.fossify.messages.models.MmsBackup
@@ -21,6 +24,7 @@ class MessagesWriter(private val context: Context) {
     private val INVALID_ID = -1L
     private val contentResolver = context.contentResolver
     private val modifiedThreadIds = mutableSetOf<Long>()
+    private val ownNumbers by lazy { getOwnNumbers() }
 
     fun writeSmsMessage(smsBackup: SmsBackup) {
         val contentValues = smsBackup.toContentValues()
@@ -68,14 +72,62 @@ class MessagesWriter(private val context: Context) {
     }
 
     private fun getMmsThreadId(mmsBackup: MmsBackup): Long {
-        val address = when (mmsBackup.messageBox) {
-            Mms.MESSAGE_BOX_INBOX -> mmsBackup.addresses.firstOrNull { it.type == PduHeaders.FROM }?.address
-            else -> mmsBackup.addresses.firstOrNull { it.type == PduHeaders.TO }?.address
-        }
-        return if (!address.isNullOrEmpty()) {
-            Utils.getOrCreateThreadId(context, address)
+        val recipients = getMmsRecipients(mmsBackup)
+        return if (recipients.isNotEmpty()) {
+            Threads.getOrCreateThreadId(context, recipients)
         } else {
             INVALID_ID
+        }
+    }
+
+    /**
+     * Mirrors how the telephony provider assigns MMS threads: outgoing messages use all TO/CC/BCC
+     * recipients, incoming ones use the sender plus the other TO/CC recipients, minus our own number.
+     */
+    private fun getMmsRecipients(mmsBackup: MmsBackup): Set<String> {
+        val isInbox = mmsBackup.messageBox == Mms.MESSAGE_BOX_INBOX
+        val types = if (isInbox) INBOX_RECIPIENT_TYPES else OUTGOING_RECIPIENT_TYPES
+        val addresses = mmsBackup.addresses.filter {
+            it.type in types && it.address.isNotBlank() && it.address != INSERT_ADDRESS_TOKEN
+        }
+
+        if (!isInbox) {
+            return addresses.mapTo(LinkedHashSet()) { it.address }
+        }
+
+        val sender = addresses.filter { it.type == PduHeaders.FROM }.map { it.address }
+        if (sender.isEmpty()) {
+            return emptySet()
+        }
+
+        return LinkedHashSet(sender + getOtherInboxRecipients(addresses, sender))
+    }
+
+    private fun getOtherInboxRecipients(addresses: List<MmsAddress>, sender: List<String>): List<String> {
+        val recipients = addresses
+            .filter { it.type != PduHeaders.FROM && it.address !in sender }
+            .map { it.address }
+        val withoutSelf = recipients.filterNot { address ->
+            ownNumbers.any { PhoneNumberUtils.compare(it, address) }
+        }
+
+        // if our own number is unknown, a single recipient of an incoming MMS can only be us
+        return if (withoutSelf.size == recipients.size && recipients.size == 1) {
+            emptyList()
+        } else {
+            withoutSelf
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    @Suppress("DEPRECATION")
+    private fun getOwnNumbers(): List<String> {
+        return try {
+            context.subscriptionManagerCompat().activeSubscriptionInfoList
+                ?.mapNotNull { it.number?.takeIf { number -> number.isNotBlank() } }
+                .orEmpty()
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 
@@ -190,5 +242,11 @@ class MessagesWriter(private val context: Context) {
         // inserted. Source code reference:
         // https://android.googlesource.com/platform/packages/providers/TelephonyProvider/+/android14-release/src/com/android/providers/telephony/MmsSmsDatabaseHelper.java#134
         context.updateLastConversationMessage(modifiedThreadIds)
+    }
+
+    companion object {
+        private const val INSERT_ADDRESS_TOKEN = "insert-address-token"
+        private val INBOX_RECIPIENT_TYPES = setOf(PduHeaders.FROM, PduHeaders.TO, PduHeaders.CC)
+        private val OUTGOING_RECIPIENT_TYPES = setOf(PduHeaders.TO, PduHeaders.CC, PduHeaders.BCC)
     }
 }
