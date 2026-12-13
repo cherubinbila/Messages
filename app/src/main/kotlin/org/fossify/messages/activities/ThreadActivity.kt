@@ -731,7 +731,7 @@ class ThreadActivity : SimpleActivity() {
                 cancelScheduleSendPendingIntent(messageId)
             } else {
                 if (toRecycleBin) {
-                    moveMessageToRecycleBin(messageId)
+                    moveMessageToRecycleBin(message)
                 } else if (fromRecycleBin) {
                     restoreMessageFromRecycleBin(messageId)
                 } else {
@@ -814,17 +814,31 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun fetchOlderMessages(cutoff: Int): List<Message> {
-        val olderFromProvider = getMessages(threadId, cutoff)
         val messageSnapshot = messages.toSortedMessages()
-        val older = olderFromProvider.filterNotInByKey(messageSnapshot) { it.getStableId() }
-
-        if (older.isEmpty()) {
-            allMessagesFetched = true
-            return older
+        val recycledMessages = if (config.useRecycleBin) {
+            messagesDB.getThreadMessagesFromRecycleBin(threadId)
+        } else {
+            emptyList()
         }
 
-        messages = (older + messageSnapshot).toSortedMessages()
-        return older
+        var pageCutoff = cutoff
+        while (true) {
+            val olderFromProvider = getMessages(threadId, pageCutoff)
+                .filterNotInByKey(messageSnapshot) { it.getStableId() }
+            if (olderFromProvider.isEmpty()) {
+                allMessagesFetched = true
+                return olderFromProvider
+            }
+
+            val older = olderFromProvider.filterNotInByKey(recycledMessages) { it.getStableId() }
+            if (older.isNotEmpty()) {
+                messages = (older + messageSnapshot).toSortedMessages()
+                return older
+            }
+
+            // the whole page is in the recycle bin, keep looking further back
+            pageCutoff = olderFromProvider.minOf { it.date }
+        }
     }
 
     private fun loadConversation() {
