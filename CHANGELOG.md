@@ -5,17 +5,61 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.11.0] - 2026-12-13
 ### Added
+- Added a badge with the number of new messages to the scroll-to-bottom button
 - Received messages show when they were sent if it differs from when they arrived ([#56])
 
 ### Changed
+- Independent fork of Fossify Messages, published under its own application id (io.github.cherubinbila.messages)
+- Every message now shows its time, and sent messages keep their sent/delivered ticks
 - Failed SMS now show the reason they were not sent
 
 ### Fixed
-- Fixed sent SMS sometimes shown as failed
-- Fixed the SIM selector keeping a SIM that was removed or disabled while a conversation was open
-- Fixed tapping a failed SMS not resending it
+- Fixed "Mark as unread" showing the whole conversation as unread messages in the unread count
+- Fixed "Respond via message" sending to a wrong address for mmsto: links and ignoring multiple recipients
+- Fixed "Send now" on a scheduled message sending and clearing the message being composed
+- Fixed "Touch to retry" not resending failed SMS ([#770])
+- Fixed a blank blocked keyword silently blocking all incoming messages
+- Fixed a conversation shortcut sometimes closing right after opening
+- Fixed a crash on receiving a malformed SMS
+- Fixed a crash when an incoming MMS has no readable sender
+- Fixed a crash when attaching a very large photo
+- Fixed a crash when renaming a conversation that no longer exists from its details
+- Fixed a crash when sharing content without a usable attachment to the app
+- Fixed a failed long SMS showing one error notification per part
+- Fixed a possible crash when renaming a conversation from the conversation list
+- Fixed app freezing while importing large message backups
+- Fixed attachments and camera captures being lost when the conversation screen is recreated ([#114])
+- Fixed attachments removed while being compressed still being sent
+- Fixed contact lookups leaking database cursors on received and failed messages
+- Fixed conversation preview showing an older SMS instead of the latest MMS
+- Fixed conversation staying on a temporary thread after sending its only scheduled message
+- Fixed conversations jumping back and dropping older messages when a message is sent or received
+- Fixed Delete in a notification showing several messages deleting only the newest one
+- Fixed deleted messages reappearing after disabling the recycle bin
 - Fixed deleting or recycling an SMS also affecting an unrelated MMS that had the same internal id
+- Fixed group messages sent as individual SMS being shown as delivered before they were sent
+- Fixed group MMS being restored into one-to-one conversations
+- Fixed incoming messages being marked as read while the conversation is in the background ([#927])
+- Fixed messages missing from exports when a message has no address
+- Fixed messages moved to the recycle bin reappearing when scrolling up in a conversation
+- Fixed messages possibly being sent with the previously used SIM card
+- Fixed messages sometimes staying in "Sending…" forever
+- Fixed MMS attachments not loading when a part has no content type
+- Fixed MMS sent together being merged into one and attachments being duplicated when importing
+- Fixed new messages not being shown in an open conversation until scrolling ([#123])
+- Fixed quick reply from group conversation notifications being sent only to the sender ([#744])
+- Fixed replies from notifications being sent from the wrong SIM
+- Fixed running out of memory when exporting or importing many MMS ([#285], [#967])
+- Fixed scheduled messages being deleted without being sent
+- Fixed scheduled messages failing to send a picked or shared attachment
+- Fixed scheduled messages getting lost when sending them fails
+- Fixed search showing messages that are in the recycle bin
+- Fixed sent SMS sometimes shown as failed even though they were delivered ([#220])
+- Fixed the SIM selector keeping a SIM that was removed or disabled while a conversation was open
+- Fixed wrong conversation dates and sent dates after importing XML backups
 
 ## [1.10.3] - 2026-11-09
 ### Changed
@@ -273,7 +317,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#75]: https://github.com/FossifyOrg/Messages/issues/75
 [#82]: https://github.com/FossifyOrg/Messages/issues/82
 [#99]: https://github.com/FossifyOrg/Messages/issues/99
+[#114]: https://github.com/FossifyOrg/Messages/issues/114
 [#115]: https://github.com/FossifyOrg/Messages/issues/115
+[#123]: https://github.com/FossifyOrg/Messages/issues/123
 [#135]: https://github.com/FossifyOrg/Messages/issues/135
 [#153]: https://github.com/FossifyOrg/Messages/issues/153
 [#159]: https://github.com/FossifyOrg/Messages/issues/159
@@ -283,6 +329,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#185]: https://github.com/FossifyOrg/Messages/issues/185
 [#209]: https://github.com/FossifyOrg/Messages/issues/209
 [#217]: https://github.com/FossifyOrg/Messages/issues/217
+[#220]: https://github.com/FossifyOrg/Messages/issues/220
 [#225]: https://github.com/FossifyOrg/Messages/issues/225
 [#234]: https://github.com/FossifyOrg/Messages/issues/234
 [#243]: https://github.com/FossifyOrg/Messages/issues/243
@@ -292,6 +339,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#274]: https://github.com/FossifyOrg/Messages/issues/274
 [#279]: https://github.com/FossifyOrg/Messages/issues/279
 [#282]: https://github.com/FossifyOrg/Messages/issues/282
+[#285]: https://github.com/FossifyOrg/Messages/issues/285
 [#287]: https://github.com/FossifyOrg/Messages/issues/287
 [#288]: https://github.com/FossifyOrg/Messages/issues/288
 [#290]: https://github.com/FossifyOrg/Messages/issues/290
@@ -316,10 +364,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#644]: https://github.com/FossifyOrg/Messages/issues/644
 [#651]: https://github.com/FossifyOrg/Messages/issues/651
 [#713]: https://github.com/FossifyOrg/Messages/issues/713
+[#744]: https://github.com/FossifyOrg/Messages/issues/744
+[#770]: https://github.com/FossifyOrg/Messages/issues/770
 [#829]: https://github.com/FossifyOrg/Messages/issues/829
 [#834]: https://github.com/FossifyOrg/Messages/issues/834
+[#927]: https://github.com/FossifyOrg/Messages/issues/927
+[#967]: https://github.com/FossifyOrg/Messages/issues/967
 
-[Unreleased]: https://github.com/FossifyOrg/Messages/compare/1.10.3...HEAD
+[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.11.0...HEAD
+[1.11.0]: https://github.com/cherubinbila/Messages/compare/1.10.3...1.11.0
 [1.10.3]: https://github.com/FossifyOrg/Messages/compare/1.10.2...1.10.3
 [1.10.2]: https://github.com/FossifyOrg/Messages/compare/1.10.1...1.10.2
 [1.10.1]: https://github.com/FossifyOrg/Messages/compare/1.10.0...1.10.1

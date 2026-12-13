@@ -1,7 +1,29 @@
-# Fossify Messages
+# Messages
 <img alt="Logo" src="graphics/icon.webp" width="120" />
 
-<a href='https://play.google.com/store/apps/details?id=org.fossify.messages'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' height=80/></a> <a href="https://f-droid.org/packages/org.fossify.messages/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" height=80/></a> <a href="https://apt.izzysoft.de/fdroid/index/apk/org.fossify.messages"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height=80/></a>
+An independent fork of [Fossify Messages](https://github.com/FossifyOrg/Messages), with extra fixes and features. It is **not** an official Fossify app and is not endorsed by Fossify: please report issues with this fork [here](https://github.com/cherubinbila/Messages/issues), not to Fossify.
+
+### Download
+Get the signed APK from the [releases page](https://github.com/cherubinbila/Messages/releases). To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
+
+It installs next to the official app (application id `io.github.cherubinbila.messages`). Set it as your default SMS app to use it.
+
+### What's different from Fossify Messages
+- Every message shows its time, received messages also show when they were sent, and sent messages keep their sent/delivered ticks.
+- Failed SMS show why they failed and are resent with a tap.
+- Sent SMS no longer shown as failed when they were delivered, and no more messages stuck in "Sending…".
+- New messages are shown right away in an open conversation, with a counter on the scroll-to-bottom button.
+- Many other fixes (recycle bin, scheduled messages, backups, notifications, dual SIM): see the [changelog](CHANGELOG.md).
+
+### Building
+```
+git clone --recurse-submodules https://github.com/cherubinbila/Messages.git
+```
+The fork builds its own copy of Fossify Commons (submodule `commons`, branch `messages-fork`). Requires the Android SDK and JDK 17 or 21.
+
+---
+
+Original description from Fossify Messages:
 
 Fossify Messages is your trusted messaging companion, designed to enhance your messaging experience in various ways.
 
@@ -31,7 +53,7 @@ Your privacy is a top priority. Fossify Messages operates without requiring an i
 
 Make the switch to Fossify Messages and experience messaging the way it should be – private, efficient, and user-friendly. Download now and join our community committed to safeguarding your messaging experience.
 
-➡️ Explore more Fossify apps: https://www.fossify.org<br>
+➡️ Explore the Fossify apps: https://www.fossify.org<br>
 ➡️ Open-Source Code: https://www.github.com/FossifyOrg<br>
 ➡️ Join the community on Reddit: https://www.reddit.com/r/Fossify<br>
 ➡️ Connect on Telegram: https://t.me/Fossify
