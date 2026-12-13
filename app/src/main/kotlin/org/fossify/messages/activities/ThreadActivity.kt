@@ -140,6 +140,7 @@ import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.markMessageRead
 import org.fossify.messages.extensions.markThreadMessagesRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
+import org.fossify.messages.extensions.mergeLatestPage
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.moveMessageToRecycleBin
@@ -209,20 +210,37 @@ class ThreadActivity : SimpleActivity() {
     private var currentSIMCardIndex = 0
     @Volatile
     private var isActivityVisible = false
+    @Volatile
     private var refreshedSinceSent = false
+
+    // UI thread only, set through applyThreadItems
     private var threadItems: List<ThreadItem> = emptyList()
+    private var appliedThreadItemsVersion = -1L
     private var bus: EventBus? = null
     private var conversation: Conversation? = null
     private var participants = ArrayList<SimpleContact>()
     private var privateContacts = ArrayList<SimpleContact>()
+
+    // `messages` is read and written from the UI thread, background threads and async EventBus
+    // handlers. It always holds an immutable sorted list: read it as a snapshot, and change it only
+    // through updateMessagesList, which applies the change to the current list under messagesLock
+    // and bumps messagesVersion. Thread items carry the version they were built from, so an older
+    // list is never shown after a newer one. Refreshes run one at a time under refreshLock.
+    @Volatile
     private var messages: List<Message> = emptyList()
+    private var messagesVersion = 0L
+    private val messagesLock = Any()
+    private val refreshLock = Any()
     private val availableSIMCards = ArrayList<SIMCard>()
     private var newMessagesBelowCount = 0
     private var pendingAttachmentsToSave: List<Attachment>? = null
     private var capturedImageUri: Uri? = null
     private var restoredAttachmentUris: List<Uri>? = null
+    @Volatile
     private var loadingOlderMessages = false
+    @Volatile
     private var allMessagesFetched = false
+    @Volatile
     private var isJumpingToMessage = false
     private var isRecycleBin = false
     private var isLaunchedFromShortcut = false
@@ -459,7 +477,7 @@ class ThreadActivity : SimpleActivity() {
 
     private fun setupCachedMessages(callback: () -> Unit) {
         ensureBackgroundThread {
-            messages = try {
+            val dbMessages = try {
                 if (isRecycleBin) {
                     messagesDB.getThreadMessagesFromRecycleBin(threadId)
                 } else {
@@ -472,19 +490,18 @@ class ThreadActivity : SimpleActivity() {
             } catch (e: Exception) {
                 emptyList()
             }
-            clearExpiredScheduledMessages(threadId, messages)
-            messages = messages
+            clearExpiredScheduledMessages(threadId, dbMessages)
+            val cachedMessages = dbMessages
                 .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
                 .toSortedMessages()
-            if (messages.size > MESSAGES_LIMIT) {
-                messages = messages.takeLast(MESSAGES_LIMIT)
-            }
+                .takeLast(MESSAGES_LIMIT)
+            updateMessagesList { cachedMessages }
 
             setupParticipants()
             setupAdapter()
 
             runOnUiThread {
-                if (messages.isEmpty() && !isSpecialNumber()) {
+                if (cachedMessages.isEmpty() && !isSpecialNumber()) {
                     window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
                     binding.messageHolder.threadTypeMessage.requestFocus()
                 }
@@ -512,14 +529,14 @@ class ThreadActivity : SimpleActivity() {
         ensureBackgroundThread {
             privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
 
-            val cachedMessagesCode = messages.hashCode()
+            val cachedMessages = messages
+            val cachedMessagesCode = cachedMessages.hashCode()
             if (!isRecycleBin) {
-                messages = getMessages(threadId)
-                if (config.useRecycleBin) {
-                    val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId)
-                    messages = messages.filterNotInByKey(recycledMessages) { it.getStableId() }
+                val latestPage = getMessages(threadId).filterNotRecycled()
+                // the cached messages come from the local database, trust the provider over them
+                updateMessagesList { current ->
+                    current.mergeLatestPage(cachedMessages, latestPage, keepOlderMessages = false)
                 }
-                messages = messages.toSortedMessages()
             }
 
             val providerParticipantsChanged = reconcileProviderParticipants()
@@ -597,6 +614,44 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    /** Applies [transform] to the current messages atomically and returns the new list. */
+    private fun updateMessagesList(transform: (List<Message>) -> List<Message>): List<Message> {
+        return synchronized(messagesLock) {
+            messages = transform(messages)
+            messagesVersion++
+            messages
+        }
+    }
+
+    private fun List<Message>.filterNotRecycled(): List<Message> {
+        if (!config.useRecycleBin) {
+            return this
+        }
+
+        val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId)
+        return filterNotInByKey(recycledMessages) { it.getStableId() }
+    }
+
+    /** Builds the thread items from the current messages, along with the version they were built from. */
+    private fun buildThreadItems(): Pair<Long, List<ThreadItem>> {
+        val (version, messageSnapshot) = synchronized(messagesLock) { messagesVersion to messages }
+        return version to getThreadItems(messageSnapshot)
+    }
+
+    /**
+     * Makes [items] the current thread items, unless items built from newer messages were already
+     * applied. Must be called on the UI thread; returns whether the adapter should be updated.
+     */
+    private fun applyThreadItems(version: Long, items: List<ThreadItem>): Boolean {
+        if (version < appliedThreadItemsVersion) {
+            return false
+        }
+
+        appliedThreadItemsVersion = version
+        threadItems = items
+        return true
+    }
+
     private fun canReuseLoadedThread(
         providerParticipantsChanged: Boolean,
         cachedMessagesCode: Int,
@@ -632,10 +687,13 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupAdapter() {
-        val latestThreadItems = getThreadItems()
+        val (version, latestThreadItems) = buildThreadItems()
 
         runOnUiThread {
-            threadItems = latestThreadItems
+            if (!applyThreadItems(version, latestThreadItems)) {
+                return@runOnUiThread
+            }
+
             refreshMenuItems()
             getOrCreateThreadAdapter().apply {
                 val hasNewItems = currentList.isNotEmpty() &&
@@ -788,12 +846,16 @@ class ThreadActivity : SimpleActivity() {
 
         // Mark it as sending right away, before the provider refresh, so a quick second tap
         // can't send the same SMS twice.
-        messages = messages.map {
-            if (it.id == message.id) it.copy(type = Telephony.Sms.MESSAGE_TYPE_OUTBOX) else it
+        val stableId = message.getStableId()
+        updateMessagesList { current ->
+            current.map {
+                if (it.getStableId() == stableId) it.copy(type = Telephony.Sms.MESSAGE_TYPE_OUTBOX) else it
+            }
         }
-        val newItems = getThreadItems()
-        threadItems = newItems
-        getOrCreateThreadAdapter().updateMessages(newItems)
+        val (version, newItems) = buildThreadItems()
+        if (applyThreadItems(version, newItems)) {
+            getOrCreateThreadAdapter().updateMessages(newItems)
+        }
 
         refreshedSinceSent = false
         sendMessageCompat(
@@ -811,23 +873,25 @@ class ThreadActivity : SimpleActivity() {
         toRecycleBin: Boolean,
         fromRecycleBin: Boolean,
     ) {
-        val messagesToRemoveSet = messagesToRemove.toSet()
-        val deletePosition = threadItems.indexOf(messagesToRemove.first())
-        messages = messages.toSortedMessages()
-            .filterNot { it in messagesToRemoveSet }
-        val latestThreadItems = getThreadItems()
-        val hasMessages = messages.isNotEmpty()
+        val idsToRemove = messagesToRemove.mapTo(HashSet()) { it.getStableId() }
+        val remainingMessages = updateMessagesList { current ->
+            current.filterNot { it.getStableId() in idsToRemove }
+        }
+        val (version, latestThreadItems) = buildThreadItems()
 
         runOnUiThread {
             messagesToRemove.forEach { message ->
                 message.attachment?.attachments?.forEach { AudioPlayerManager.release(it.getUri()) }
             }
-            threadItems = latestThreadItems
-            if (!hasMessages) {
+            val deletePosition = threadItems.indexOf(messagesToRemove.first())
+            if (remainingMessages.isEmpty()) {
+                applyThreadItems(version, latestThreadItems)
                 finish()
             } else {
                 getOrCreateThreadAdapter().apply {
-                    updateMessages(latestThreadItems, scrollPosition = deletePosition)
+                    if (applyThreadItems(version, latestThreadItems)) {
+                        updateMessages(latestThreadItems, scrollPosition = deletePosition)
+                    }
                     finishActMode()
                 }
             }
@@ -851,11 +915,11 @@ class ThreadActivity : SimpleActivity() {
         updateLastConversationMessage(threadId)
 
         // move all scheduled messages to a temporary thread when there are no real messages left
-        if (messages.isNotEmpty() && messages.all { it.isScheduled }) {
-            val scheduledMessage = messages.last()
+        if (remainingMessages.isNotEmpty() && remainingMessages.all { it.isScheduled }) {
+            val scheduledMessage = remainingMessages.last()
             val fakeThreadId = generateRandomId()
             createTemporaryThread(scheduledMessage, fakeThreadId, conversation)
-            updateScheduledMessagesThreadId(messages, fakeThreadId)
+            updateScheduledMessagesThreadId(remainingMessages, fakeThreadId)
             threadId = fakeThreadId
         }
     }
@@ -872,27 +936,31 @@ class ThreadActivity : SimpleActivity() {
             loadingOlderMessages = true
             isJumpingToMessage = true
 
-            var cutoff = messages.toSortedMessages().firstOrNull()?.date ?: Int.MAX_VALUE
+            var cutoff = messages.firstOrNull()?.date ?: Int.MAX_VALUE
             var found = false
             var loops = 0
 
             // not the best solution, but this will do for now.
             while (!found && !allMessagesFetched) {
                 if (fetchOlderMessages(cutoff).isEmpty() || loops >= 1000) break
-                val messageSnapshot = messages.toSortedMessages()
+                val messageSnapshot = messages
                 cutoff = messageSnapshot.first().date
                 found = messageSnapshot.any { it.id == messageId }
                 loops++
             }
 
-            val latestThreadItems = getThreadItems()
+            val (version, latestThreadItems) = buildThreadItems()
             runOnUiThread {
-                threadItems = latestThreadItems
                 loadingOlderMessages = false
-                val index = latestThreadItems.indexOfFirst { (it as? Message)?.id == messageId }
-                getOrCreateThreadAdapter().updateMessages(
-                    newMessages = latestThreadItems, scrollPosition = index, smoothScroll = true
-                )
+                val isApplied = applyThreadItems(version, latestThreadItems)
+                val index = threadItems.indexOfFirst { (it as? Message)?.id == messageId }
+                if (isApplied) {
+                    getOrCreateThreadAdapter().updateMessages(
+                        newMessages = latestThreadItems, scrollPosition = index, smoothScroll = true
+                    )
+                } else if (index != -1) {
+                    binding.threadMessagesList.smoothScrollToPosition(index)
+                }
                 isJumpingToMessage = false
             }
         }
@@ -907,23 +975,24 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun loadMoreMessages() {
-        val messageSnapshot = messages.toSortedMessages()
+        val messageSnapshot = messages
         if (messageSnapshot.isEmpty() || allMessagesFetched || loadingOlderMessages) return
         loadingOlderMessages = true
         val cutoff = messageSnapshot.first().date
         ensureBackgroundThread {
             fetchOlderMessages(cutoff)
-            val latestThreadItems = getThreadItems()
+            val (version, latestThreadItems) = buildThreadItems()
             runOnUiThread {
-                threadItems = latestThreadItems
                 loadingOlderMessages = false
-                getOrCreateThreadAdapter().updateMessages(latestThreadItems)
+                if (applyThreadItems(version, latestThreadItems)) {
+                    getOrCreateThreadAdapter().updateMessages(latestThreadItems)
+                }
             }
         }
     }
 
     private fun fetchOlderMessages(cutoff: Int): List<Message> {
-        val messageSnapshot = messages.toSortedMessages()
+        val messageSnapshot = messages
         val recycledMessages = if (config.useRecycleBin) {
             messagesDB.getThreadMessagesFromRecycleBin(threadId)
         } else {
@@ -941,7 +1010,10 @@ class ThreadActivity : SimpleActivity() {
 
             val older = olderFromProvider.filterNotInByKey(recycledMessages) { it.getStableId() }
             if (older.isNotEmpty()) {
-                messages = (older + messageSnapshot).toSortedMessages()
+                // merge into the current list, which may have changed during the query
+                updateMessagesList { current ->
+                    (current + older.filterNotInByKey(current) { it.getStableId() }).toSortedMessages()
+                }
                 return older
             }
 
@@ -1456,12 +1528,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun getThreadItems(): List<ThreadItem> {
+    private fun getThreadItems(messageSnapshot: List<Message>): List<ThreadItem> {
         if (isFinishing) {
             return emptyList()
         }
 
-        val messageSnapshot = messages.toSortedMessages()
         val items = ArrayList<ThreadItem>()
 
         val subscriptionIdToSimId = HashMap<Int, String>()
@@ -1805,7 +1876,7 @@ class ThreadActivity : SimpleActivity() {
             refreshedSinceSent = false
             sendMessageCompat(text, addresses, subscriptionId, attachments)
             ensureBackgroundThread {
-                val existingMessages = messages.toSortedMessages()
+                val existingMessages = messages
                 val messages = getMessages(threadId, limit = maxOf(1, attachments.size))
                     .filterNotInByKey(existingMessages) { it.getStableId() }
                 for (message in messages) {
@@ -1830,19 +1901,22 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun insertOrUpdateMessage(message: Message) {
-        val updatedMessages = messages.toSortedMessages().toMutableList()
-        val messageIndex = updatedMessages.indexOfFirst { it.id == message.id }
-        if (messageIndex != -1) {
-            updatedMessages[messageIndex] = message
-        } else {
-            updatedMessages.add(message)
+        updateMessagesList { current ->
+            val updatedMessages = current.toMutableList()
+            val messageIndex = updatedMessages.indexOfFirst { it.id == message.id }
+            if (messageIndex != -1) {
+                updatedMessages[messageIndex] = message
+            } else {
+                updatedMessages.add(message)
+            }
+            updatedMessages.toSortedMessages()
         }
-        messages = updatedMessages.toSortedMessages()
 
-        val newItems = getThreadItems()
+        val (version, newItems) = buildThreadItems()
         runOnUiThread {
-            threadItems = newItems
-            getOrCreateThreadAdapter().updateMessages(newItems, newItems.lastIndex)
+            if (applyThreadItems(version, newItems)) {
+                getOrCreateThreadAdapter().updateMessages(newItems, newItems.lastIndex)
+            }
             if (!refreshedSinceSent) {
                 refreshMessages()
             }
@@ -1985,6 +2059,14 @@ class ThreadActivity : SimpleActivity() {
             return
         }
 
+        // EventBus runs async handlers in parallel: refresh one at a time, so that a later refresh
+        // (e.g. delivered) always reads the provider after, and is applied after, an earlier one (sent)
+        synchronized(refreshLock) {
+            refreshLatestMessages()
+        }
+    }
+
+    private fun refreshLatestMessages() {
         refreshedSinceSent = true
         allMessagesFetched = false
 
@@ -1992,7 +2074,7 @@ class ThreadActivity : SimpleActivity() {
             notificationManager.cancel(threadId.hashCode())
         }
 
-        val messageSnapshot = messages.toSortedMessages()
+        val messageSnapshot = messages
         val lastMaxId = messageSnapshot.filterNot { it.isScheduled }.maxByOrNull { it.id }?.id ?: 0L
         val providerParticipantsChanged = reconcileProviderParticipants()
         val newThreadId = getThreadId(participants.getAddresses().toSet())
@@ -2006,17 +2088,16 @@ class ThreadActivity : SimpleActivity() {
             )
         }
 
-        messages = newMessages.apply {
-            val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
-                .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
-            addAll(scheduledMessages)
-            if (config.useRecycleBin) {
-                val recycledMessages = messagesDB.getThreadMessagesFromRecycleBin(threadId).toSet()
-                removeAll(recycledMessages)
-            }
-        }.toSortedMessages()
+        val scheduledMessages = messagesDB.getScheduledThreadMessages(threadId)
+            .filterNot { it.isScheduled && it.millis() < System.currentTimeMillis() }
+        val latestPage = (newMessages + scheduledMessages).filterNotRecycled()
 
-        messages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
+        // the provider only returns the latest page: merge it so older pages loaded by scrolling up stay
+        val updatedMessages = updateMessagesList { current ->
+            current.mergeLatestPage(messageSnapshot, latestPage, keepOlderMessages = true)
+        }
+
+        updatedMessages.filter { !it.isScheduled && !it.isReceivedMessage() && it.id > lastMaxId }
             .forEach { latestMessage ->
                 messagesDB.insertOrIgnore(latestMessage)
             }
@@ -2079,8 +2160,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun sendScheduledMessageNow(message: Message) {
-        messages = messages.toSortedMessages()
-            .filterNot { message.id == it.id }
+        updateMessagesList { current -> current.filterNot { message.id == it.id } }
 
         // send the scheduled message as is, without touching the message being composed
         val addresses = participants.getAddresses()

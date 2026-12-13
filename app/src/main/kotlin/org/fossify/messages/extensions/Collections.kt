@@ -55,3 +55,52 @@ fun Collection<Message>.toSortedMessages(): List<Message> {
     return ArrayList(this).apply { sortBy { it.date } }
 }
 
+/**
+ * Merges [latestPage], the newest messages of a thread just fetched, into the loaded messages ([this]).
+ *
+ * [snapshot] is the loaded list as it was when the fetch started. Messages added or changed locally
+ * since then (a different instance than in [snapshot]) are kept as they are, and messages removed
+ * locally since then stay removed, as the page may predate those changes. Otherwise the page wins
+ * for its own date range: its messages replace the loaded ones, and loaded messages it no longer
+ * contains were deleted. Loaded messages older than the page (older pages the user scrolled to) are
+ * kept when [keepOlderMessages] is set.
+ */
+fun List<Message>.mergeLatestPage(
+    snapshot: List<Message>,
+    latestPage: List<Message>,
+    keepOlderMessages: Boolean,
+): List<Message> {
+    val snapshotById = snapshot.associateBy { it.getStableId() }
+    val currentIds = mapTo(HashSet()) { it.getStableId() }
+    val keepUpToDate = if (keepOlderMessages) {
+        latestPage.filterNot { it.isScheduled }.minOfOrNull { it.date }
+    } else {
+        null
+    }
+    val merged = LinkedHashMap<Long, Message>()
+    val olderMessages = ArrayList<Message>()
+    for (message in this) {
+        val id = message.getStableId()
+        if (snapshotById[id] !== message) {
+            merged[id] = message
+        } else if (keepUpToDate != null && !message.isScheduled && message.date <= keepUpToDate) {
+            olderMessages.add(message)
+        }
+    }
+
+    for (message in latestPage) {
+        val id = message.getStableId()
+        val isRemovedLocally = id in snapshotById && id !in currentIds
+        if (!isRemovedLocally && id !in merged) {
+            merged[id] = message
+        }
+    }
+
+    for (message in olderMessages) {
+        val id = message.getStableId()
+        if (id !in merged) {
+            merged[id] = message
+        }
+    }
+    return merged.values.toSortedMessages()
+}
