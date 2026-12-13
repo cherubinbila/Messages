@@ -227,9 +227,14 @@ class ConversationsAdapter(
                 val updatedConv = activity.renameConversation(conversation, newTitle = it)
                 activity.runOnUiThread {
                     finishActMode()
-                    currentList.toMutableList().apply {
-                        set(indexOf(conversation), updatedConv)
-                        updateConversations(this as ArrayList<Conversation>)
+                    val conversations = currentList.toMutableList()
+                    val index = conversations.indexOfFirst { conv -> conv.threadId == updatedConv.threadId }
+                    if (index != -1) {
+                        conversations[index] = conversations[index].copy(
+                            title = updatedConv.title,
+                            usesCustomTitle = updatedConv.usesCustomTitle
+                        )
+                        updateConversations(conversations as ArrayList<Conversation>)
                     }
                 }
             }
