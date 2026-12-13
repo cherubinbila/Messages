@@ -10,6 +10,5 @@ sealed class ThreadItem {
         val messageText: String,
         val reason: String? = null
     ) : ThreadItem()
-    data class ThreadSent(val messageId: Long, val delivered: Boolean) : ThreadItem()
     data class ThreadSending(val messageId: Long) : ThreadItem()
 }
