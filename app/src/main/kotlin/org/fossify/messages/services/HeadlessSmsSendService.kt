@@ -11,20 +11,25 @@ class HeadlessSmsSendService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         try {
-            if (intent == null) {
-                return START_NOT_STICKY
-            }
-
-            val number = Uri.decode(intent.dataString!!.removePrefix("sms:").removePrefix("smsto:").removePrefix("mms").removePrefix("mmsto:").trim())
-            val text = intent.getStringExtra(Intent.EXTRA_TEXT)
-            if (!text.isNullOrEmpty()) {
-                val addresses = listOf(number)
+            val addresses = getRecipients(intent?.data)
+            val text = intent?.getStringExtra(Intent.EXTRA_TEXT)
+            if (!text.isNullOrEmpty() && addresses.isNotEmpty()) {
                 val subId = Settings.DEFAULT_SUBSCRIPTION_ID
                 sendMessageCompat(text, addresses, subId, emptyList())
             }
         } catch (ignored: Exception) {
         }
 
-        return super.onStartCommand(intent, flags, startId)
+        stopSelf(startId)
+        return START_NOT_STICKY
+    }
+
+    private fun getRecipients(uri: Uri?): List<String> {
+        // the scheme specific part is already decoded and excludes the sms/smsto/mms/mmsto scheme
+        val recipients = uri?.schemeSpecificPart?.substringBefore('?') ?: return emptyList()
+        return recipients
+            .split(',', ';')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
     }
 }
