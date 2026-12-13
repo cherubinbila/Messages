@@ -4,7 +4,9 @@
 An independent fork of [Fossify Messages](https://github.com/FossifyOrg/Messages), with extra fixes and features. It is **not** an official Fossify app and is not endorsed by Fossify: please report issues with this fork [here](https://github.com/cherubinbila/Messages/issues), not to Fossify.
 
 ### Download
-Get the signed APK from the [releases page](https://github.com/cherubinbila/Messages/releases). To get updates automatically, add this repository to [Obtainium](https://github.com/ImranR98/Obtainium).
+- **F-Droid client** (F-Droid, Droid-ify, Neo Store): add the repository `https://cherubinbila.github.io/fdroid/repo?fingerprint=94243776117109CC2E4D6478CCDA69028620E850596E5B40E8D7633481228E6A` (or scan the QR code on [its page](https://cherubinbila.github.io/fdroid/repo/)), then install Messages from it.
+- **Obtainium**: add `https://github.com/cherubinbila/Messages`.
+- **Manually**: get the signed APK from the [releases page](https://github.com/cherubinbila/Messages/releases).
 
 It installs next to the official app (application id `io.github.cherubinbila.messages`). Set it as your default SMS app to use it.
 
