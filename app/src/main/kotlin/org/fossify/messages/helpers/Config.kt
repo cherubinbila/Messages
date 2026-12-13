@@ -173,4 +173,12 @@ class Config(context: Context) : BaseConfig(context) {
     var showReactionsAsEmojis: Boolean
         get() = prefs.getBoolean(SHOW_REACTIONS_AS_EMOJIS, true)
         set(showReactionsAsEmojis) = prefs.edit().putBoolean(SHOW_REACTIONS_AS_EMOJIS, showReactionsAsEmojis).apply()
+
+    var swipeRightAction: Int
+        get() = prefs.getInt(SWIPE_RIGHT_ACTION, SWIPE_ACTION_ARCHIVE)
+        set(swipeRightAction) = prefs.edit().putInt(SWIPE_RIGHT_ACTION, swipeRightAction).apply()
+
+    var swipeLeftAction: Int
+        get() = prefs.getInt(SWIPE_LEFT_ACTION, SWIPE_ACTION_MARK_READ)
+        set(swipeLeftAction) = prefs.edit().putInt(SWIPE_LEFT_ACTION, swipeLeftAction).apply()
 }

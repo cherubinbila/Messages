@@ -53,6 +53,10 @@ import org.fossify.messages.helpers.LOCK_SCREEN_NOTHING
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER
 import org.fossify.messages.helpers.LOCK_SCREEN_SENDER_MESSAGE
 import org.fossify.messages.helpers.MessagesImporter
+import org.fossify.messages.helpers.SWIPE_ACTION_ARCHIVE
+import org.fossify.messages.helpers.SWIPE_ACTION_DELETE
+import org.fossify.messages.helpers.SWIPE_ACTION_MARK_READ
+import org.fossify.messages.helpers.SWIPE_ACTION_NONE
 import org.fossify.messages.helpers.getAutoBackupFolderName
 import org.fossify.messages.helpers.runAutoBackup
 import org.fossify.messages.helpers.scheduleAutoBackup
@@ -131,6 +135,7 @@ class SettingsActivity : SimpleActivity() {
         setupManageBlockedKeywords()
         setupKeepBlockedMessagesInSpam()
         setupShowReactionsAsEmojis()
+        setupSwipeActions()
         setupChangeDateTimeFormat()
         setupFontSize()
         setupShowCharacterCounter()
@@ -482,6 +487,39 @@ class SettingsActivity : SimpleActivity() {
             config.showReactionsAsEmojis = settingsShowReactionsAsEmojis.isChecked
         }
     }
+
+    private fun setupSwipeActions(): Unit = with(binding) {
+        settingsSwipeRight.text = getSwipeActionText(config.swipeRightAction)
+        settingsSwipeLeft.text = getSwipeActionText(config.swipeLeftAction)
+        settingsSwipeRightHolder.setOnClickListener {
+            pickSwipeAction(config.swipeRightAction) { config.swipeRightAction = it }
+        }
+        settingsSwipeLeftHolder.setOnClickListener {
+            pickSwipeAction(config.swipeLeftAction) { config.swipeLeftAction = it }
+        }
+    }
+
+    private fun pickSwipeAction(current: Int, callback: (Int) -> Unit) {
+        val items = arrayListOf(
+            RadioItem(SWIPE_ACTION_ARCHIVE, getSwipeActionText(SWIPE_ACTION_ARCHIVE)),
+            RadioItem(SWIPE_ACTION_DELETE, getSwipeActionText(SWIPE_ACTION_DELETE)),
+            RadioItem(SWIPE_ACTION_MARK_READ, getSwipeActionText(SWIPE_ACTION_MARK_READ)),
+            RadioItem(SWIPE_ACTION_NONE, getSwipeActionText(SWIPE_ACTION_NONE))
+        )
+        RadioGroupDialog(this, items, current) {
+            callback(it as Int)
+            setupSwipeActions()
+        }
+    }
+
+    private fun getSwipeActionText(action: Int) = getString(
+        when (action) {
+            SWIPE_ACTION_ARCHIVE -> R.string.swipe_action_archive
+            SWIPE_ACTION_DELETE -> org.fossify.commons.R.string.delete
+            SWIPE_ACTION_MARK_READ -> R.string.swipe_action_mark_read
+            else -> R.string.swipe_action_none
+        }
+    )
 
     private fun setupLockScreenVisibility() = binding.apply {
         settingsLockScreenVisibility.text = getLockScreenVisibilityText()

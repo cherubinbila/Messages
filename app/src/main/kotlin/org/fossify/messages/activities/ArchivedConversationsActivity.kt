@@ -15,6 +15,7 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.adapters.ArchivedConversationsAdapter
+import org.fossify.messages.adapters.ConversationSwipeHelper
 import org.fossify.messages.databinding.ActivityArchivedConversationsBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
@@ -29,6 +30,7 @@ import org.greenrobot.eventbus.ThreadMode
 
 class ArchivedConversationsActivity : SimpleActivity() {
     private var bus: EventBus? = null
+    private var swipeHelper: ConversationSwipeHelper? = null
     private val binding by viewBinding(ActivityArchivedConversationsBinding::inflate)
 
     @SuppressLint("InlinedApi")
@@ -44,6 +46,11 @@ class ArchivedConversationsActivity : SimpleActivity() {
         )
 
         loadArchivedConversations()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        swipeHelper?.commitPendingAction()
     }
 
     override fun onResume() {
@@ -120,6 +127,12 @@ class ArchivedConversationsActivity : SimpleActivity() {
             )
 
             binding.conversationsList.adapter = currAdapter
+            swipeHelper = ConversationSwipeHelper.attach(
+                activity = this,
+                adapter = currAdapter,
+                recyclerView = binding.conversationsList,
+                isArchive = true
+            )
             if (areSystemAnimationsEnabled) {
                 binding.conversationsList.scheduleLayoutAnimation()
             }

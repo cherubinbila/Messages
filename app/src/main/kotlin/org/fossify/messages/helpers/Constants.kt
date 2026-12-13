@@ -57,6 +57,14 @@ const val AUTO_BACKUP_INTERVAL_DAYS = "auto_backup_interval_days"
 const val AUTO_BACKUP_KEEP_COUNT = "auto_backup_keep_count"
 const val DEFAULT_AUTO_BACKUP_KEEP_COUNT = 3
 const val SHOW_REACTIONS_AS_EMOJIS = "show_reactions_as_emojis"
+const val SWIPE_RIGHT_ACTION = "swipe_right_action"
+const val SWIPE_LEFT_ACTION = "swipe_left_action"
+
+// swipe actions on conversation lists
+const val SWIPE_ACTION_NONE = 0
+const val SWIPE_ACTION_ARCHIVE = 1
+const val SWIPE_ACTION_DELETE = 2
+const val SWIPE_ACTION_MARK_READ = 3
 
 private const val PATH = "org.fossify.org.fossify.messages.action."
 const val MARK_AS_READ = PATH + "mark_as_read"

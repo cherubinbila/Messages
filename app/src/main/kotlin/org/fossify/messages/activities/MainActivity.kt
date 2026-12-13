@@ -51,6 +51,7 @@ import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.adapters.ConversationSwipeHelper
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
 import org.fossify.messages.databinding.ActivityMainBinding
@@ -85,6 +86,7 @@ class MainActivity : SimpleActivity() {
     private var lastSearchedText = ""
     private var bus: EventBus? = null
 
+    private var swipeHelper: ConversationSwipeHelper? = null
     private val binding by viewBinding(ActivityMainBinding::inflate)
 
     @SuppressLint("InlinedApi")
@@ -139,6 +141,7 @@ class MainActivity : SimpleActivity() {
 
     override fun onPause() {
         super.onPause()
+        swipeHelper?.commitPendingAction()
         storeStateVariables()
     }
 
@@ -395,6 +398,12 @@ class MainActivity : SimpleActivity() {
             )
 
             binding.conversationsList.adapter = currAdapter
+            swipeHelper = ConversationSwipeHelper.attach(
+                activity = this,
+                adapter = currAdapter,
+                recyclerView = binding.conversationsList,
+                isArchive = false
+            )
             if (areSystemAnimationsEnabled) {
                 binding.conversationsList.scheduleLayoutAnimation()
             }

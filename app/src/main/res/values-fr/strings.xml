@@ -100,6 +100,14 @@
     <string name="auto_backup_failed">La sauvegarde automatique a échoué</string>
     <string name="auto_backup_folder_unavailable">Le dossier de sauvegarde n\'est plus accessible. Choisissez-le à nouveau dans les paramètres.</string>
     <string name="show_reactions_as_emojis">Afficher les réactions en emoji sous le message</string>
+    <string name="swipe_right">Glisser une conversation vers la droite</string>
+    <string name="swipe_left">Glisser une conversation vers la gauche</string>
+    <string name="swipe_action_archive">Archiver ou désarchiver</string>
+    <string name="swipe_action_mark_read">Marquer comme lu ou non lu</string>
+    <string name="swipe_action_none">Rien</string>
+    <string name="conversation_archived">Conversation archivée</string>
+    <string name="conversation_unarchived">Conversation désarchivée</string>
+    <string name="conversation_deleted">Conversation supprimée</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

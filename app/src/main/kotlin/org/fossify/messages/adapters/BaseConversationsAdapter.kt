@@ -7,6 +7,7 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -22,6 +23,7 @@ import org.fossify.commons.helpers.FontHelper
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
@@ -46,6 +48,13 @@ abstract class BaseConversationsAdapter(
     private var drafts = HashMap<Long, String>()
 
     private var recyclerViewState: Parcelable? = null
+
+    // Conversations swiped away whose action waits behind an "Undo" snackbar
+    private val hiddenThreadIds = HashSet<Long>()
+    private var lastConversations: List<Conversation> = emptyList()
+
+    /** The swipe actions of a conversation, also offered to accessibility services. */
+    var accessibilityActions: ((Conversation) -> List<Pair<String, () -> Unit>>)? = null
 
     init {
         setupDragListener(true)
@@ -73,7 +82,26 @@ abstract class BaseConversationsAdapter(
         commitCallback: (() -> Unit)? = null,
     ) {
         saveRecyclerViewState()
-        submitList(newConversations.toList(), commitCallback)
+        lastConversations = newConversations.toList()
+        submitList(lastConversations.filter { it.threadId !in hiddenThreadIds }, commitCallback)
+    }
+
+    fun isSelecting() = actModeCallback.isSelectable
+
+    fun hideConversation(threadId: Long) {
+        hiddenThreadIds.add(threadId)
+        submitList(lastConversations.filter { it.threadId !in hiddenThreadIds })
+    }
+
+    /** Puts a swiped conversation back, when its action is undone. */
+    fun showConversation(threadId: Long) {
+        hiddenThreadIds.remove(threadId)
+        submitList(lastConversations.filter { it.threadId !in hiddenThreadIds })
+    }
+
+    /** Stops filtering a conversation whose action is done, so it may come back if it changes. */
+    fun forgetHiddenConversation(threadId: Long) {
+        hiddenThreadIds.remove(threadId)
     }
 
     @SuppressLint("NotifyDataSetChanged")
@@ -140,7 +168,22 @@ abstract class BaseConversationsAdapter(
         }
     }
 
+    private fun setupAccessibilityActions(view: View, conversation: Conversation) {
+        @Suppress("UNCHECKED_CAST")
+        (view.getTag(R.id.swipe_accessibility_actions) as? List<Int>)?.forEach {
+            ViewCompat.removeAccessibilityAction(view, it)
+        }
+        val ids = accessibilityActions?.invoke(conversation).orEmpty().map { (label, action) ->
+            ViewCompat.addAccessibilityAction(view, label) { _, _ ->
+                action()
+                true
+            }
+        }
+        view.setTag(R.id.swipe_accessibility_actions, ids)
+    }
+
     private fun setupView(view: View, conversation: Conversation) {
+        setupAccessibilityActions(view, conversation)
         ItemConversationBinding.bind(view).apply {
             root.setupViewBackground(activity)
             val smsDraft = drafts[conversation.threadId]
