@@ -528,7 +528,11 @@ class MainActivity : SimpleActivity() {
         if (text.length >= 2) {
             ensureBackgroundThread {
                 val searchQuery = "%$text%"
-                val messages = messagesDB.getMessagesWithText(searchQuery)
+                val messages = if (config.useRecycleBin) {
+                    messagesDB.getNonRecycledMessagesWithText(searchQuery)
+                } else {
+                    messagesDB.getMessagesWithText(searchQuery)
+                }
                 val conversations = conversationsDB.getConversationsWithText(searchQuery)
                 if (text == lastSearchedText) {
                     showSearchResults(messages, conversations, text)
