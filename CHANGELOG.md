@@ -10,7 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Blocked messages are kept in a new Spam folder for 30 days, from where they can be restored ([#59])
 - The SMS service center can be set for each SIM in the settings
-- A "Copy code" button on the notification of verification messages
+- A "Copy code" button on the notification of verification messages, and in the menu of a selected message
+- Phone numbers in messages can be tapped to call, text or copy them
+- A long press on a link or e-mail address opens, copies or shares it
 
 ## [1.11.0] - 2026-12-13
 ### Added

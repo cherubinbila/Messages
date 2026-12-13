@@ -6,12 +6,15 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.provider.Telephony
+import android.text.method.LinkMovementMethod
 import android.util.TypedValue
 import android.view.Menu
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintSet
 import androidx.core.graphics.drawable.toDrawable
@@ -52,9 +55,9 @@ import org.fossify.messages.activities.NewConversationActivity
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.activities.VCardViewerActivity
+import org.fossify.messages.databinding.ItemAttachmentAudioBinding
 import org.fossify.messages.databinding.ItemAttachmentDocumentBinding
 import org.fossify.messages.databinding.ItemAttachmentImageBinding
-import org.fossify.messages.databinding.ItemAttachmentAudioBinding
 import org.fossify.messages.databinding.ItemAttachmentVcardBinding
 import org.fossify.messages.databinding.ItemMessageBinding
 import org.fossify.messages.databinding.ItemThreadDateTimeBinding
@@ -64,6 +67,8 @@ import org.fossify.messages.dialogs.DeleteConfirmationDialog
 import org.fossify.messages.dialogs.MessageDetailsDialog
 import org.fossify.messages.dialogs.SelectTextDialog
 import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.copyOtpCode
+import org.fossify.messages.extensions.getActiveSims
 import org.fossify.messages.extensions.getContactFromAddress
 import org.fossify.messages.extensions.isImageMimeType
 import org.fossify.messages.extensions.isPlayableAudioMimeType
@@ -71,14 +76,18 @@ import org.fossify.messages.extensions.isVCardMimeType
 import org.fossify.messages.extensions.isVideoMimeType
 import org.fossify.messages.extensions.launchViewIntent
 import org.fossify.messages.extensions.startContactDetailsIntent
-import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
+import org.fossify.messages.helpers.MessageLinkActions
+import org.fossify.messages.helpers.MessageLinkSpan
+import org.fossify.messages.helpers.OtpCodeDetector
 import org.fossify.messages.helpers.THREAD_DATE_TIME
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_ERROR
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENDING
+import org.fossify.messages.helpers.findMessageLinkAt
 import org.fossify.messages.helpers.generateStableId
+import org.fossify.messages.helpers.linkifyMessageBody
 import org.fossify.messages.helpers.setupAudio
 import org.fossify.messages.helpers.setupDocumentPreview
 import org.fossify.messages.helpers.setupVCardPreview
@@ -100,7 +109,14 @@ class ThreadAdapter(
     private var fontSize = activity.getTextSize()
 
     @SuppressLint("MissingPermission")
-    private val hasMultipleSIMCards = (activity.subscriptionManagerCompat().activeSubscriptionInfoList?.size ?: 0) > 1
+    private val linkActions = MessageLinkActions(activity)
+
+    // Where the last touch of a message started, to find the link under a long press
+    private var lastTouchX = 0f
+    private var lastTouchY = 0f
+    private var wasLinkLongPressed = false
+
+    private val hasMultipleSIMCards = activity.getActiveSims().size > 1
     private val maxChatBubbleWidth = (activity.usableScreenSize.x * 0.8f).toInt()
 
     companion object {
@@ -129,6 +145,7 @@ class ThreadAdapter(
 
         menu.apply {
             findItem(R.id.cab_copy_to_clipboard).isVisible = hasText
+            findItem(R.id.cab_copy_code).isVisible = isOneItemSelected && getSelectedCode() != null
             findItem(R.id.cab_save_as).isVisible = showSaveAs
             findItem(R.id.cab_share).isVisible = isOneItemSelected && hasText
             findItem(R.id.cab_forward_message).isVisible = isOneItemSelected
@@ -145,6 +162,7 @@ class ThreadAdapter(
 
         when (id) {
             R.id.cab_copy_to_clipboard -> copyToClipboard()
+            R.id.cab_copy_code -> copyCode()
             R.id.cab_save_as -> saveAs()
             R.id.cab_share -> shareText()
             R.id.cab_forward_message -> forwardMessage()
@@ -238,6 +256,17 @@ class ThreadAdapter(
         if (textToCopy.isNotEmpty()) {
             activity.copyToClipboard(textToCopy)
         }
+    }
+
+    private fun getSelectedCode(): String? {
+        val message = getSelectedItems().singleOrNull() as? Message ?: return null
+        return OtpCodeDetector.findCode(message.body)
+    }
+
+    private fun copyCode() {
+        val code = getSelectedCode() ?: return
+        activity.copyOtpCode(code)
+        finishActMode()
     }
 
     private fun getSelectedAttachments(): List<Attachment> {
@@ -337,6 +366,46 @@ class ThreadAdapter(
         }
     }
 
+    // The touch listener only records where a long press starts and never consumes the event
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupMessageBody(holder: ViewHolder, textView: TextView, message: Message) {
+        textView.apply {
+            text = linkifyMessageBody(message.body, ::onLinkClicked)
+            movementMethod = LinkMovementMethod.getInstance()
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+            beVisibleIf(message.body.isNotEmpty())
+            setOnTouchListener { _, event ->
+                if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                    lastTouchX = event.x
+                    lastTouchY = event.y
+                    wasLinkLongPressed = false
+                }
+                false
+            }
+            setOnLongClickListener {
+                val link = findMessageLinkAt(this, lastTouchX, lastTouchY)
+                if (link != null && actMode == null) {
+                    wasLinkLongPressed = true
+                    linkActions.showMenu(link, this)
+                } else {
+                    holder.viewLongClicked()
+                }
+                true
+            }
+
+            setOnClickListener {
+                holder.viewClicked(message)
+            }
+        }
+    }
+
+    /** Selection mode and the release of a long press keep their own meaning over links. */
+    private fun onLinkClicked(link: MessageLinkSpan, view: View) {
+        if (actMode == null && !wasLinkLongPressed) {
+            linkActions.onClick(link, view)
+        }
+    }
+
     private fun getSelectedItems(): ArrayList<ThreadItem> {
         return currentList.filter {
             selectedKeys.contains((it as? Message)?.getSelectionKey() ?: 0)
@@ -365,19 +434,7 @@ class ThreadAdapter(
     private fun setupView(holder: ViewHolder, view: View, message: Message) {
         ItemMessageBinding.bind(view).apply {
             threadMessageHolder.isSelected = selectedKeys.contains(message.getSelectionKey())
-            threadMessageBody.apply {
-                text = message.body
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
-                beVisibleIf(message.body.isNotEmpty())
-                setOnLongClickListener {
-                    holder.viewLongClicked()
-                    true
-                }
-
-                setOnClickListener {
-                    holder.viewClicked(message)
-                }
-            }
+            setupMessageBody(holder, threadMessageBody, message)
 
             if (message.isReceivedMessage()) {
                 setupReceivedMessageView(messageBinding = this, message = message)
