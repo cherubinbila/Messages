@@ -3,8 +3,6 @@ package org.fossify.messages.helpers
 import android.net.Uri
 import android.util.Xml
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.decodeFromStream
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -12,11 +10,11 @@ import org.fossify.commons.helpers.isUpsideDownCakePlus
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.dialogs.ImportMessagesDialog
 import org.fossify.messages.extensions.config
-import org.fossify.messages.models.BackupType
 import org.fossify.messages.models.ImportResult
 import org.fossify.messages.models.MessagesBackup
 import org.fossify.messages.models.MmsBackup
 import org.fossify.messages.models.SmsBackup
+import org.fossify.messages.models.decodeMessagesBackup
 import org.xmlpull.v1.XmlPullParser
 import java.io.InputStream
 
@@ -27,6 +25,10 @@ class MessagesImporter(private val activity: SimpleActivity) {
     private val config = activity.config
     private var messagesImported = 0
     private var messagesFailed = 0
+
+    // workaround for messages not being imported on Android 14 when the device
+    // has a different subscriptionId (see #191)
+    private val resetSubscriptionId = isUpsideDownCakePlus()
 
     /** Must be called on a background thread; UI work is posted back to the main thread. */
     fun importMessages(uri: Uri) {
@@ -45,35 +47,21 @@ class MessagesImporter(private val activity: SimpleActivity) {
         }
     }
 
-    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     private fun importJson(uri: Uri) {
         try {
-            val deserializedList =
-                activity.contentResolver.openInputStream(uri)!!.buffered().use { inputStream ->
-                    Json.decodeFromStream<List<MessagesBackup>>(inputStream)
-                }
+            // only decode the first message here to validate the file, the rest is streamed while restoring
+            val hasMessages = activity.contentResolver.openInputStream(uri)!!.buffered().use { inputStream ->
+                decodeMessagesBackup(inputStream).firstOrNull() != null
+            }
 
-            if (deserializedList.isEmpty()) {
+            if (!hasMessages) {
                 activity.toast(org.fossify.commons.R.string.no_entries_for_importing)
                 return
             }
 
-            val messages = if (isUpsideDownCakePlus()) {
-                deserializedList.map { message ->
-                    // workaround for messages not being imported on Android 14 when the device
-                    // has a different subscriptionId (see #191)
-                    when (message) {
-                        is SmsBackup -> message.copy(subscriptionId = -1)
-                        is MmsBackup -> message.copy(subscriptionId = -1)
-                    }
-                }
-            } else {
-                deserializedList
-            }
-
             activity.runOnUiThread {
                 if (!activity.isFinishing && !activity.isDestroyed) {
-                    ImportMessagesDialog(activity, messages)
+                    ImportMessagesDialog(activity, uri)
                 }
             }
         } catch (_: SerializationException) {
@@ -85,24 +73,23 @@ class MessagesImporter(private val activity: SimpleActivity) {
         }
     }
 
-    fun restoreMessages(messagesBackup: List<MessagesBackup>, callback: (ImportResult) -> Unit) {
+    /**
+     * Restores the messages of a JSON backup. Messages are decoded and written one at a time, so memory usage is
+     * bounded by the largest message instead of the whole backup.
+     */
+    fun restoreMessages(uri: Uri, callback: (ImportResult) -> Unit) {
         ensureBackgroundThread {
             try {
-                messagesBackup.forEach { message ->
-                    try {
-                        if (message.backupType == BackupType.SMS && config.importSms) {
-                            messageWriter.writeSmsMessage(message as SmsBackup)
-                            messagesImported++
-                        } else if (message.backupType == BackupType.MMS && config.importMms) {
-                            messageWriter.writeMmsMessage(message as MmsBackup)
-                            messagesImported++
-                        }
-                    } catch (e: Exception) {
-                        activity.showErrorToast(e)
-                        messagesFailed++
-                    }
+                activity.contentResolver.openInputStream(uri)!!.buffered().use { inputStream ->
+                    decodeMessagesBackup(inputStream).forEach(::restoreMessage)
                 }
+            } catch (e: Exception) {
+                // the rest of the file could not be read, so the remaining messages were not imported
+                activity.showErrorToast(e)
+                messagesFailed++
+            }
 
+            try {
                 messageWriter.fixConversationDates()
                 refreshConversations()
             } catch (e: Exception) {
@@ -117,6 +104,27 @@ class MessagesImporter(private val activity: SimpleActivity) {
                     else -> ImportResult.IMPORT_OK
                 }
             )
+        }
+    }
+
+    private fun restoreMessage(message: MessagesBackup) {
+        try {
+            when {
+                message is SmsBackup && config.importSms -> {
+                    val sms = if (resetSubscriptionId) message.copy(subscriptionId = -1) else message
+                    messageWriter.writeSmsMessage(sms)
+                    messagesImported++
+                }
+
+                message is MmsBackup && config.importMms -> {
+                    val mms = if (resetSubscriptionId) message.copy(subscriptionId = -1) else message
+                    messageWriter.writeMmsMessage(mms)
+                    messagesImported++
+                }
+            }
+        } catch (e: Exception) {
+            activity.showErrorToast(e)
+            messagesFailed++
         }
     }
 
@@ -225,9 +233,9 @@ class MessagesImporter(private val activity: SimpleActivity) {
             reader.readLine()?.startsWith("<?xml") == true
         } == true
     }
+}
 
-    private fun isXmlMimeType(mimeType: String): Boolean {
-        return mimeType.equals("application/xml", ignoreCase = true)
-                || mimeType.equals(other = "text/xml", ignoreCase = true)
-    }
+private fun isXmlMimeType(mimeType: String): Boolean {
+    return mimeType.equals("application/xml", ignoreCase = true)
+            || mimeType.equals(other = "text/xml", ignoreCase = true)
 }

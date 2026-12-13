@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.appcompat.app.AlertDialog
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.encodeToStream
 import org.fossify.commons.extensions.getAlertDialogBuilder
 import org.fossify.commons.extensions.getCurrentFormattedDateTime
 import org.fossify.commons.extensions.getProperPrimaryColor
@@ -21,6 +19,7 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.DialogExportMessagesBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.MessagesReader
+import org.fossify.messages.models.writeJsonTo
 
 class ExportMessagesDialog(
     private val activity: SimpleActivity,
@@ -84,25 +83,14 @@ class ExportMessagesDialog(
         }
     }
 
-    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
     private fun export(uri: Uri) {
         ensureBackgroundThread {
             var success = false
             try {
-                MessagesReader(activity).getMessagesToExport(
-                    getSms = config.exportSms,
-                    getMms = config.exportMms
-                ) { messagesToExport ->
-                    if (messagesToExport.isEmpty()) {
-                        activity.toast(org.fossify.commons.R.string.no_entries_for_exporting)
-                        dismiss()
-                        return@getMessagesToExport
-                    }
-                    val json = Json { encodeDefaults = true }
-                    activity.contentResolver.openOutputStream(uri)!!.buffered()
-                        .use { outputStream ->
-                            json.encodeToStream(messagesToExport, outputStream)
-                        }
+                val exportedCount = writeMessages(uri)
+                if (exportedCount == 0) {
+                    activity.toast(org.fossify.commons.R.string.no_entries_for_exporting)
+                } else {
                     success = true
                     activity.toast(org.fossify.commons.R.string.exporting_successful)
                 }
@@ -121,6 +109,29 @@ class ExportMessagesDialog(
                 dismiss()
             }
         }
+    }
+
+    /**
+     * Streams the messages into a JSON array one message at a time, so memory usage is bounded by the
+     * largest message instead of the whole history. Returns the number of exported messages.
+     */
+    private fun writeMessages(uri: Uri): Int {
+        var count = 0
+        activity.contentResolver.openOutputStream(uri)!!.buffered().use { outputStream ->
+            outputStream.write('['.code)
+            MessagesReader(activity).forEachMessageToExport(
+                getSms = config.exportSms,
+                getMms = config.exportMms
+            ) { message ->
+                if (count > 0) {
+                    outputStream.write(','.code)
+                }
+                message.writeJsonTo(outputStream)
+                count++
+            }
+            outputStream.write(']'.code)
+        }
+        return count
     }
 
     private fun dismiss() = dialog?.dismiss()

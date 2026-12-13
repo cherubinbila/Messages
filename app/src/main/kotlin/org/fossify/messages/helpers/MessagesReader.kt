@@ -24,23 +24,21 @@ import java.io.InputStream
 
 class MessagesReader(private val context: Context) {
 
-    fun getMessagesToExport(
-        getSms: Boolean, getMms: Boolean, callback: (messages: List<MessagesBackup>) -> Unit
-    ) {
+    /**
+     * Reads the messages to export one at a time and passes each of them to [action], so callers can write
+     * them out without keeping the whole history in memory.
+     */
+    fun forEachMessageToExport(getSms: Boolean, getMms: Boolean, action: (MessagesBackup) -> Unit) {
         val conversationIds = context.getConversationIds()
-        var smsMessages = listOf<SmsBackup>()
-        var mmsMessages = listOf<MmsBackup>()
-
         if (getSms) {
-            smsMessages = getSmsMessages(conversationIds)
+            forEachSmsMessage(conversationIds, action)
         }
         if (getMms) {
-            mmsMessages = getMmsMessages(conversationIds)
+            forEachMmsMessage(conversationIds, action = action)
         }
-        callback(smsMessages + mmsMessages)
     }
 
-    private fun getSmsMessages(threadIds: List<Long>): List<SmsBackup> {
+    private fun forEachSmsMessage(threadIds: List<Long>, action: (SmsBackup) -> Unit) {
         val projection = arrayOf(
             Sms.SUBSCRIPTION_ID,
             Sms.ADDRESS,
@@ -56,7 +54,6 @@ class MessagesReader(private val context: Context) {
         )
 
         val selection = "${Sms.THREAD_ID} = ?"
-        val smsList = mutableListOf<SmsBackup>()
 
         threadIds.map { it.toString() }.forEach { threadId ->
             context.queryCursor(
@@ -76,7 +73,7 @@ class MessagesReader(private val context: Context) {
                 val status = cursor.getIntValue(Sms.STATUS)
                 val type = cursor.getIntValue(Sms.TYPE)
                 val serviceCenter = cursor.getStringValueOrNull(Sms.SERVICE_CENTER)
-                smsList.add(
+                action(
                     SmsBackup(
                         subscriptionId = subscriptionId,
                         address = address,
@@ -93,13 +90,13 @@ class MessagesReader(private val context: Context) {
                 )
             }
         }
-        return smsList
     }
 
-    private fun getMmsMessages(
+    private fun forEachMmsMessage(
         threadIds: List<Long>,
-        includeTextOnlyAttachment: Boolean = false
-    ): List<MmsBackup> {
+        includeTextOnlyAttachment: Boolean = false,
+        action: (MmsBackup) -> Unit
+    ) {
         val projection = arrayOf(
             Mms._ID,
             Mms.CREATOR,
@@ -125,7 +122,6 @@ class MessagesReader(private val context: Context) {
         } else {
             "${Mms.THREAD_ID} = ?"
         }
-        val mmsList = mutableListOf<MmsBackup>()
 
         threadIds.map { it.toString() }.forEach { threadId ->
             val selectionArgs = if (includeTextOnlyAttachment) {
@@ -155,7 +151,7 @@ class MessagesReader(private val context: Context) {
 
                 val parts = getParts(mmsId)
                 val addresses = getMmsAddresses(mmsId)
-                mmsList.add(
+                action(
                     MmsBackup(
                         creator = creator,
                         contentType = contentType,
@@ -180,7 +176,6 @@ class MessagesReader(private val context: Context) {
                 )
             }
         }
-        return mmsList
     }
 
     @SuppressLint("NewApi")
