@@ -14,6 +14,7 @@ import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.messages.R
 import org.fossify.messages.activities.ThreadActivity
+import org.fossify.messages.extensions.config
 import org.fossify.messages.receivers.ReminderReceiver
 import org.json.JSONArray
 import org.json.JSONObject
@@ -91,10 +92,18 @@ fun Context.showReminder(reminderId: Int) {
         intent,
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
-    val notification = NotificationCompat.Builder(this, REMINDERS_CHANNEL_ID)
-        .setContentTitle(getString(R.string.reminder_title, reminder.sender))
-        .setContentText(reminder.body)
-        .setStyle(NotificationCompat.BigTextStyle().bigText(reminder.body))
+    // Same privacy as message notifications: the lock screen setting decides what is shown
+    val builder = NotificationCompat.Builder(this, REMINDERS_CHANNEL_ID)
+    when (config.lockScreenVisibilitySetting) {
+        LOCK_SCREEN_SENDER_MESSAGE -> builder
+            .setContentTitle(getString(R.string.reminder_title, reminder.sender))
+            .setContentText(reminder.body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(reminder.body))
+
+        LOCK_SCREEN_SENDER -> builder.setContentTitle(getString(R.string.reminder_title, reminder.sender))
+        else -> builder.setContentTitle(getString(R.string.reminders))
+    }
+    val notification = builder
         .setSmallIcon(R.drawable.ic_messenger)
         .setColor(getProperPrimaryColor())
         .setCategory(NotificationCompat.CATEGORY_REMINDER)
