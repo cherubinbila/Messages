@@ -787,8 +787,11 @@ class ThreadAdapter(
     private fun setupThreadError(view: View, error: ThreadError) {
         val binding = ItemThreadErrorBinding.bind(view)
         binding.threadError.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize - 4)
-        binding.threadError.text = if (error.reason != null) {
-            "${error.reason}\n${activity.getString(R.string.touch_to_retry)}"
+        val retryHint = activity.getString(
+            if (error.willRetry) R.string.auto_retry_pending else R.string.touch_to_retry
+        )
+        binding.threadError.text = if (error.reason != null || error.willRetry) {
+            listOfNotNull(error.reason, retryHint).joinToString("\n")
         } else {
             activity.getString(R.string.message_not_sent_touch_retry)
         }

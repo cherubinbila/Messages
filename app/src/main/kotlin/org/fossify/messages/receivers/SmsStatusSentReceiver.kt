@@ -17,6 +17,8 @@ import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.extensions.messagingUtils
 import org.fossify.messages.extensions.notificationHelper
+import org.fossify.messages.helpers.forgetSmsAutoRetry
+import org.fossify.messages.helpers.queueSmsAutoRetry
 import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.helpers.refreshMessages
 
@@ -66,8 +68,14 @@ class SmsStatusSentReceiver : SendStatusReceiver() {
                         type = Sms.MESSAGE_TYPE_SENT,
                         excludedType = Sms.MESSAGE_TYPE_FAILED
                     )
+                    // a part of a multipart SMS can succeed while another one failed
+                    if (!context.messagingUtils.isSmsMessageFailed(messageUri)) {
+                        context.forgetSmsAutoRetry(messageId)
+                    }
                 } else {
-                    if (!isAlreadyFailed) {
+                    // Only the first failed part plans a new try, and the user hears of the
+                    // failure only once the automatic tries are over
+                    if (!isAlreadyFailed && !context.queueSmsAutoRetry(messageId, receiverResultCode)) {
                         showSendingFailedNotification(context, messageId)
                     }
                     context.messagesDB.updateType(messageId, Sms.MESSAGE_TYPE_FAILED)

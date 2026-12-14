@@ -8,7 +8,8 @@ sealed class ThreadItem {
     data class ThreadError(
         val messageId: Long,
         val messageText: String,
-        val reason: String? = null
+        val reason: String? = null,
+        val willRetry: Boolean = false,
     ) : ThreadItem()
     data class ThreadSending(val messageId: Long) : ThreadItem()
 

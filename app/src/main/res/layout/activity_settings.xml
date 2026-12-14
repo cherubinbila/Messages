@@ -408,6 +408,21 @@
             </RelativeLayout>
 
             <RelativeLayout
+                android:id="@+id/settings_auto_retry_sms_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/settings_auto_retry_sms"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auto_retry_sms" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/settings_custom_smsc_holder"
                 style="@style/SettingsHolderSwitchStyle"
                 android:layout_width="match_parent"

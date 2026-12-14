@@ -47,6 +47,7 @@ import org.fossify.messages.extensions.setCustomSmscEnabled
 import org.fossify.messages.extensions.showQuickRepliesInNotifications
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
+import org.fossify.messages.helpers.autoRetrySms
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
 import org.fossify.messages.helpers.FILE_SIZE_200_KB
 import org.fossify.messages.helpers.FILE_SIZE_2_MB
@@ -147,6 +148,7 @@ class SettingsActivity : SimpleActivity() {
         setupUseSimpleCharacters()
         setupSendOnEnter()
         setupEnableDeliveryReports()
+        setupAutoRetrySms()
         setupSmsc()
         setupSendLongMessageAsMMS()
         setupGroupMessageAsMMS()
@@ -413,6 +415,14 @@ class SettingsActivity : SimpleActivity() {
         settingsSendOnEnterHolder.setOnClickListener {
             settingsSendOnEnter.toggle()
             config.sendOnEnter = settingsSendOnEnter.isChecked
+        }
+    }
+
+    private fun setupAutoRetrySms() = binding.apply {
+        settingsAutoRetrySms.isChecked = autoRetrySms
+        settingsAutoRetrySmsHolder.setOnClickListener {
+            settingsAutoRetrySms.toggle()
+            autoRetrySms = settingsAutoRetrySms.isChecked
         }
     }
 

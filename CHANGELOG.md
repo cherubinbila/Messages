@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - "Remind me later" on a message or its notification: in 1 hour, in 3 hours, this evening or tomorrow morning
 - Search in a conversation, through its whole history, ignoring case and accents, with the matches highlighted
+- Failed SMS are sent again by themselves when the network is back, up to 5 times within a day (can be turned off in the settings)
 
 ## [1.12.0] - 2026-12-13
 ### Added

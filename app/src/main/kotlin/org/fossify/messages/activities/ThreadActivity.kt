@@ -120,6 +120,7 @@ import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.ReactionParser
+import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
 import org.fossify.messages.extensions.searchThreadMessages
 import org.fossify.messages.extensions.getContextualReplies
 import org.fossify.messages.extensions.getQuickRepliesByUse
@@ -1622,6 +1623,12 @@ class ThreadActivity : SimpleActivity() {
         return message.date - prevDateTime > MIN_DATE_TIME_DIFF_SECS || isSentFromDifferentKnownSIM
     }
 
+    /** The failure shown under [message], which says when it will be sent again by itself. */
+    private fun getThreadError(message: Message, autoRetryIds: Set<Long>): ThreadError {
+        val willRetry = !message.isMMS && message.id in autoRetryIds
+        return ThreadError(message.id, message.body, getSendFailureReason(message), willRetry)
+    }
+
     @SuppressLint("MissingPermission")
     private fun getThreadItems(messageSnapshot: List<Message>): List<ThreadItem> {
         if (isFinishing) {
@@ -1642,6 +1649,7 @@ class ThreadActivity : SimpleActivity() {
         var prevDateTime = 0
         var prevSIMId = -2
         var hadUnreadItems = markReactionsRead(messageSnapshot, reactions)
+        val autoRetryIds = getPendingSmsAutoRetryIds()
         val cnt = shownMessages.size
         for (i in 0 until cnt) {
             val message = shownMessages.getOrNull(i) ?: continue
@@ -1656,7 +1664,7 @@ class ThreadActivity : SimpleActivity() {
             getReactionsItem(message, reactions)?.let { items.add(it) }
 
             if (message.type == Telephony.Sms.MESSAGE_TYPE_FAILED) {
-                items.add(ThreadError(message.id, message.body, getSendFailureReason(message)))
+                items.add(getThreadError(message, autoRetryIds))
             }
 
             if (message.type == Telephony.Sms.MESSAGE_TYPE_OUTBOX) {

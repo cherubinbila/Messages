@@ -169,6 +169,8 @@
     <string name="older_result">Résultat plus ancien</string>
     <string name="newer_result">Résultat plus récent</string>
     <string name="no_search_results">Aucun résultat</string>
+    <string name="auto_retry_sms">Renvoyer les SMS non envoyés quand le réseau revient</string>
+    <string name="auto_retry_pending">Il repartira tout seul quand le réseau reviendra. Touchez pour réessayer maintenant</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>
