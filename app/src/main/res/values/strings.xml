@@ -199,6 +199,7 @@
     <string name="no_search_results">No results</string>
     <string name="auto_retry_sms">Send failed SMS again when the network is back</string>
     <string name="auto_retry_pending">It will be sent again by itself when the network is back. Touch to retry now</string>
+    <string name="quoted_message_not_found">The quoted message was not found</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

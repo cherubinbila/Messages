@@ -119,6 +119,7 @@ import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
+import org.fossify.messages.helpers.MessageQuote
 import org.fossify.messages.helpers.ReactionParser
 import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
 import org.fossify.messages.extensions.searchThreadMessages
@@ -712,7 +713,8 @@ class ThreadActivity : SimpleActivity() {
                         toRecycleBin,
                         fromRecycleBin
                     )
-                }
+                },
+                onQuoteClick = ::jumpToQuotedMessage
             )
 
             binding.threadMessagesList.adapter = currAdapter
@@ -974,6 +976,31 @@ class ThreadActivity : SimpleActivity() {
         return searchThreadMessages(threadId, query).filter { hit ->
             val isShownHere = (hit.getProviderKey() in recycledKeys) == isRecycleBin
             isShownHere && !(hideReactions && ReactionParser.parse(hit.body) != null)
+        }
+    }
+
+    /** Scrolls to the message that [quote], in [message], replies to: the latest one before it. */
+    private fun jumpToQuotedMessage(message: Message, quote: MessageQuote) {
+        val isQuoted = { body: String, date: Long, key: Long ->
+            key != message.getProviderKey() && date <= message.date * MILLIS_PER_SECOND && quote.isQuoting(body)
+        }
+        val loaded = messages.lastOrNull { isQuoted(it.body, it.date * MILLIS_PER_SECOND, it.getProviderKey()) }
+        if (loaded != null) {
+            jumpToMessage(loaded.id, loaded.isMMS)
+            return
+        }
+
+        // Older than the loaded messages: look for it in the whole conversation
+        ensureBackgroundThread {
+            val hit = searchThreadMessages(threadId, quote.excerpt.substringBefore(' '))
+                .firstOrNull { isQuoted(it.body, it.dateMillis, it.getProviderKey()) }
+            runOnUiThread {
+                if (hit != null) {
+                    jumpToMessage(hit.id, hit.isMms)
+                } else {
+                    toast(R.string.quoted_message_not_found)
+                }
+            }
         }
     }
 
@@ -2123,7 +2150,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getReplyExcerpt(body: String): String {
-        val oneLine = body.replace(Regex("\\s+"), " ").trim()
+        val oneLine = MessageQuote.withoutQuote(body).replace(Regex("\\s+"), " ").trim()
         return if (oneLine.length > MAX_REPLY_EXCERPT_LENGTH) {
             oneLine.take(MAX_REPLY_EXCERPT_LENGTH).trimEnd() + "…"
         } else {
@@ -2717,6 +2744,7 @@ class ThreadActivity : SimpleActivity() {
         private const val MAX_SCROLL_BADGE_COUNT = 99
         private const val PREFETCH_THRESHOLD = 45
         private const val SEARCH_HIT_OFFSET_RATIO = 4
+        private const val MILLIS_PER_SECOND = 1000L
         private const val CAPTURED_IMAGE_URI = "captured_image_uri"
         private const val ATTACHMENT_URIS = "attachment_uris"
     }

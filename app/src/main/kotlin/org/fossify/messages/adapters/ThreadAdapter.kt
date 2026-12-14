@@ -81,7 +81,11 @@ import org.fossify.messages.extensions.startContactDetailsIntent
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
 import org.fossify.messages.helpers.MessageLinkActions
 import org.fossify.messages.helpers.MessageLinkSpan
+import org.fossify.messages.helpers.MessageQuote
 import org.fossify.messages.helpers.SearchHighlight
+import org.fossify.messages.helpers.formatMessageBody
+import org.fossify.messages.helpers.getMessageInfoText
+import org.fossify.messages.helpers.getSentStatusIcon
 import org.fossify.messages.helpers.EmojiDetector
 import org.fossify.messages.helpers.OtpCodeDetector
 import org.fossify.messages.helpers.THREAD_DATE_TIME
@@ -92,7 +96,6 @@ import org.fossify.messages.helpers.THREAD_REACTIONS
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_SENDING
 import org.fossify.messages.helpers.findMessageLinkAt
 import org.fossify.messages.helpers.generateStableId
-import org.fossify.messages.helpers.linkifyMessageBody
 import org.fossify.messages.helpers.setupAudio
 import org.fossify.messages.helpers.setupDocumentPreview
 import org.fossify.messages.helpers.setupVCardPreview
@@ -110,7 +113,8 @@ class ThreadAdapter(
     recyclerView: MyRecyclerView,
     itemClick: (Any) -> Unit,
     val isRecycleBin: Boolean,
-    val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit
+    val deleteMessages: (messages: List<Message>, toRecycleBin: Boolean, fromRecycleBin: Boolean) -> Unit,
+    val onQuoteClick: (message: Message, quote: MessageQuote) -> Unit = { _, _ -> }
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
     private val sideMargin = activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.activity_margin)
@@ -133,7 +137,6 @@ class ThreadAdapter(
         private const val MAX_MEDIA_HEIGHT_RATIO = 3
         private const val MESSAGE_INFO_TEXT_SCALE = 0.75f
         private const val BIG_EMOJI_SCALE = 2.5f
-        private const val MIN_SHOWN_SENT_DELAY_SECS = 60
         private const val SIM_BITS = 21
         private const val SIM_MASK = (1L shl SIM_BITS) - 1
     }
@@ -393,7 +396,9 @@ class ThreadAdapter(
     @SuppressLint("ClickableViewAccessibility")
     private fun setupMessageBody(holder: ViewHolder, textView: TextView, message: Message) {
         textView.apply {
-            text = searchHighlight.apply(linkifyMessageBody(message.body, ::onLinkClicked), message)
+            text = context.formatMessageBody(message, searchHighlight, ::onLinkClicked) { quote ->
+                if (actMode == null && !wasLinkLongPressed) onQuoteClick(message, quote)
+            }
             movementMethod = LinkMovementMethod.getInstance()
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             beVisibleIf(message.body.isNotEmpty())
@@ -523,50 +528,17 @@ class ThreadAdapter(
                 }
             }
 
-            text = getMessageInfoText(message)
+            text = activity.getMessageInfoText(message)
             setTextColor(textColor)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * MESSAGE_INFO_TEXT_SCALE)
 
-            val statusIcon = getSentStatusIcon(message)?.let {
+            val statusIcon = message.getSentStatusIcon()?.let {
                 AppCompatResources.getDrawable(activity, it)?.mutate()?.apply {
                     applyColorFilter(textColor)
                     setBounds(0, 0, lineHeight, lineHeight)
                 }
             }
             setCompoundDrawables(null, null, statusIcon, null)
-        }
-    }
-
-    /**
-     * The message time. For a received message that the sender sent noticeably earlier (e.g. while
-     * this phone was off), the time it was sent is added: "14:30 · sent at 14:02".
-     */
-    private fun getMessageInfoText(message: Message): String {
-        val time = DateTime(message.millis()).toString(activity.getTimeFormat())
-        val sentDelay = message.date - message.dateSent
-        if (!message.isReceivedMessage() || message.dateSent <= 0 || sentDelay < MIN_SHOWN_SENT_DELAY_SECS) {
-            return time
-        }
-
-        val sent = DateTime(message.dateSent * 1000L)
-        val sentText = if (sent.withTimeAtStartOfDay() == DateTime(message.millis()).withTimeAtStartOfDay()) {
-            activity.getString(R.string.message_sent_at_time, sent.toString(activity.getTimeFormat()))
-        } else {
-            val format = "${activity.config.dateFormat} ${activity.getTimeFormat()}"
-            activity.getString(R.string.message_sent_on_date, sent.toString(format))
-        }
-        return "$time · $sentText"
-    }
-
-    private fun getSentStatusIcon(message: Message): Int? {
-        if (message.isReceivedMessage() || message.isScheduled || message.type != Telephony.Sms.MESSAGE_TYPE_SENT) {
-            return null
-        }
-
-        return if (message.status == Telephony.Sms.STATUS_COMPLETE) {
-            R.drawable.ic_check_double_vector
-        } else {
-            org.fossify.commons.R.drawable.ic_check_vector
         }
     }
 
