@@ -51,6 +51,7 @@ import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
+import org.fossify.messages.adapters.ConversationSectionsDecoration
 import org.fossify.messages.adapters.ConversationSwipeHelper
 import org.fossify.messages.adapters.ConversationsAdapter
 import org.fossify.messages.adapters.SearchResultsAdapter
@@ -219,6 +220,7 @@ class MainActivity : SimpleActivity() {
 
     private fun updateMenuColors() {
         binding.mainMenu.updateColors()
+        styleModernHome(binding.mainMenu, binding.conversationsFab, binding.conversationsList)
     }
 
     private fun loadMessages() {
@@ -399,6 +401,14 @@ class MainActivity : SimpleActivity() {
             )
 
             binding.conversationsList.adapter = currAdapter
+            binding.conversationsList.addItemDecoration(
+                ConversationSectionsDecoration(
+                    context = this,
+                    adapter = currAdapter,
+                    isPinned = { config.pinnedConversations.contains(it.threadId.toString()) },
+                    color = getProperTextColor()
+                )
+            )
             swipeHelper = ConversationSwipeHelper.attach(
                 activity = this,
                 adapter = currAdapter,
@@ -435,6 +445,8 @@ class MainActivity : SimpleActivity() {
         try {
             getOrCreateConversationsAdapter().apply {
                 updateConversations(sortedConversations) {
+                    // Pinning moves the section titles, which the list does not redraw by itself
+                    binding.conversationsList.invalidateItemDecorations()
                     if (!cached) {
                         showOrHidePlaceholder(currentList.isEmpty())
                     }

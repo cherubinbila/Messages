@@ -136,13 +136,13 @@
         </RelativeLayout>
     </RelativeLayout>
 
-    <org.fossify.commons.views.MyFloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/conversations_fab"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/activity_margin"
-        android:src="@drawable/ic_plus_vector"
-        app:applyWindowInsets="true" />
+        android:text="@string/new_message"
+        app:icon="@drawable/ic_edit_vector" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -206,6 +206,9 @@
     </plurals>
     <string name="sending_in">Envoi dans %d s…</string>
     <string name="send_message">Envoyer</string>
+    <string name="search_in_messages">Rechercher dans les messages</string>
+    <string name="pinned_conversations">Épinglées</string>
+    <string name="recent_conversations">Récentes</string>
     <string name="sms_message_hint">Message SMS</string>
     <string name="mms_message_hint">Message MMS</string>
     <string name="voice_message">Message vocal</string>

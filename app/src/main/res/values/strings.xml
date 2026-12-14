@@ -233,6 +233,9 @@
     </plurals>
     <string name="sending_in">Sending in %d s…</string>
     <string name="send_message">Send</string>
+    <string name="search_in_messages">Search messages</string>
+    <string name="pinned_conversations">Pinned</string>
+    <string name="recent_conversations">Recent</string>
     <string name="sms_message_hint">SMS message</string>
     <string name="mms_message_hint">MMS message</string>
     <string name="voice_message">Voice message</string>
