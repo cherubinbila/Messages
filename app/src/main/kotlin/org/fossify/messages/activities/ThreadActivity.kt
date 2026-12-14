@@ -120,6 +120,7 @@ import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.MessageQuote
+import org.fossify.messages.helpers.buildReactionText
 import org.fossify.messages.helpers.ReactionParser
 import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
 import org.fossify.messages.extensions.searchThreadMessages
@@ -2031,14 +2032,7 @@ class ThreadActivity : SimpleActivity() {
         try {
             refreshedSinceSent = false
             sendMessageCompat(text, addresses, subscriptionId, attachments)
-            ensureBackgroundThread {
-                val existingMessages = messages
-                val messages = getMessages(threadId, limit = maxOf(1, attachments.size))
-                    .filterNotInByKey(existingMessages) { it.getStableId() }
-                for (message in messages) {
-                    insertOrUpdateMessage(message)
-                }
-            }
+            showLatestSentMessages(maxOf(1, attachments.size))
             clearCurrentMessage()
 
         } catch (e: Exception) {
@@ -2047,6 +2041,32 @@ class ThreadActivity : SimpleActivity() {
             showErrorToast(
                 e.localizedMessage ?: getString(org.fossify.commons.R.string.unknown_error_occurred)
             )
+        }
+    }
+
+    /** Adds the [count] messages just sent to the list, without waiting for the provider refresh. */
+    private fun showLatestSentMessages(count: Int) {
+        ensureBackgroundThread {
+            val existingMessages = messages
+            val messages = getMessages(threadId, limit = count)
+                .filterNotInByKey(existingMessages) { it.getStableId() }
+            for (message in messages) {
+                insertOrUpdateMessage(message)
+            }
+        }
+    }
+
+    /** Sends [emoji] as a reaction to [message], as an SMS the other phone can show as one. */
+    fun sendReaction(message: Message, emoji: String) {
+        val text = removeDiacriticsIfNeeded(buildReactionText(emoji, message.body))
+        val subscriptionId = availableSIMCards.getOrNull(currentSIMCardIndex)?.subscriptionId
+            ?: SmsManager.getDefaultSmsSubscriptionId()
+        try {
+            refreshedSinceSent = false
+            sendMessageCompat(text, participants.getAddresses(), subscriptionId, emptyList())
+            showLatestSentMessages(1)
+        } catch (e: Exception) {
+            showErrorToast(e)
         }
     }
 

@@ -55,4 +55,22 @@ class ReactionParserTest {
         assertFalse(ReactionParser.matches("See you at 9", "See you at 8"))
         assertFalse(ReactionParser.matches("…", "See you at 8"))
     }
+
+    @Test
+    fun parsesTheReactionsThisAppSends() {
+        val sent = mapOf(
+            "A adoré « On se voit demain ? »" to "❤️",
+            "A aimé « On se voit demain ? »" to "👍",
+            "N’a pas aimé « On se voit demain ? »" to "👎",
+            "A ri de « On se voit demain ? »" to "😂",
+            "A réagi avec 😮 à « On se voit demain ? »" to "😮",
+            "Loved “On se voit demain ?”" to "❤️",
+            "Reacted 🙏 to “On se voit demain ?”" to "🙏",
+        )
+        sent.forEach { (text, emoji) ->
+            val reaction = ReactionParser.parse(text)
+            assertEquals(text, emoji, reaction?.emoji)
+            assertEquals(text, "On se voit demain ?", reaction?.quotedText)
+        }
+    }
 }

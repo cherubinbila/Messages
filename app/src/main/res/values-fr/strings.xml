@@ -172,6 +172,12 @@
     <string name="auto_retry_sms">Renvoyer les SMS non envoyés quand le réseau revient</string>
     <string name="auto_retry_pending">Il repartira tout seul quand le réseau reviendra. Touchez pour réessayer maintenant</string>
     <string name="quoted_message_not_found">Message cité introuvable</string>
+    <string name="react">Réagir</string>
+    <string name="reaction_loved">A adoré « %s »</string>
+    <string name="reaction_liked">A aimé « %s »</string>
+    <string name="reaction_disliked">N’a pas aimé « %s »</string>
+    <string name="reaction_laughed">A ri de « %s »</string>
+    <string name="reaction_with_emoji">A réagi avec %1$s à « %2$s »</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

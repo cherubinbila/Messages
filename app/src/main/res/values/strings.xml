@@ -200,6 +200,12 @@
     <string name="auto_retry_sms">Send failed SMS again when the network is back</string>
     <string name="auto_retry_pending">It will be sent again by itself when the network is back. Touch to retry now</string>
     <string name="quoted_message_not_found">The quoted message was not found</string>
+    <string name="react">React</string>
+    <string name="reaction_loved">Loved “%s”</string>
+    <string name="reaction_liked">Liked “%s”</string>
+    <string name="reaction_disliked">Disliked “%s”</string>
+    <string name="reaction_laughed">Laughed at “%s”</string>
+    <string name="reaction_with_emoji">Reacted %1$s to “%2$s”</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>
