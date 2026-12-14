@@ -17,6 +17,7 @@ import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.databinding.ActivitySettingsHomeBinding
 import org.fossify.messages.databinding.ItemSettingsCategoryBinding
+import org.fossify.messages.helpers.SETTING_TEXTS
 import org.fossify.messages.helpers.SearchTextMatcher
 import org.fossify.messages.helpers.SettingsCategory
 import org.fossify.messages.helpers.getSurfaceColor
@@ -131,8 +132,10 @@ class SettingsHomeActivity : SimpleActivity() {
         return SettingsCategory.entries.flatMap { category ->
             category.rows.mapNotNull { rowId ->
                 val texts = layout.findViewById<View>(rowId)?.let(::collectTexts).orEmpty()
-                val title = texts.firstOrNull() ?: return@mapNotNull null
-                SearchEntry(texts.joinToString(" "), title, category, rowId)
+                val settingText = SETTING_TEXTS[rowId]
+                val title = settingText?.let { getString(it.titleRes) } ?: texts.firstOrNull() ?: return@mapNotNull null
+                val hint = settingText?.hintRes?.let(::getString).orEmpty()
+                SearchEntry((texts + title + hint).joinToString(" "), title, category, rowId)
             }
         }
     }

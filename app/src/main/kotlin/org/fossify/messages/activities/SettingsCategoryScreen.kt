@@ -16,6 +16,7 @@ import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.messages.R
 import org.fossify.messages.helpers.SettingsCategory
+import org.fossify.messages.helpers.applySettingText
 import org.fossify.messages.helpers.getSurfaceColor
 import org.fossify.messages.helpers.styleAsCard
 
@@ -44,7 +45,10 @@ fun Activity.applySettingsCategory(holder: LinearLayout, toolbar: MaterialToolba
             child.visibility = View.GONE
         }
     }
-    category.rows.mapNotNull { holder.findViewById<View>(it) }.forEach(::colorValues)
+    category.rows.mapNotNull { holder.findViewById<View>(it) }.forEach { row ->
+        applySettingText(row)
+        colorValues(row)
+    }
 
     if (category == SettingsCategory.APPEARANCE) {
         showBubblePreview(holder)
