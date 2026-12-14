@@ -1,13 +1,9 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.fossify.messages.databinding.ActivitySettingsBinding
 import org.fossify.messages.helpers.SETTING_TEXTS
 import org.fossify.messages.helpers.SearchTextMatcher
 import org.fossify.messages.helpers.SettingsCategory
@@ -57,24 +53,14 @@ class SettingsHomeActivity : SimpleActivity() {
         }
     }
 
-    /** Every setting's words, read from the settings layout itself so the index never goes stale. */
-    private fun buildSearchIndex(): List<SearchEntry> {
-        val layout = ActivitySettingsBinding.inflate(layoutInflater).root
-        return SettingsCategory.entries.flatMap { category ->
-            category.rows.mapNotNull { rowId ->
-                val texts = layout.findViewById<View>(rowId)?.let(::collectTexts).orEmpty()
-                val settingText = SETTING_TEXTS[rowId]
-                val title = settingText?.let { getString(it.titleRes) } ?: texts.firstOrNull() ?: return@mapNotNull null
-                val hint = settingText?.hintRes?.let(::getString).orEmpty()
-                SearchEntry((texts + title + hint).joinToString(" "), SettingsSearchResult(title, category, rowId))
-            }
+    /** Every setting's short name and explanation, by category. */
+    private fun buildSearchIndex(): List<SearchEntry> = SettingsCategory.entries.flatMap { category ->
+        category.rows.mapNotNull { rowId ->
+            val settingText = SETTING_TEXTS[rowId] ?: return@mapNotNull null
+            val title = getString(settingText.titleRes)
+            val hint = settingText.hintRes?.let(::getString).orEmpty()
+            SearchEntry("$title $hint", SettingsSearchResult(title, category, rowId))
         }
-    }
-
-    private fun collectTexts(view: View): List<String> = when (view) {
-        is TextView -> listOfNotNull(view.text?.toString()?.takeIf { it.isNotBlank() })
-        is ViewGroup -> (0 until view.childCount).flatMap { collectTexts(view.getChildAt(it)) }
-        else -> emptyList()
     }
 
     companion object {

@@ -398,4 +398,16 @@
     <string name="message_send_sim_unavailable">Message non envoyé : SIM indisponible</string>
     <string name="mms_error_sim_inactive">Message non envoyé : SIM inactive</string>
     <string name="mms_error_data_disabled">Message non envoyé. Vérifiez les paramètres de données cellulaires</string>
+    <string name="setting_group_display">Affichage</string>
+    <string name="setting_group_gestures">Gestes</string>
+    <string name="setting_group_replies">Réponses</string>
+    <string name="setting_group_before_sending">Avant l’envoi</string>
+    <string name="setting_group_reliability">Fiabilité</string>
+    <string name="setting_group_mms">MMS</string>
+    <string name="setting_group_auto_backup">Sauvegarde automatique</string>
+    <string name="setting_group_transfer">Transfert</string>
+    <string name="setting_group_archive">Archives</string>
+    <string name="setting_group_recycle_bin">Corbeille</string>
+    <string name="setting_hint_language">La langue de l’app</string>
+    <string name="setting_hint_use_english">Redémarre l’app</string>
 </resources>

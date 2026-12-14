@@ -1,23 +1,9 @@
 package org.fossify.messages.helpers
 
-import android.content.Context
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
-import android.text.style.RelativeSizeSpan
-import android.view.View
-import android.view.ViewGroup
-import android.widget.CompoundButton
-import android.widget.TextView
-import androidx.core.graphics.ColorUtils
-import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.messages.R
 
 /** The short name of a setting, and the plain explanation shown in grey under it. */
 class SettingText(val titleRes: Int, val hintRes: Int?)
-
-private const val HINT_SIZE = 0.85f
-private const val HINT_ALPHA = 180
 
 /** The short names and explanations of the settings, by row of the settings layout. */
 val SETTING_TEXTS: Map<Int, SettingText> = mapOf(
@@ -72,35 +58,12 @@ val SETTING_TEXTS: Map<Int, SettingText> = mapOf(
         SettingText(R.string.setting_title_recycle_bin, R.string.setting_hint_recycle_bin),
     R.id.settings_app_password_protection_holder to
         SettingText(R.string.setting_title_lock_app, R.string.setting_hint_lock_app),
+    R.id.settings_language_holder to SettingText(org.fossify.commons.R.string.language, R.string.setting_hint_language),
+    R.id.settings_use_english_holder to
+        SettingText(org.fossify.commons.R.string.use_english_language, R.string.setting_hint_use_english),
+    R.id.settings_auto_backup_folder_holder to SettingText(R.string.auto_backup_folder, null),
+    R.id.settings_auto_backup_frequency_holder to SettingText(R.string.auto_backup_frequency, null),
+    R.id.settings_auto_backup_keep_holder to SettingText(R.string.auto_backup_keep, null),
+    R.id.settings_auto_backup_now_holder to SettingText(R.string.auto_backup_now, null),
+    R.id.settings_empty_recycle_bin_holder to SettingText(org.fossify.commons.R.string.empty_recycle_bin, null),
 )
-
-/**
- * Gives [row] its short name, with its explanation under it in smaller grey text. The name goes
- * on the switch of a switch row, otherwise on the row's label.
- */
-fun Context.applySettingText(row: View) {
-    val settingText = SETTING_TEXTS[row.id] ?: return
-    val target = findTarget(row) ?: return
-    val text = SpannableStringBuilder(getString(settingText.titleRes))
-    settingText.hintRes?.let { hintRes ->
-        val start = text.length
-        text.append("\n").append(getString(hintRes))
-        val grey = ColorUtils.setAlphaComponent(getProperTextColor(), HINT_ALPHA)
-        text.setSpan(RelativeSizeSpan(HINT_SIZE), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        text.setSpan(ForegroundColorSpan(grey), start, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-    }
-    target.text = text
-}
-
-private fun Context.findTarget(row: View): TextView? {
-    val texts = collectTexts(row)
-    return texts.firstOrNull { it is CompoundButton }
-        ?: texts.firstOrNull { it.id != View.NO_ID && resources.getResourceEntryName(it.id).endsWith("_label") }
-        ?: texts.firstOrNull()
-}
-
-private fun collectTexts(view: View): List<TextView> = when (view) {
-    is TextView -> listOf(view)
-    is ViewGroup -> (0 until view.childCount).flatMap { collectTexts(view.getChildAt(it)) }
-    else -> emptyList()
-}

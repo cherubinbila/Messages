@@ -1,0 +1,34 @@
+package org.fossify.messages.ui.settings
+
+/** One line of a settings page; [id] is the setting's id, which the settings search points to. */
+sealed interface SettingEntry {
+    val id: Int
+}
+
+/**
+ * A setting with its name and plain explanation, then on the right either its [value] in the main
+ * color or, when [checked] is set, a switch.
+ */
+class SettingItem(
+    override val id: Int,
+    val title: String,
+    val hint: String? = null,
+    val value: String? = null,
+    val checked: Boolean? = null,
+    val onClick: () -> Unit,
+) : SettingEntry
+
+/** A setting picked among a few [options] shown side by side, like the text size. */
+class SettingSegments(
+    override val id: Int,
+    val title: String,
+    val options: List<SegmentOption>,
+    val selected: Int,
+    val onSelect: (Int) -> Unit,
+) : SettingEntry
+
+/** One choice of a [SettingSegments]: its [value], a spoken [label], and the size its "A" is drawn at. */
+class SegmentOption(val value: Int, val label: String, val sampleSizeSp: Float)
+
+/** A group of settings shown as one rounded card, under its [label] when it has one. */
+class SettingsSection(val label: String?, val entries: List<SettingEntry>)

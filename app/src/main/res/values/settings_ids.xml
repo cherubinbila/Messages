@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One id per setting: the settings search points to a setting with it -->
+<resources>
+    <item name="settings_app_password_protection_holder" type="id" />
+    <item name="settings_auto_backup_folder_holder" type="id" />
+    <item name="settings_auto_backup_frequency_holder" type="id" />
+    <item name="settings_auto_backup_holder" type="id" />
+    <item name="settings_auto_backup_keep_holder" type="id" />
+    <item name="settings_auto_backup_now_holder" type="id" />
+    <item name="settings_auto_retry_sms_holder" type="id" />
+    <item name="settings_change_date_time_format_holder" type="id" />
+    <item name="settings_color_customization_holder" type="id" />
+    <item name="settings_customize_notifications_holder" type="id" />
+    <item name="settings_custom_smsc_holder" type="id" />
+    <item name="settings_empty_recycle_bin_holder" type="id" />
+    <item name="settings_enable_delivery_reports_holder" type="id" />
+    <item name="settings_export_messages_holder" type="id" />
+    <item name="settings_font_size_holder" type="id" />
+    <item name="settings_import_messages_holder" type="id" />
+    <item name="settings_keep_blocked_messages_in_spam_holder" type="id" />
+    <item name="settings_keep_conversations_archived_holder" type="id" />
+    <item name="settings_language_holder" type="id" />
+    <item name="settings_lock_screen_visibility_holder" type="id" />
+    <item name="settings_manage_blocked_keywords_holder" type="id" />
+    <item name="settings_manage_blocked_numbers_holder" type="id" />
+    <item name="settings_manage_quick_replies_holder" type="id" />
+    <item name="settings_mms_file_size_limit_holder" type="id" />
+    <item name="settings_quick_replies_in_notifications_holder" type="id" />
+    <item name="settings_save_sms_characters_holder" type="id" />
+    <item name="settings_send_group_message_mms_holder" type="id" />
+    <item name="settings_send_long_message_mms_holder" type="id" />
+    <item name="settings_send_on_enter_holder" type="id" />
+    <item name="settings_show_character_counter_holder" type="id" />
+    <item name="settings_show_reactions_as_emojis_holder" type="id" />
+    <item name="settings_smsc_sims" type="id" />
+    <item name="settings_swipe_left_holder" type="id" />
+    <item name="settings_swipe_right_holder" type="id" />
+    <item name="settings_undo_send_holder" type="id" />
+    <item name="settings_use_english_holder" type="id" />
+    <item name="settings_use_recycle_bin_holder" type="id" />
+    <item name="settings_use_simple_characters_holder" type="id" />
+</resources>

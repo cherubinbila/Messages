@@ -417,4 +417,16 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+    <string name="setting_group_display">Display</string>
+    <string name="setting_group_gestures">Gestures</string>
+    <string name="setting_group_replies">Replies</string>
+    <string name="setting_group_before_sending">Before sending</string>
+    <string name="setting_group_reliability">Reliability</string>
+    <string name="setting_group_mms">MMS</string>
+    <string name="setting_group_auto_backup">Automatic backup</string>
+    <string name="setting_group_transfer">Transfer</string>
+    <string name="setting_group_archive">Archive</string>
+    <string name="setting_group_recycle_bin">Recycle bin</string>
+    <string name="setting_hint_language">The language of the app</string>
+    <string name="setting_hint_use_english">Restarts the app</string>
 </resources>
