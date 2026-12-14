@@ -86,6 +86,7 @@ import org.fossify.messages.helpers.formatMessageBody
 import org.fossify.messages.helpers.getMessageInfoText
 import org.fossify.messages.helpers.getSentStatusIcon
 import org.fossify.messages.helpers.EmojiDetector
+import org.fossify.messages.helpers.getLetterAvatar
 import org.fossify.messages.helpers.getSurfaceColor
 import org.fossify.messages.helpers.OtpCodeDetector
 import org.fossify.messages.helpers.THREAD_DATE_TIME
@@ -564,8 +565,7 @@ class ThreadAdapter(
             }
 
             if (!activity.isFinishing && !activity.isDestroyed) {
-                val contactLetterIcon = SimpleContactsHelper(activity).getContactLetterIcon(message.senderName)
-                val placeholder = contactLetterIcon.toDrawable(activity.resources)
+                val placeholder = activity.getLetterAvatar(message.senderName)
 
                 val options = RequestOptions()
                     .diskCacheStrategy(DiskCacheStrategy.RESOURCE)

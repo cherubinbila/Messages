@@ -19,6 +19,7 @@ import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.messages.R
 import org.fossify.messages.helpers.SimBadgeDrawable
+import org.fossify.messages.helpers.getLetterAvatar
 
 /**
  * The top of a conversation: the contact's photo or initial, the name, and under it the SIM used
@@ -42,7 +43,7 @@ class ThreadHeader(private val activity: Activity, private val toolbar: Material
         val placeholder: Drawable = if (isGroup) {
             helper.getColoredGroupIcon(title)
         } else {
-            helper.getContactLetterIcon(title).toDrawable(activity.resources)
+            activity.getLetterAvatar(title)
         }
         setAvatar(placeholder)
         if (photoUri.isNullOrEmpty() || activity.isDestroyed) {

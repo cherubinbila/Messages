@@ -2,6 +2,8 @@ package org.fossify.messages.activities
 
 import android.app.Activity
 import android.content.res.ColorStateList
+import android.graphics.Rect
+import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -17,6 +19,7 @@ import org.fossify.messages.helpers.roundedBackground
 
 private const val PILL_RADIUS_DP = 999f
 private const val SEARCH_BAR_HEIGHT_DP = 68
+private const val LIST_BOTTOM_ROOM_DP = 88
 
 /**
  * The modern look of the conversation list: a large round search field in the surface color, and
@@ -41,6 +44,17 @@ fun Activity.styleModernHome(menu: MySearchMenu, fab: ExtendedFloatingActionButt
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 if (dy > 0) fab.shrink() else if (dy < 0) fab.extend()
+            }
+        })
+
+        // Room under the last conversation, so the button never hides it
+        val bottomRoom = (LIST_BOTTOM_ROOM_DP * density).toInt()
+        list.addItemDecoration(object : RecyclerView.ItemDecoration() {
+            override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
+                val position = parent.getChildAdapterPosition(view)
+                if (position != RecyclerView.NO_POSITION && position == state.itemCount - 1) {
+                    outRect.bottom = bottomRoom
+                }
             }
         })
 

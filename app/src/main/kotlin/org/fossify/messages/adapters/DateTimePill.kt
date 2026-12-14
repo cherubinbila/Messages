@@ -12,7 +12,7 @@ import org.fossify.messages.helpers.roundedBackground
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
 
 private const val PILL_RADIUS_DP = 999f
-private const val PILL_TEXT_SCALE = 0.8f
+private const val PILL_TEXT_SCALE = 0.72f
 
 /**
  * The day and time above a run of messages, in a pill: "Aujourd'hui · 09:12", "Hier · 21:40",

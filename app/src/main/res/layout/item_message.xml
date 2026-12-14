@@ -51,14 +51,13 @@
             android:visibility="gone"
             tools:ignore="ContentDescription" />
 
-        <LinearLayout
+        <org.fossify.messages.views.BubbleLayout
             android:id="@+id/thread_message_bubble"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/thread_message_attachments_holder"
             android:layout_marginVertical="@dimen/tiny_margin"
             android:layout_toEndOf="@id/thread_message_sender_photo"
-            android:orientation="vertical"
             android:paddingHorizontal="@dimen/normal_margin"
             android:paddingTop="@dimen/medium_margin"
             android:paddingBottom="@dimen/small_margin">
@@ -72,13 +71,11 @@
                 tools:drawableEndCompat="@drawable/scheduled_message_icon"
                 tools:text="Message content" />
 
-            <!-- The time and the sent status, inside the bubble -->
+            <!-- The time and the sent status: at the end of the last line, or under the text -->
             <org.fossify.commons.views.MyTextView
                 android:id="@+id/thread_message_info"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginStart="@dimen/activity_margin"
                 android:alpha="0.75"
                 android:drawablePadding="@dimen/tiny_margin"
                 android:gravity="center_vertical"
@@ -86,6 +83,6 @@
                 tools:drawableEndCompat="@drawable/ic_check_double_vector"
                 tools:text="14:32" />
 
-        </LinearLayout>
+        </org.fossify.messages.views.BubbleLayout>
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

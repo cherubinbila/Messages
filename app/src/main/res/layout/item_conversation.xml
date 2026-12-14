@@ -73,7 +73,8 @@
         app:layout_constraintTop_toBottomOf="@id/conversation_address"
         tools:text="Hey buddy!" />
 
-    <org.fossify.commons.views.MyTextView
+    <!-- A plain TextView: the theme recoloring of MyTextView would undo the unread color -->
+    <TextView
         android:id="@+id/conversation_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

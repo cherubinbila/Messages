@@ -28,6 +28,7 @@ import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.helpers.formatConversationDate
+import org.fossify.messages.helpers.getLetterAvatar
 import org.fossify.messages.helpers.isConversationMuted
 import org.fossify.messages.helpers.roundedBackground
 import org.fossify.messages.models.Conversation
@@ -250,7 +251,7 @@ abstract class BaseConversationsAdapter(
             val placeholder = if (conversation.isGroupConversation) {
                 SimpleContactsHelper(activity).getColoredGroupIcon(conversation.title)
             } else {
-                null
+                activity.getLetterAvatar(conversation.title)
             }
 
             SimpleContactsHelper(activity).loadContactImage(

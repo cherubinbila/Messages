@@ -1,5 +1,6 @@
 package org.fossify.messages.adapters
 
+import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.snackbar.Snackbar
 import org.fossify.commons.extensions.notificationManager
@@ -92,6 +93,8 @@ class ConversationSwipeActions(
             else -> R.string.conversation_archived
         }
         snackbar = Snackbar.make(recyclerView, message, UNDO_DURATION_MS)
+            // Above the "New message" button rather than over it
+            .setAnchorView(activity.findViewById<View>(R.id.conversations_fab))
             .setAction(org.fossify.commons.R.string.undo) {
                 adapter.showConversation(conversation.threadId)
             }
