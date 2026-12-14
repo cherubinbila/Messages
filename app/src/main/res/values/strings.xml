@@ -215,6 +215,13 @@
     <string name="muted_until">Notifications muted until %s</string>
     <string name="muted_until_turned_on">Notifications muted</string>
     <string name="notifications_turned_on">Notifications turned back on</string>
+    <string name="starred_messages">Starred messages</string>
+    <string name="no_starred_messages">No starred messages yet. Long press a message, then choose “Star” to find it here.</string>
+    <string name="star_message">Star</string>
+    <string name="unstar_message">Remove the star</string>
+    <string name="message_starred">Added to the starred messages</string>
+    <string name="message_unstarred">Removed from the starred messages</string>
+    <string name="sent_by_me">Me: %s</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

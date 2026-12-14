@@ -188,6 +188,8 @@ import org.fossify.messages.helpers.PICK_SAVE_DIR_INTENT
 import org.fossify.messages.helpers.PICK_SAVE_FILE_INTENT
 import org.fossify.messages.helpers.PICK_VIDEO_INTENT
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
+import org.fossify.messages.helpers.SEARCHED_MESSAGE_IS_MMS
+import org.fossify.messages.helpers.setMessagesStarred
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.REMIND_LATER
@@ -999,6 +1001,33 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    /** Scrolls to the message the conversation was opened for, from a search or the starred messages. */
+    private fun jumpToSearchedMessage() {
+        val searchedMessageId = intent.getLongExtra(SEARCHED_MESSAGE_ID, -1L)
+        val isMms = if (intent.hasExtra(SEARCHED_MESSAGE_IS_MMS)) {
+            intent.getBooleanExtra(SEARCHED_MESSAGE_IS_MMS, false)
+        } else {
+            null
+        }
+        intent.removeExtra(SEARCHED_MESSAGE_ID)
+        intent.removeExtra(SEARCHED_MESSAGE_IS_MMS)
+        if (searchedMessageId != -1L) {
+            jumpToMessage(searchedMessageId, isMms)
+        }
+    }
+
+    /** Stars [messages] or removes their star, then shows it on them. */
+    fun setMessagesStarred(messages: List<Message>, starred: Boolean) {
+        val title = binding.threadToolbar.title?.toString().orEmpty()
+        ensureBackgroundThread {
+            setMessagesStarred(messages, title, starred)
+            runOnUiThread {
+                toast(if (starred) R.string.message_starred else R.string.message_unstarred)
+                getOrCreateThreadAdapter().notifyItemRangeChanged(0, getOrCreateThreadAdapter().itemCount)
+            }
+        }
+    }
+
     /** Scrolls to the message that [quote], in [message], replies to: the latest one before it. */
     private fun jumpToQuotedMessage(message: Message, quote: MessageQuote) {
         val isQuoted = { body: String, date: Long, key: Long ->
@@ -1145,11 +1174,7 @@ class ThreadActivity : SimpleActivity() {
                 setupConversation()
                 setupCachedMessages {
                     setupThread {
-                        val searchedMessageId = intent.getLongExtra(SEARCHED_MESSAGE_ID, -1L)
-                        intent.removeExtra(SEARCHED_MESSAGE_ID)
-                        if (searchedMessageId != -1L) {
-                            jumpToMessage(searchedMessageId)
-                        }
+                        jumpToSearchedMessage()
                     }
                     setupScrollListener()
                 }

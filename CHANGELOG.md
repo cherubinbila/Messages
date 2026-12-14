@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Star messages to find them again in the new "Starred messages" screen of the main menu; a ★ marks them in the conversation
 
 ## [1.13.0] - 2026-12-14
 ### Added

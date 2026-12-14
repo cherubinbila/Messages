@@ -19,6 +19,11 @@
         android:title="@string/spam"
         app:showAsAction="never" />
     <item
+        android:id="@+id/show_starred"
+        android:showAsAction="never"
+        android:title="@string/starred_messages"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/settings"
         android:icon="@drawable/ic_settings_cog_vector"
         android:showAsAction="never"

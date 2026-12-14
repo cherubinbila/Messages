@@ -63,6 +63,13 @@
             android:parentActivityName=".activities.MainActivity" />
 
         <activity
+            android:name=".activities.StarredMessagesActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/starred_messages"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
             android:name=".activities.SpamActivity"
             android:configChanges="orientation"
             android:exported="false"

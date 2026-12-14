@@ -185,6 +185,7 @@ class MainActivity : SimpleActivity() {
                 R.id.show_recycle_bin -> launchRecycleBin()
                 R.id.show_archived -> launchArchivedConversations()
                 R.id.show_spam -> launchSpam()
+                R.id.show_starred -> startActivity(Intent(applicationContext, StarredMessagesActivity::class.java))
                 R.id.settings -> launchSettings()
                 R.id.about -> launchAbout()
                 else -> return@setOnMenuItemClickListener false

@@ -187,6 +187,13 @@
     <string name="muted_until">Notifications en sourdine jusqu’à %s</string>
     <string name="muted_until_turned_on">Notifications en sourdine</string>
     <string name="notifications_turned_on">Notifications réactivées</string>
+    <string name="starred_messages">Messages favoris</string>
+    <string name="no_starred_messages">Aucun message favori pour l’instant. Faites un appui long sur un message, puis « Ajouter aux favoris » pour le retrouver ici.</string>
+    <string name="star_message">Ajouter aux favoris</string>
+    <string name="unstar_message">Retirer des favoris</string>
+    <string name="message_starred">Ajouté aux messages favoris</string>
+    <string name="message_unstarred">Retiré des messages favoris</string>
+    <string name="sent_by_me">Moi : %s</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>
