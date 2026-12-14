@@ -49,6 +49,7 @@ import org.fossify.messages.extensions.showQuickRepliesInNotifications
 import org.fossify.messages.extensions.messagesDB
 import org.fossify.messages.helpers.FILE_SIZE_100_KB
 import org.fossify.messages.helpers.autoRetrySms
+import org.fossify.messages.helpers.setupUndoSendDelaySetting
 import org.fossify.messages.helpers.FILE_SIZE_1_MB
 import org.fossify.messages.helpers.FILE_SIZE_200_KB
 import org.fossify.messages.helpers.FILE_SIZE_2_MB
@@ -151,6 +152,7 @@ class SettingsActivity : SimpleActivity() {
         setupSendOnEnter()
         setupEnableDeliveryReports()
         setupAutoRetrySms()
+        setupUndoSendDelaySetting(binding.settingsUndoSendHolder, binding.settingsUndoSend)
         setupSmsc()
         setupSendLongMessageAsMMS()
         setupGroupMessageAsMMS()

@@ -32,6 +32,11 @@ class Config(context: Context) : BaseConfig(context) {
         set(saveSmsCharacters) = prefs.edit()
             .putBoolean(SAVE_SMS_CHARACTERS, saveSmsCharacters).apply()
 
+    /** Seconds to wait before sending, to allow undoing it; 0 sends at once. */
+    var undoSendDelay: Int
+        get() = prefs.getInt(UNDO_SEND_DELAY, DEFAULT_UNDO_SEND_DELAY)
+        set(undoSendDelay) = prefs.edit().putInt(UNDO_SEND_DELAY, undoSendDelay).apply()
+
     var sendOnEnter: Boolean
         get() = prefs.getBoolean(SEND_ON_ENTER, false)
         set(sendOnEnter) = prefs.edit().putBoolean(SEND_ON_ENTER, sendOnEnter).apply()

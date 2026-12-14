@@ -234,6 +234,7 @@ import java.io.File
 class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
     private var replyQuote: String? = null
+    private val undoSendBar by lazy { UndoSendBar(binding.root, binding.messageHolder.root) }
     private var currentSIMCardIndex = 0
     @Volatile
     private var isActivityVisible = false
@@ -402,6 +403,8 @@ class ThreadActivity : SimpleActivity() {
 
     override fun onPause() {
         super.onPause()
+        // A message waiting to be sent must not wait for a screen that is gone
+        undoSendBar.flush()
         saveDraftMessage()
         bus?.post(Events.RefreshConversations())
         isActivityVisible = false
@@ -2077,13 +2080,36 @@ class ThreadActivity : SimpleActivity() {
     private fun sendNormalMessage(text: String, subscriptionId: Int) {
         val addresses = participants.getAddresses()
         val attachments = buildMessageAttachments()
+        val delaySeconds = config.undoSendDelay
+        if (delaySeconds <= 0) {
+            sendNow(text, addresses, subscriptionId, attachments)
+            clearCurrentMessage()
+            return
+        }
 
+        // Keep what was typed, to put it back if the user changes their mind
+        val typedText = binding.messageHolder.threadTypeMessage.value
+        val quote = replyQuote
+        val replyTitle = binding.messageHolder.replyTitle.text.toString()
+        val selections = getAttachmentSelections().toList()
+        clearCurrentMessage()
+        undoSendBar.schedule(
+            seconds = delaySeconds,
+            send = { sendNow(text, addresses, subscriptionId, attachments) },
+            undo = {
+                binding.messageHolder.threadTypeMessage.setText(typedText)
+                binding.messageHolder.threadTypeMessage.setSelection(typedText.length)
+                quote?.let { showReplyBar(replyTitle, it) }
+                selections.forEach { addAttachment(it.uri, it.mimetype) }
+            }
+        )
+    }
+
+    private fun sendNow(text: String, addresses: List<String>, subscriptionId: Int, attachments: List<Attachment>) {
         try {
             refreshedSinceSent = false
             sendMessageCompat(text, addresses, subscriptionId, attachments)
             showLatestSentMessages(maxOf(1, attachments.size))
-            clearCurrentMessage()
-
         } catch (e: Exception) {
             showErrorToast(e)
         } catch (e: Error) {
@@ -2190,11 +2216,14 @@ class ThreadActivity : SimpleActivity() {
 
     /** Starts a reply that quotes [message], after a swipe on it. */
     private fun startReply(message: Message) {
-        val excerpt = getReplyExcerpt(message.body)
+        val sender = if (message.isReceivedMessage()) message.senderName else getString(R.string.me)
+        showReplyBar(getString(R.string.replying_to, sender), getReplyExcerpt(message.body))
+    }
+
+    private fun showReplyBar(title: String, excerpt: String) {
         replyQuote = excerpt
         binding.messageHolder.apply {
-            val sender = if (message.isReceivedMessage()) message.senderName else getString(R.string.me)
-            replyTitle.text = getString(R.string.replying_to, sender)
+            replyTitle.text = title
             replyTitle.setTextColor(getProperPrimaryColor())
             replyExcerpt.text = excerpt
             replyExcerpt.setTextColor(getProperTextColor())

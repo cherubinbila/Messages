@@ -223,6 +223,13 @@
     <string name="message_unstarred">Removed from the starred messages</string>
     <string name="sent_by_me">Me: %s</string>
     <string name="save_sms_characters">Save SMS: replace the few characters (’ « » œ ê ç, special spaces…) that cut an SMS from 160 to 70 characters</string>
+    <string name="undo_send_delay">Time to undo sending</string>
+    <string name="undo_send_disabled">Disabled: send at once</string>
+    <plurals name="undo_send_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="sending_in">Sending in %d s…</string>
     <string name="voice_message">Voice message</string>
     <string name="voice_message_recording">Recording… Tap OK to add it to the message.</string>
     <string name="voice_message_too_short">The voice message is too short</string>

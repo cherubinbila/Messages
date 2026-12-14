@@ -195,6 +195,14 @@
     <string name="message_unstarred">Retiré des messages favoris</string>
     <string name="sent_by_me">Moi : %s</string>
     <string name="save_sms_characters">Économiser les SMS : remplacer les quelques caractères (’ « » œ ê ç, espaces spéciales…) qui font passer un SMS de 160 à 70 caractères</string>
+    <string name="undo_send_delay">Délai pour annuler l’envoi</string>
+    <string name="undo_send_disabled">Désactivé : envoi immédiat</string>
+    <plurals name="undo_send_seconds">
+        <item quantity="one">%d seconde</item>
+        <item quantity="many">%d secondes</item>
+        <item quantity="other">%d secondes</item>
+    </plurals>
+    <string name="sending_in">Envoi dans %d s…</string>
     <string name="voice_message">Message vocal</string>
     <string name="voice_message_recording">Enregistrement… Touchez OK pour l’ajouter au message.</string>
     <string name="voice_message_too_short">Le message vocal est trop court</string>
