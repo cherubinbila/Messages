@@ -80,7 +80,6 @@ import org.fossify.commons.extensions.isDynamicTheme
 import org.fossify.commons.extensions.isVisible
 import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.maybeShowNumberPickerDialog
-import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.extensions.onTextChangeListener
 import org.fossify.commons.extensions.openRequestExactAlarmSettings
@@ -1243,11 +1242,7 @@ class ThreadActivity : SimpleActivity() {
             threadSendMessage.isClickable = false
             threadTypeMessage.onTextChangeListener {
                 checkSendMessageAvailability()
-                val messageString = if (config.useSimpleCharacters) {
-                    it.normalizeString()
-                } else {
-                    it
-                }
+                val messageString = removeDiacriticsIfNeeded(it)
                 val messageLength = SmsMessage.calculateLength(messageString, false)
                 @SuppressLint("SetTextI18n")
                 threadCharacterCounter.text = "${messageLength[2]}/${messageLength[0]}"

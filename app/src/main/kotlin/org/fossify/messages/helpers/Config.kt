@@ -26,6 +26,12 @@ class Config(context: Context) : BaseConfig(context) {
         set(useSimpleCharacters) = prefs.edit()
             .putBoolean(USE_SIMPLE_CHARACTERS, useSimpleCharacters).apply()
 
+    /** Replace the few characters that make an SMS hold 70 characters instead of 160. */
+    var saveSmsCharacters: Boolean
+        get() = prefs.getBoolean(SAVE_SMS_CHARACTERS, true)
+        set(saveSmsCharacters) = prefs.edit()
+            .putBoolean(SAVE_SMS_CHARACTERS, saveSmsCharacters).apply()
+
     var sendOnEnter: Boolean
         get() = prefs.getBoolean(SEND_ON_ENTER, false)
         set(sendOnEnter) = prefs.edit().putBoolean(SEND_ON_ENTER, sendOnEnter).apply()

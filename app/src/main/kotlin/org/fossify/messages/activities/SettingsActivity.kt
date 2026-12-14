@@ -11,6 +11,7 @@ import org.fossify.commons.dialogs.ConfirmationDialog
 import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.dialogs.SecurityDialog
 import org.fossify.commons.extensions.beGone
+import org.fossify.commons.extensions.beGoneIf
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.formatDate
@@ -146,6 +147,7 @@ class SettingsActivity : SimpleActivity() {
         setupFontSize()
         setupShowCharacterCounter()
         setupUseSimpleCharacters()
+        setupSaveSmsCharacters()
         setupSendOnEnter()
         setupEnableDeliveryReports()
         setupAutoRetrySms()
@@ -407,6 +409,17 @@ class SettingsActivity : SimpleActivity() {
         settingsUseSimpleCharactersHolder.setOnClickListener {
             settingsUseSimpleCharacters.toggle()
             config.useSimpleCharacters = settingsUseSimpleCharacters.isChecked
+            settingsSaveSmsCharactersHolder.beGoneIf(config.useSimpleCharacters)
+        }
+    }
+
+    private fun setupSaveSmsCharacters() = binding.apply {
+        // Removing all the accents already saves these characters
+        settingsSaveSmsCharactersHolder.beGoneIf(config.useSimpleCharacters)
+        settingsSaveSmsCharacters.isChecked = config.saveSmsCharacters
+        settingsSaveSmsCharactersHolder.setOnClickListener {
+            settingsSaveSmsCharacters.toggle()
+            config.saveSmsCharacters = settingsSaveSmsCharacters.isChecked
         }
     }
 

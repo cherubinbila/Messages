@@ -378,6 +378,21 @@
             </RelativeLayout>
 
             <RelativeLayout
+                android:id="@+id/settings_save_sms_characters_holder"
+                style="@style/SettingsHolderSwitchStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <org.fossify.commons.views.MyMaterialSwitch
+                    android:id="@+id/settings_save_sms_characters"
+                    style="@style/SettingsSwitchStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/save_sms_characters" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/settings_send_on_enter_holder"
                 style="@style/SettingsHolderSwitchStyle"
                 android:layout_width="match_parent"
