@@ -204,6 +204,8 @@ private fun TextBubble(
     Box(bubbleModifier.combinedClickable(onClick = onClick, onLongClick = onLongClick)) {
         AndroidView(
             factory = { ItemMessageTextBinding.inflate(LayoutInflater.from(it)).root },
+            // Given, so the list reuses the bubble's views for the next message instead of making new ones
+            onReset = {},
             update = { view ->
                 // Read so that a style change binds the text again
                 version.hashCode()
@@ -258,6 +260,9 @@ private fun Attachment(
                 val maxWidthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
                 AndroidView(
                     factory = { ImageView(it).apply { adjustViewBounds = true } },
+                    // The picture goes back to Glide as soon as it leaves the screen
+                    onReset = ::clearPicture,
+                    onRelease = ::clearPicture,
                     update = { image ->
                         image.setOnClickListener { open() }
                         image.setOnLongClickListener {
@@ -323,6 +328,7 @@ private fun Attachment(
 
             else -> AndroidView(
                 factory = { ItemAttachmentDocumentBinding.inflate(LayoutInflater.from(it)).root },
+                onReset = {},
                 update = { view ->
                     ItemAttachmentDocumentBinding.bind(view).setupDocumentPreview(
                         uri = uri,
@@ -335,6 +341,11 @@ private fun Attachment(
             )
         }
     }
+}
+
+private fun clearPicture(image: ImageView) {
+    // The application's Glide, which still works while the screen is being destroyed
+    Glide.with(image.context.applicationContext).clear(image)
 }
 
 /** The state of the swipe that replies to a message: how far it moved, and its gesture. */

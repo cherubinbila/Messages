@@ -11,6 +11,7 @@ import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.extensions.rescheduleAllScheduledMessages
 import org.fossify.messages.helpers.MessagingCache
+import org.fossify.messages.ui.AvatarCache
 
 class App : FossifyApp() {
     override val isAppLockFeatureAvailable = true
@@ -39,6 +40,16 @@ class App : FossifyApp() {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             MessagingCache.namePhoto.evictAll()
             MessagingCache.participantsCache.evictAll()
+            AvatarCache.clear()
+        }
+    }
+
+    // The drawn avatars can always be drawn again: give their memory back when the system asks
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        @Suppress("DEPRECATION") // Still sent, and the right threshold on every version
+        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            AvatarCache.clear()
         }
     }
 }
