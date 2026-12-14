@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.13.0] - 2026-12-14
 ### Added
 - "Remind me later" on a message or its notification: in 1 hour, in 3 hours, this evening or tomorrow morning
 - Search in a conversation, through its whole history, ignoring case and accents, with the matches highlighted
@@ -393,7 +395,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#927]: https://github.com/FossifyOrg/Messages/issues/927
 [#967]: https://github.com/FossifyOrg/Messages/issues/967
 
-[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.12.0...HEAD
+[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.13.0...HEAD
+[1.13.0]: https://github.com/cherubinbila/Messages/compare/1.12.0...1.13.0
 [1.12.0]: https://github.com/cherubinbila/Messages/compare/1.11.0...1.12.0
 [1.11.0]: https://github.com/cherubinbila/Messages/compare/1.10.3...1.11.0
 [1.10.3]: https://github.com/FossifyOrg/Messages/compare/1.10.2...1.10.3
