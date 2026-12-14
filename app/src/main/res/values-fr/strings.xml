@@ -194,6 +194,10 @@
     <string name="message_starred">Ajouté aux messages favoris</string>
     <string name="message_unstarred">Retiré des messages favoris</string>
     <string name="sent_by_me">Moi : %s</string>
+    <string name="voice_message">Message vocal</string>
+    <string name="voice_message_recording">Enregistrement… Touchez OK pour l’ajouter au message.</string>
+    <string name="voice_message_too_short">Le message vocal est trop court</string>
+    <string name="voice_message_limit_reached">Enregistrement arrêté : la taille maximale d’un MMS est atteinte</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

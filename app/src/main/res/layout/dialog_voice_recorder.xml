@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/big_margin"
+    android:paddingBottom="@dimen/normal_margin">
+
+    <ImageView
+        android:id="@+id/voice_recorder_mic"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:background="@drawable/circle_background"
+        android:contentDescription="@string/voice_message"
+        android:padding="@dimen/normal_margin"
+        android:src="@drawable/ic_microphone_vector" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/voice_recorder_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/normal_margin"
+        android:fontFeatureSettings="tnum"
+        tools:text="0:00"
+        android:textSize="32sp" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/voice_recorder_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/big_margin"
+        android:layout_marginTop="@dimen/small_margin"
+        android:layout_marginEnd="@dimen/big_margin"
+        android:gravity="center"
+        android:text="@string/voice_message_recording" />
+
+</LinearLayout>

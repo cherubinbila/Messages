@@ -222,6 +222,10 @@
     <string name="message_starred">Added to the starred messages</string>
     <string name="message_unstarred">Removed from the starred messages</string>
     <string name="sent_by_me">Me: %s</string>
+    <string name="voice_message">Voice message</string>
+    <string name="voice_message_recording">Recording… Tap OK to add it to the message.</string>
+    <string name="voice_message_too_short">The voice message is too short</string>
+    <string name="voice_message_limit_reached">Recording stopped: the MMS size limit was reached</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

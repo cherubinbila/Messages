@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Star messages to find them again in the new "Starred messages" screen of the main menu; a ★ marks them in the conversation
+- Record voice messages right in the app: "Record audio" now opens a recorder that stays under the MMS size limit, and the recording can be played back before sending
 
 ## [1.13.0] - 2026-12-14
 ### Added

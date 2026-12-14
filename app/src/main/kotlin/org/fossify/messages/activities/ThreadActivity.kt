@@ -97,6 +97,7 @@ import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_READ_PHONE_STATE
+import org.fossify.commons.helpers.PERMISSION_RECORD_AUDIO
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.VcfExporter
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -117,6 +118,7 @@ import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RemindLaterDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
+import org.fossify.messages.dialogs.VoiceRecorderDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.MessageQuote
@@ -1827,9 +1829,17 @@ class ThreadActivity : SimpleActivity() {
         launchActivityForResult(intent, CAPTURE_VIDEO_INTENT)
     }
 
-    private fun launchCaptureAudioIntent() {
-        val intent = Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION)
-        launchActivityForResult(intent, CAPTURE_AUDIO_INTENT)
+    private fun recordVoiceMessage() {
+        handlePermission(PERMISSION_RECORD_AUDIO) { granted ->
+            if (!granted) {
+                toast(org.fossify.commons.R.string.no_audio_permissions)
+                return@handlePermission
+            }
+            VoiceRecorderDialog(this, getAttachmentsDir()) { uri, mimeType ->
+                hideAttachmentPicker()
+                addAttachment(uri, mimeType)
+            }
+        }
     }
 
     private fun launchGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
@@ -1883,14 +1893,14 @@ class ThreadActivity : SimpleActivity() {
 
     private fun getAttachmentSelections() = getAttachmentsAdapter()?.attachments ?: emptyList()
 
-    private fun addAttachment(uri: Uri) {
+    private fun addAttachment(uri: Uri, knownMimeType: String? = null) {
         val id = uri.toString()
         if (getAttachmentSelections().any { it.id == id }) {
             toast(R.string.duplicate_item_warning)
             return
         }
 
-        val mimeType = contentResolver.getType(uri)
+        val mimeType = knownMimeType ?: contentResolver.getType(uri)
         if (mimeType == null) {
             toast(org.fossify.commons.R.string.unknown_error_occurred)
             return
@@ -2718,7 +2728,7 @@ class ThreadActivity : SimpleActivity() {
             launchCaptureVideoIntent()
         }
         recordAudio.setOnClickListener {
-            launchCaptureAudioIntent()
+            recordVoiceMessage()
         }
         pickFile.setOnClickListener {
             launchGetContentIntent(arrayOf("*/*"), PICK_DOCUMENT_INTENT)
