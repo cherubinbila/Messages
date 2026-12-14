@@ -6,6 +6,7 @@ import java.io.FileInputStream
 plugins {
     alias(libs.plugins.android)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.kotlinCompose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
 }
@@ -65,6 +66,7 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
     }
 
     buildTypes {
@@ -120,6 +122,8 @@ android {
         compilerOptions.jvmTarget.set(
             JvmTarget.fromTarget(project.libs.versions.app.build.kotlinJVMTarget.get())
         )
+        // Material 3 APIs still marked experimental, as Fossify Commons allows them too
+        compilerOptions.freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
     }
 
     // the code package stays org.fossify.messages; only the application id (APP_ID) differs in this fork
@@ -159,6 +163,8 @@ dependencies {
     implementation(libs.ez.vcard)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.room)
+    implementation(libs.bundles.compose)
+    debugImplementation(libs.compose.uiTooling.debug)
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     detektPlugins(libs.compose.detekt)
