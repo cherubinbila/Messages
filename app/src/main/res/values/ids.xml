@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="swipe_accessibility_actions" type="id" />
-    <item name="modern_home_styled" type="id" />
     <item name="settings_preview" type="id" />
     <item name="settings_cards_listener" type="id" />
     <item name="settings_cards_rows" type="id" />

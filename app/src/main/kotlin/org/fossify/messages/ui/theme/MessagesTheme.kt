@@ -26,12 +26,12 @@ private const val OUTLINE_ALPHA = 0.25f
 /**
  * The app's Material 3 theme, built from the colors chosen in "Customize colors" (which already
  * follow the wallpaper with the system theme): the main color, the background and text, and the
- * single surface color laid on the background everywhere.
+ * single surface color laid on the background everywhere. A new [key] builds it again.
  */
 @Composable
-fun MessagesTheme(content: @Composable () -> Unit) {
+fun MessagesTheme(key: Any? = null, content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val colorScheme = remember(context) { context.messagesColorScheme() }
+    val colorScheme = remember(context, key) { context.messagesColorScheme() }
     MaterialTheme(colorScheme = colorScheme, shapes = MessagesShapes, content = content)
 }
 

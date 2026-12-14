@@ -13,10 +13,16 @@ import org.fossify.messages.ui.theme.MessagesTheme
 private const val DARK_LUMINANCE = 0.5
 
 /**
- * Shows a Compose screen in the app's theme, drawn edge to edge, with status and navigation bar
- * icons light or dark to match the app's background rather than the system's.
+ * Shows a Compose screen in the app's theme, drawn edge to edge. The theme is built again each
+ * time [themeKey] changes, e.g. when coming back from the color settings.
  */
-fun ComponentActivity.setMessagesContent(content: @Composable () -> Unit) {
+fun ComponentActivity.setMessagesContent(themeKey: () -> Any? = { null }, content: @Composable () -> Unit) {
+    updateSystemBars()
+    setContent { MessagesTheme(themeKey(), content) }
+}
+
+/** Status and navigation bar icons light or dark to match the app's background, not the system's. */
+fun ComponentActivity.updateSystemBars() {
     val transparent = Color.TRANSPARENT
     val style = if (ColorUtils.calculateLuminance(getProperBackgroundColor()) < DARK_LUMINANCE) {
         SystemBarStyle.dark(transparent)
@@ -24,5 +30,4 @@ fun ComponentActivity.setMessagesContent(content: @Composable () -> Unit) {
         SystemBarStyle.light(transparent, transparent)
     }
     enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-    setContent { MessagesTheme(content) }
 }

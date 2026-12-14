@@ -12,93 +12,103 @@ import android.provider.Telephony
 import android.text.TextUtils
 import androidx.appcompat.content.res.AppCompatResources
 import org.fossify.commons.dialogs.PermissionRequiredDialog
-import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.appLaunched
 import org.fossify.commons.extensions.appLockManager
 import org.fossify.commons.extensions.applyColorFilter
-import org.fossify.commons.extensions.areSystemAnimationsEnabled
-import org.fossify.commons.extensions.beGone
-import org.fossify.commons.extensions.beGoneIf
-import org.fossify.commons.extensions.beVisible
-import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.checkAppSideloading
 import org.fossify.commons.extensions.checkWhatsNew
 import org.fossify.commons.extensions.convertToBitmap
-import org.fossify.commons.extensions.fadeIn
 import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getMyContactsCursor
-import org.fossify.commons.extensions.getProperBackgroundColor
-import org.fossify.commons.extensions.getProperPrimaryColor
-import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.hideKeyboard
+import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.extensions.openNotificationSettings
 import org.fossify.commons.extensions.toast
-import org.fossify.commons.extensions.underlineText
-import org.fossify.commons.extensions.updateTextColors
-import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.LICENSE_EVENT_BUS
 import org.fossify.commons.helpers.LICENSE_INDICATOR_FAST_SCROLL
 import org.fossify.commons.helpers.LICENSE_SMS_MMS
-import org.fossify.commons.helpers.LOWER_ALPHA
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.PERMISSION_READ_SMS
 import org.fossify.commons.helpers.PERMISSION_SEND_SMS
-import org.fossify.commons.helpers.SHORT_ANIMATION_DURATION
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.models.FAQItem
 import org.fossify.commons.models.Release
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
-import org.fossify.messages.adapters.ConversationSectionsDecoration
-import org.fossify.messages.adapters.ConversationSwipeHelper
-import org.fossify.messages.adapters.ConversationsAdapter
-import org.fossify.messages.adapters.SearchResultsAdapter
-import org.fossify.messages.databinding.ActivityMainBinding
 import org.fossify.messages.extensions.checkAndDeleteOldRecycleBinMessages
 import org.fossify.messages.extensions.clearAllMessagesIfNeeded
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
+import org.fossify.messages.extensions.deleteConversation
 import org.fossify.messages.extensions.deleteOldSpamMessages
+import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
+import org.fossify.messages.extensions.launchConversationDetails
+import org.fossify.messages.extensions.markThreadMessagesRead
+import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
+import org.fossify.messages.helpers.SWIPE_ACTION_DELETE
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
+import org.fossify.messages.helpers.getMutedThreadIds
+import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
 import org.fossify.messages.models.SearchResult
+import org.fossify.messages.ui.conversations.ConversationListCallbacks
+import org.fossify.messages.ui.conversations.ConversationListScreen
+import org.fossify.messages.ui.conversations.ConversationListState
+import org.fossify.messages.ui.conversations.ListAction
+import org.fossify.messages.ui.setMessagesContent
+import org.fossify.messages.ui.updateSystemBars
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
-class MainActivity : SimpleActivity() {
-    override var isSearchBarEnabled = true
-    
+/**
+ * The conversation list, drawn with Compose ([ConversationListScreen]). This activity loads the
+ * conversations as before, keeps the screen's [ConversationListState] up to date and carries out
+ * what the screen asks.
+ */
+@Suppress("TooManyFunctions") // loads the list and answers every request of its screen
+class MainActivity : SimpleActivity(), ConversationListCallbacks {
     private val MAKE_DEFAULT_APP_REQUEST = 1
 
-    private var storedTextColor = 0
-    private var storedFontSize = 0
     private var lastSearchedText = ""
     private var bus: EventBus? = null
+    private val listState = ConversationListState()
 
-    private var swipeHelper: ConversationSwipeHelper? = null
-    private val binding by viewBinding(ActivityMainBinding::inflate)
+    // Swiped conversations whose action waits behind their "Undo" bar, by thread
+    private val pendingSwipes = HashMap<Long, Pair<Int, Conversation>>()
+
+    private val actions by lazy {
+        ConversationListActions(
+            activity = this,
+            onDone = {
+                listState.selectedIds = emptySet()
+                refreshListSettings()
+                refreshConversations()
+            },
+            onRemoved = { removed ->
+                listState.hiddenIds += removed
+                listState.selectedIds = emptySet()
+            },
+        )
+    }
 
     @SuppressLint("InlinedApi")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(binding.root)
         appLaunched(BuildConfig.APPLICATION_ID)
-        setupOptionsMenu()
-        refreshMenuItems()
-
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
+        setMessagesContent(listState::styleVersion) { ConversationListScreen(listState, this) }
 
         checkAndDeleteOldRecycleBinMessages()
         deleteOldSpamMessages()
@@ -113,37 +123,18 @@ class MainActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
-        updateMenuColors()
-        refreshMenuItems()
-
-        getOrCreateConversationsAdapter().apply {
-            if (storedTextColor != getProperTextColor()) {
-                updateTextColor(getProperTextColor())
-            }
-
-            if (storedFontSize != config.fontSize) {
-                updateFontSize()
-            }
-
-            updateDrafts()
-        }
-
-        updateTextColors(binding.mainCoordinator)
-        binding.searchHolder.setBackgroundColor(getProperBackgroundColor())
-
-        val properPrimaryColor = getProperPrimaryColor()
-        binding.noConversationsPlaceholder2.setTextColor(properPrimaryColor)
-        binding.noConversationsPlaceholder2.underlineText()
-        binding.conversationsFastscroller.updateColors(properPrimaryColor)
-        binding.conversationsProgressBar.setIndicatorColor(properPrimaryColor)
-        binding.conversationsProgressBar.trackColor = properPrimaryColor.adjustAlpha(LOWER_ALPHA)
+        updateSystemBars()
+        listState.styleVersion++
+        refreshListSettings()
+        loadDrafts()
         checkShortcut()
     }
 
     override fun onPause() {
         super.onPause()
-        swipeHelper?.commitPendingAction()
-        storeStateVariables()
+        // Leaving the screen ends the "Undo" bars: their actions take effect
+        pendingSwipes.values.toList().forEach { (action, conversation) -> commitSwipe(action, conversation) }
+        pendingSwipes.clear()
     }
 
     override fun onDestroy() {
@@ -152,53 +143,39 @@ class MainActivity : SimpleActivity() {
     }
 
     override fun onBackPressedCompat(): Boolean {
-        return if (binding.mainMenu.isSearchOpen) {
-            binding.mainMenu.closeSearch()
-            true
-        } else {
-            appLockManager.lock()
-            false
+        return when {
+            listState.isSelecting -> {
+                listState.selectedIds = emptySet()
+                true
+            }
+
+            listState.isSearchOpen -> {
+                onQueryChange("")
+                listState.isSearchOpen = false
+                true
+            }
+
+            else -> {
+                appLockManager.lock()
+                false
+            }
         }
     }
 
-    private fun setupOptionsMenu() {
-        binding.mainMenu.requireToolbar().inflateMenu(R.menu.menu_main)
-        binding.mainMenu.toggleHideOnScroll(true)
-        binding.mainMenu.setupMenu()
-
-        binding.mainMenu.onSearchClosedListener = {
-            fadeOutSearch()
-        }
-
-        binding.mainMenu.onSearchTextChangedListener = { text ->
-            if (text.isNotEmpty()) {
-                if (binding.searchHolder.alpha < 1f) {
-                    binding.searchHolder.fadeIn()
-                }
-            } else {
-                fadeOutSearch()
-            }
-            searchTextChanged(text)
-        }
-
-        binding.mainMenu.requireToolbar().setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.show_recycle_bin -> launchRecycleBin()
-                R.id.show_archived -> launchArchivedConversations()
-                R.id.show_spam -> launchSpam()
-                R.id.show_starred -> startActivity(Intent(applicationContext, StarredMessagesActivity::class.java))
-                R.id.settings -> launchSettings()
-                R.id.about -> launchAbout()
-                else -> return@setOnMenuItemClickListener false
-            }
-            return@setOnMenuItemClickListener true
-        }
+    /** The parts of the list that follow the settings: menu entries, swipes, pins and mutes. */
+    private fun refreshListSettings() {
+        listState.showRecycleBin = config.useRecycleBin
+        listState.showArchived = config.isArchiveAvailable
+        listState.swipeRightAction = config.swipeRightAction
+        listState.swipeLeftAction = config.swipeLeftAction
+        listState.pinnedIds = config.pinnedConversations.mapNotNull { it.toLongOrNull() }.toSet()
+        listState.mutedIds = getMutedThreadIds()
     }
 
-    private fun refreshMenuItems() {
-        binding.mainMenu.requireToolbar().menu.apply {
-            findItem(R.id.show_recycle_bin).isVisible = config.useRecycleBin
-            findItem(R.id.show_archived).isVisible = config.isArchiveAvailable
+    private fun loadDrafts() {
+        ensureBackgroundThread {
+            val drafts = getAllDrafts()
+            runOnUiThread { listState.drafts = drafts }
         }
     }
 
@@ -211,16 +188,6 @@ class MainActivity : SimpleActivity() {
                 finish()
             }
         }
-    }
-
-    private fun storeStateVariables() {
-        storedTextColor = getProperTextColor()
-        storedFontSize = config.fontSize
-    }
-
-    private fun updateMenuColors() {
-        binding.mainMenu.updateColors()
-        styleModernHome(binding.mainMenu, binding.conversationsFab, binding.conversationsList)
     }
 
     private fun loadMessages() {
@@ -284,15 +251,7 @@ class MainActivity : SimpleActivity() {
 
     private fun initMessenger() {
         checkWhatsNewDialog()
-        storeStateVariables()
         getCachedConversations()
-        binding.noConversationsPlaceholder2.setOnClickListener {
-            launchNewConversation()
-        }
-
-        binding.conversationsFab.setOnClickListener {
-            launchNewConversation()
-        }
     }
 
     private fun getCachedConversations() {
@@ -389,120 +348,207 @@ class MainActivity : SimpleActivity() {
         }
     }
 
-    private fun getOrCreateConversationsAdapter(): ConversationsAdapter {
-        var currAdapter = binding.conversationsList.adapter
-        if (currAdapter == null) {
-            hideKeyboard()
-            currAdapter = ConversationsAdapter(
-                activity = this,
-                recyclerView = binding.conversationsList,
-                onRefresh = { notifyDatasetChanged() },
-                itemClick = { handleConversationClick(it) }
-            )
-
-            binding.conversationsList.adapter = currAdapter
-            binding.conversationsList.addItemDecoration(
-                ConversationSectionsDecoration(
-                    context = this,
-                    adapter = currAdapter,
-                    isPinned = { config.pinnedConversations.contains(it.threadId.toString()) },
-                    color = getProperTextColor()
-                )
-            )
-            swipeHelper = ConversationSwipeHelper.attach(
-                activity = this,
-                adapter = currAdapter,
-                recyclerView = binding.conversationsList,
-                isArchive = false
-            )
-            if (areSystemAnimationsEnabled) {
-                binding.conversationsList.scheduleLayoutAnimation()
-            }
-        }
-        return currAdapter as ConversationsAdapter
-    }
-
     private fun setupConversations(
         conversations: ArrayList<Conversation>,
         cached: Boolean = false,
     ) {
-        val sortedConversations = conversations
-            .sortedWith(
-                compareByDescending<Conversation> {
-                    config.pinnedConversations.contains(it.threadId.toString())
-                }.thenByDescending { it.date }
-            ).toMutableList() as ArrayList<Conversation>
+        val pinned = config.pinnedConversations
+        val sortedConversations = conversations.sortedWith(
+            compareByDescending<Conversation> { pinned.contains(it.threadId.toString()) }.thenByDescending { it.date }
+        )
 
-        if (cached && config.appRunCount == 1) {
-            // there are no cached conversations on the first run so we show the
-            // loading placeholder and progress until we are done loading from telephony
-            showOrHideProgress(conversations.isEmpty())
-        } else {
-            showOrHideProgress(false)
-            showOrHidePlaceholder(conversations.isEmpty())
-        }
-
-        try {
-            getOrCreateConversationsAdapter().apply {
-                updateConversations(sortedConversations) {
-                    // Pinning moves the section titles, which the list does not redraw by itself
-                    binding.conversationsList.invalidateItemDecorations()
-                    if (!cached) {
-                        showOrHidePlaceholder(currentList.isEmpty())
-                    }
-                }
-            }
-        } catch (_: Exception) {
-        }
+        // On the very first run there is nothing cached yet: keep showing the loading state
+        // until the conversations come from the system
+        val isFirstLoad = cached && config.appRunCount == 1 && conversations.isEmpty()
+        listState.isLoading = isFirstLoad
+        listState.hasLoaded = !isFirstLoad
+        listState.conversations = sortedConversations
+        listState.hiddenIds = pendingSwipes.keys.toSet()
+        val shownIds = sortedConversations.map { it.threadId }.toSet()
+        listState.selectedIds = listState.selectedIds.intersect(shownIds)
+        refreshListSettings()
     }
 
-    private fun showOrHideProgress(show: Boolean) {
-        if (show) {
-            binding.conversationsProgressBar.show()
-            binding.noConversationsPlaceholder.beVisible()
-            binding.noConversationsPlaceholder.text = getString(R.string.loading_messages)
-        } else {
-            binding.conversationsProgressBar.hide()
-            binding.noConversationsPlaceholder.beGone()
-        }
-    }
-
-    private fun showOrHidePlaceholder(show: Boolean) {
-        binding.conversationsFastscroller.beGoneIf(show)
-        binding.noConversationsPlaceholder.beVisibleIf(show)
-        binding.noConversationsPlaceholder.text = getString(R.string.no_conversations_found)
-        binding.noConversationsPlaceholder2.beVisibleIf(show)
-    }
-
-    private fun fadeOutSearch() {
-        binding.searchHolder.animate()
-            .alpha(0f)
-            .setDuration(SHORT_ANIMATION_DURATION)
-            .withEndAction {
-                binding.searchHolder.beGone()
-                searchTextChanged("", true)
-            }.start()
-    }
-
-    @SuppressLint("NotifyDataSetChanged")
-    private fun notifyDatasetChanged() {
-        getOrCreateConversationsAdapter().notifyDataSetChanged()
-    }
-
-    private fun handleConversationClick(any: Any) {
+    override fun onOpen(conversation: Conversation) {
         Intent(this, ThreadActivity::class.java).apply {
-            val conversation = any as Conversation
             putExtra(THREAD_ID, conversation.threadId)
             putExtra(THREAD_TITLE, conversation.title)
             startActivity(this)
         }
     }
 
-    private fun launchNewConversation() {
+    override fun onNewConversation() {
         hideKeyboard()
         Intent(this, NewConversationActivity::class.java).apply {
             startActivity(this)
         }
+    }
+
+    override fun onOpenSearchResult(result: SearchResult) {
+        hideKeyboard()
+        Intent(this, ThreadActivity::class.java).apply {
+            putExtra(THREAD_ID, result.threadId)
+            putExtra(THREAD_TITLE, result.title)
+            putExtra(SEARCHED_MESSAGE_ID, result.messageId)
+            startActivity(this)
+        }
+    }
+
+    override fun onAction(action: ListAction) {
+        val selected = listState.selectedConversations
+        val single = selected.singleOrNull()
+        when (action) {
+            ListAction.RECYCLE_BIN -> launchRecycleBin()
+            ListAction.ARCHIVED -> launchArchivedConversations()
+            ListAction.SPAM -> launchSpam()
+            ListAction.STARRED -> startActivity(Intent(applicationContext, StarredMessagesActivity::class.java))
+            ListAction.SETTINGS -> launchSettings()
+            ListAction.ABOUT -> launchAbout()
+            ListAction.SELECT_ALL -> listState.selectedIds = listState.shownConversations.map { it.threadId }.toSet()
+            else -> onSelectionAction(action, selected, single)
+        }
+    }
+
+    private fun onSelectionAction(action: ListAction, selected: List<Conversation>, single: Conversation?) {
+        if (selected.isEmpty()) {
+            return
+        }
+        if (single != null && onSingleAction(action, single)) {
+            return
+        }
+        when (action) {
+            ListAction.PIN -> actions.pin(selected, true)
+            ListAction.UNPIN -> actions.pin(selected, false)
+            ListAction.ARCHIVE -> actions.archive(selected)
+            ListAction.DELETE -> actions.delete(selected)
+            ListAction.MARK_READ -> actions.markRead(selected, true)
+            ListAction.MARK_UNREAD -> actions.markRead(selected, false)
+            ListAction.MUTE -> actions.mute(selected, true)
+            ListAction.UNMUTE -> actions.mute(selected, false)
+            ListAction.BLOCK -> actions.block(selected)
+            else -> Unit
+        }
+    }
+
+    /** The actions on a single conversation; returns false for the others. */
+    private fun onSingleAction(action: ListAction, conversation: Conversation): Boolean {
+        when (action) {
+            ListAction.DIAL -> actions.dial(conversation)
+            ListAction.COPY_NUMBER -> actions.copyNumber(conversation)
+            ListAction.ADD_TO_CONTACTS -> actions.addToContacts(conversation)
+            ListAction.RENAME -> actions.rename(conversation)
+            ListAction.DETAILS -> {
+                launchConversationDetails(conversation.threadId)
+                listState.selectedIds = emptySet()
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    override fun onSwipe(swipeAction: Int, conversation: Conversation) {
+        // A new swipe ends the previous bar: the screen settles it, which carries it out
+        pendingSwipes[conversation.threadId] = swipeAction to conversation
+        listState.hiddenIds += conversation.threadId
+    }
+
+    override fun onSwipeSettled(swipeAction: Int, conversation: Conversation, undone: Boolean) {
+        if (pendingSwipes.remove(conversation.threadId) == null) {
+            // Already carried out when leaving the screen
+            return
+        }
+        if (undone) {
+            listState.hiddenIds -= conversation.threadId
+        } else {
+            commitSwipe(swipeAction, conversation)
+        }
+    }
+
+    private fun commitSwipe(swipeAction: Int, conversation: Conversation) {
+        ensureBackgroundThread {
+            if (swipeAction == SWIPE_ACTION_DELETE) {
+                deleteConversation(conversation.threadId)
+            } else {
+                updateConversationArchivedStatus(conversation.threadId, true)
+            }
+            notificationManager.cancel(conversation.threadId.hashCode())
+            runOnUiThread { refreshConversations() }
+        }
+    }
+
+    override fun onToggleRead(conversation: Conversation) {
+        val isNowRead = !conversation.read
+        listState.conversations = listState.conversations.map {
+            if (it.threadId == conversation.threadId) {
+                it.copy(read = isNowRead, unreadCount = if (isNowRead) 0 else maxOf(it.unreadCount, 1))
+            } else {
+                it
+            }
+        }
+        ensureBackgroundThread {
+            if (isNowRead) {
+                markThreadMessagesRead(conversation.threadId)
+            } else {
+                markThreadMessagesUnread(conversation.threadId)
+            }
+            runOnUiThread { refreshConversations() }
+        }
+    }
+
+    override fun onQueryChange(query: String) {
+        listState.query = query
+        lastSearchedText = query
+        if (query.trim().length < 2) {
+            listState.searchResults = emptyList()
+            return
+        }
+        ensureBackgroundThread {
+            val searchQuery = "%$query%"
+            val messages = if (config.useRecycleBin) {
+                messagesDB.getNonRecycledMessagesWithText(searchQuery)
+            } else {
+                messagesDB.getMessagesWithText(searchQuery)
+            }
+            val conversations = conversationsDB.getConversationsWithText(searchQuery)
+            val results = buildSearchResults(messages, conversations)
+            runOnUiThread {
+                if (query == lastSearchedText) {
+                    listState.searchResults = results
+                }
+            }
+        }
+    }
+
+    private fun buildSearchResults(messages: List<Message>, conversations: List<Conversation>): List<SearchResult> {
+        val results = ArrayList<SearchResult>()
+        conversations.forEach { conversation ->
+            val date = (conversation.date * 1000L).formatDateOrTime(
+                context = this,
+                hideTimeOnOtherDays = true,
+                showCurrentYear = true
+            )
+            results.add(
+                SearchResult(
+                    -1, conversation.title, conversation.phoneNumber, date, conversation.threadId, conversation.photoUri
+                )
+            )
+        }
+
+        messages.sortedByDescending { it.id }.forEach { message ->
+            var recipient = message.senderName
+            if (recipient.isEmpty() && message.participants.isNotEmpty()) {
+                recipient = TextUtils.join(", ", message.participants.map { it.name })
+            }
+            val date = (message.date * 1000L).formatDateOrTime(
+                context = this,
+                hideTimeOnOtherDays = true,
+                showCurrentYear = true
+            )
+            results.add(
+                SearchResult(message.id, recipient, message.body, date, message.threadId, message.senderPhotoUri)
+            )
+        }
+        return results
     }
 
     @SuppressLint("NewApi")
@@ -541,103 +587,6 @@ class MainActivity : SimpleActivity() {
             .setIntent(intent)
             .setRank(0)
             .build()
-    }
-
-    private fun searchTextChanged(text: String, forceUpdate: Boolean = false) {
-        if (!binding.mainMenu.isSearchOpen && !forceUpdate) {
-            return
-        }
-
-        lastSearchedText = text
-        binding.searchPlaceholder2.beGoneIf(text.length >= 2)
-        if (text.length >= 2) {
-            ensureBackgroundThread {
-                val searchQuery = "%$text%"
-                val messages = if (config.useRecycleBin) {
-                    messagesDB.getNonRecycledMessagesWithText(searchQuery)
-                } else {
-                    messagesDB.getMessagesWithText(searchQuery)
-                }
-                val conversations = conversationsDB.getConversationsWithText(searchQuery)
-                if (text == lastSearchedText) {
-                    showSearchResults(messages, conversations, text)
-                }
-            }
-        } else {
-            binding.searchPlaceholder.beVisible()
-            binding.searchResultsList.beGone()
-        }
-    }
-
-    private fun showSearchResults(
-        messages: List<Message>,
-        conversations: List<Conversation>,
-        searchedText: String,
-    ) {
-        val searchResults = ArrayList<SearchResult>()
-        conversations.forEach { conversation ->
-            val date = (conversation.date * 1000L).formatDateOrTime(
-                context = this,
-                hideTimeOnOtherDays = true,
-                showCurrentYear = true
-            )
-
-            val searchResult = SearchResult(
-                messageId = -1,
-                title = conversation.title,
-                snippet = conversation.phoneNumber,
-                date = date,
-                threadId = conversation.threadId,
-                photoUri = conversation.photoUri
-            )
-            searchResults.add(searchResult)
-        }
-
-        messages.sortedByDescending { it.id }.forEach { message ->
-            var recipient = message.senderName
-            if (recipient.isEmpty() && message.participants.isNotEmpty()) {
-                val participantNames = message.participants.map { it.name }
-                recipient = TextUtils.join(", ", participantNames)
-            }
-
-            val date = (message.date * 1000L).formatDateOrTime(
-                context = this,
-                hideTimeOnOtherDays = true,
-                showCurrentYear = true
-            )
-
-            val searchResult = SearchResult(
-                messageId = message.id,
-                title = recipient,
-                snippet = message.body,
-                date = date,
-                threadId = message.threadId,
-                photoUri = message.senderPhotoUri
-            )
-            searchResults.add(searchResult)
-        }
-
-        runOnUiThread {
-            binding.searchResultsList.beVisibleIf(searchResults.isNotEmpty())
-            binding.searchPlaceholder.beVisibleIf(searchResults.isEmpty())
-
-            val currAdapter = binding.searchResultsList.adapter
-            if (currAdapter == null) {
-                SearchResultsAdapter(this, searchResults, binding.searchResultsList, searchedText) {
-                    hideKeyboard()
-                    Intent(this, ThreadActivity::class.java).apply {
-                        putExtra(THREAD_ID, (it as SearchResult).threadId)
-                        putExtra(THREAD_TITLE, it.title)
-                        putExtra(SEARCHED_MESSAGE_ID, it.messageId)
-                        startActivity(this)
-                    }
-                }.apply {
-                    binding.searchResultsList.adapter = this
-                }
-            } else {
-                (currAdapter as SearchResultsAdapter).updateItems(searchResults, searchedText)
-            }
-        }
     }
 
     private fun launchRecycleBin() {
