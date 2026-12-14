@@ -1,6 +1,5 @@
 package org.fossify.messages.ui.thread
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -23,20 +21,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
-import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.getTextSize
 import org.fossify.messages.R
 import org.fossify.messages.adapters.getBubblePosition
 import org.fossify.messages.extensions.getActiveSims
-import org.fossify.messages.helpers.SimBadgeDrawable
+import org.fossify.messages.ui.SimBadge
 import org.fossify.messages.helpers.formatRelativeDay
 import org.fossify.commons.extensions.formatTime
 import org.fossify.messages.models.Message
@@ -115,18 +110,6 @@ private fun DatePill(item: ThreadDateTime, textSize: TextUnit, showSim: Boolean)
             }
         }
     }
-}
-
-@Composable
-private fun SimBadge(number: String) {
-    val context = LocalContext.current
-    val sizePx = with(LocalDensity.current) { 15.dp.roundToPx() }
-    val bitmap = remember(number) {
-        SimBadgeDrawable(context, number, context.getProperTextColor())
-            .toBitmap(sizePx * 4 / 5, sizePx)
-            .asImageBitmap()
-    }
-    Image(bitmap, contentDescription = null, modifier = Modifier.size(12.dp, 15.dp))
 }
 
 @Composable

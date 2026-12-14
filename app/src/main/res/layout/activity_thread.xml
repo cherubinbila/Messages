@@ -11,13 +11,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/thread_toolbar"
+        <!-- The top bar, drawn with Compose (ThreadTopBar) -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/thread_top_bar"
             android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            android:background="@color/color_primary"
-            app:menu="@menu/menu_thread"
-            app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
+            android:layout_height="wrap_content" />
 
         <include
             android:id="@+id/thread_search"

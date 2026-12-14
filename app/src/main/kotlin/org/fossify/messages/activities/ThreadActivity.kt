@@ -30,8 +30,8 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.OvershootInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
@@ -40,7 +40,6 @@ import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
 import androidx.core.os.BundleCompat
@@ -60,7 +59,6 @@ import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.copyToClipboard
-import org.fossify.commons.extensions.darkenColor
 import org.fossify.commons.extensions.formatDate
 import org.fossify.commons.extensions.getBottomNavigationBackgroundColor
 import org.fossify.commons.extensions.getContrastColor
@@ -124,8 +122,6 @@ import org.fossify.messages.helpers.buildReactionRemovalText
 import org.fossify.messages.helpers.buildReactionText
 import org.fossify.messages.helpers.ReactionParser
 import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
-import org.fossify.messages.helpers.getSurfaceColor
-import org.fossify.messages.helpers.roundedBackground
 import org.fossify.messages.extensions.searchThreadMessages
 import org.fossify.messages.extensions.getContextualReplies
 import org.fossify.messages.extensions.getQuickRepliesByUse
@@ -220,7 +216,14 @@ import org.fossify.messages.models.ThreadSearchHit
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.SIMCard
 import org.fossify.messages.models.ThreadItem
+import org.fossify.messages.ui.theme.MessagesTheme
+import org.fossify.messages.ui.thread.SendButtonIcon
+import org.fossify.messages.ui.thread.ThreadComposer
+import org.fossify.messages.ui.thread.ThreadComposerActions
+import org.fossify.messages.ui.thread.ThreadComposerState
 import org.fossify.messages.ui.thread.ThreadMessagesController
+import org.fossify.messages.ui.thread.ThreadTopBar
+import org.fossify.messages.ui.thread.ThreadTopBarState
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
 import org.fossify.messages.models.ThreadItem.ThreadError
 import org.fossify.messages.models.ThreadItem.ThreadReactions
@@ -236,7 +239,9 @@ class ThreadActivity : SimpleActivity() {
     private var messagesController: ThreadMessagesController? = null
     private var replyQuote: String? = null
     private var isSendButtonMic = false
-    private val threadHeader by lazy { ThreadHeader(this, binding.threadToolbar) }
+    private val threadHeader by lazy { ThreadTopBarState(this) }
+    private val composer by lazy { ThreadComposerState(this) }
+    private val messageInput get() = composer.input
 
     // The operator of each SIM of availableSIMCards, shown under the contact's name
     private val simOperators = ArrayList<String>()
@@ -245,6 +250,7 @@ class ThreadActivity : SimpleActivity() {
     private var threadReactions: ThreadReactionsSummary? = null
     private val undoSendBar by lazy { UndoSendBar(binding.root, binding.messageHolder.root) }
     private var currentSIMCardIndex = 0
+    private var simClickAction: () -> Unit = {}
     @Volatile
     private var isActivityVisible = false
     @Volatile
@@ -284,7 +290,7 @@ class ThreadActivity : SimpleActivity() {
         ThreadSearchBar(
             activity = this,
             binding = binding.threadSearch,
-            toolbar = binding.threadToolbar,
+            toolbar = binding.threadTopBar,
             search = ::searchConversation,
             onHighlightChanged = { query, hit ->
                 getOrCreateThreadAdapter().setSearchHighlight(query, hit?.let { it.id to it.isMms })
@@ -312,7 +318,8 @@ class ThreadActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-        setupOptionsMenu()
+        setupTopBar()
+        setupComposer()
         refreshMenuItems()
         setupEdgeToEdge(
             padBottomImeAndSystem = listOf(
@@ -335,7 +342,7 @@ class ThreadActivity : SimpleActivity() {
             askRemindLaterFromNotification()
         }
         intent.getStringExtra(THREAD_TITLE)?.let {
-            binding.threadToolbar.title = it
+            threadHeader.title = it
         }
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
@@ -380,6 +387,8 @@ class ThreadActivity : SimpleActivity() {
             navigationIcon = NavigationIcon.Arrow,
             topBarColor = getProperBackgroundColor()
         )
+        threadHeader.refreshStyle()
+        composer.refreshStyle()
 
         isActivityVisible = true
 
@@ -397,8 +406,8 @@ class ThreadActivity : SimpleActivity() {
             val smsDraft = getSmsDraft(threadId)
             if (smsDraft.isNotEmpty()) {
                 runOnUiThread {
-                    binding.messageHolder.threadTypeMessage.setText(smsDraft)
-                    binding.messageHolder.threadTypeMessage.setSelection(smsDraft.length)
+                    messageInput.setText(smsDraft)
+                    messageInput.setSelection(smsDraft.length)
                 }
             }
 
@@ -446,7 +455,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun saveDraftMessage() {
-        val draftMessage = binding.messageHolder.threadTypeMessage.value
+        val draftMessage = messageInput.value
         ensureBackgroundThread {
             if (draftMessage.isNotEmpty() && getAttachmentSelections().isEmpty()) {
                 saveSmsDraft(draftMessage, threadId)
@@ -459,7 +468,7 @@ class ThreadActivity : SimpleActivity() {
     private fun refreshMenuItems() {
         val firstPhoneNumber = participants.firstOrNull()?.phoneNumbers?.firstOrNull()?.value
         val archiveAvailable = config.isArchiveAvailable
-        binding.threadToolbar.menu.apply {
+        threadHeader.menu.apply {
             findItem(R.id.delete).isVisible = threadItems.isNotEmpty()
             findItem(R.id.restore).isVisible = threadItems.isNotEmpty() && isRecycleBin
             findItem(R.id.archive).isVisible =
@@ -487,14 +496,69 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.copy_number).isVisible =
                 participants.size == 1 && !firstPhoneNumber.isNullOrEmpty() && !isRecycleBin
         }
+        threadHeader.menuChanged()
     }
 
-    private fun setupOptionsMenu() {
-        binding.threadToolbar.setOnMenuItemClickListener { menuItem ->
-            if (participants.isEmpty()) return@setOnMenuItemClickListener true
-            if (handleNotificationMenuItem(menuItem.itemId)) return@setOnMenuItemClickListener true
-            return@setOnMenuItemClickListener handleMenuItemAction(menuItem)
+    private fun setupComposer() {
+        val actions = ThreadComposerActions(
+            onAddAttachment = ::toggleAttachmentPicker,
+            onQuickReplies = ::showQuickReplies,
+            onSimClick = { simClickAction() },
+            onSend = { if (isSendButtonMic && !isScheduledMessage) recordVoiceMessage() else sendMessage() },
+            onSendLongClick = {
+                if (!isScheduledMessage && !isSendButtonMic) {
+                    launchScheduleSendDialog()
+                }
+            },
+            onCancelReply = ::cancelReply,
+            onScheduled = { discard ->
+                if (discard) discardScheduledMessage() else launchScheduleSendDialog(scheduledDateTime)
+            },
+        )
+        binding.messageHolder.threadComposer.setContent {
+            MessagesTheme(composer.styleVersion) {
+                ThreadComposer(composer, actions)
+            }
         }
+    }
+
+    private fun toggleAttachmentPicker() {
+        if (binding.messageHolder.attachmentPickerHolder.isVisible()) {
+            isAttachmentPickerVisible = false
+            hideAttachmentPicker()
+            window.insetsController(messageInput).show(WindowInsetsCompat.Type.ime())
+        } else {
+            isAttachmentPickerVisible = true
+            showAttachmentPicker()
+            window.insetsController(messageInput).hide(WindowInsetsCompat.Type.ime())
+        }
+        binding.messageHolder.root.requestApplyInsets()
+    }
+
+    private fun setupTopBar() {
+        binding.threadTopBar.setContent {
+            MessagesTheme(threadHeader.styleVersion) {
+                ThreadTopBar(
+                    state = threadHeader,
+                    onBack = {
+                        hideKeyboard()
+                        finish()
+                    },
+                    onTitleClick = {
+                        threadHeader.menu.findItem(R.id.conversation_details)
+                            ?.takeIf { it.isVisible }
+                            ?.let { onTopBarMenuItem(it) }
+                    },
+                    onMenuItem = ::onTopBarMenuItem,
+                )
+            }
+        }
+    }
+
+    private fun onTopBarMenuItem(menuItem: MenuItem) {
+        if (participants.isEmpty()) return
+        if (handleNotificationMenuItem(menuItem.itemId)) return
+        handleMenuItemAction(menuItem)
     }
 
     /** The search and the notification items of the menu; returns whether [itemId] was one. */
@@ -583,7 +647,7 @@ class ThreadActivity : SimpleActivity() {
             runOnUiThread {
                 if (cachedMessages.isEmpty() && !isSpecialNumber()) {
                     window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-                    binding.messageHolder.threadTypeMessage.requestFocus()
+                    messageInput.requestFocus()
                 }
 
                 setupThreadTitle()
@@ -896,7 +960,7 @@ class ThreadActivity : SimpleActivity() {
 
         val addresses = participants.getAddresses()
         if (message.isMMS || message.body.isEmpty() || addresses.size > 1) {
-            binding.messageHolder.threadTypeMessage.setText(message.body)
+            messageInput.setText(message.body)
             return
         }
 
@@ -1017,7 +1081,7 @@ class ThreadActivity : SimpleActivity() {
 
     /** Stars [messages] or removes their star, then shows it on them. */
     fun setMessagesStarred(messages: List<Message>, starred: Boolean) {
-        val title = binding.threadToolbar.title?.toString().orEmpty()
+        val title = threadHeader.title
         ensureBackgroundThread {
             setMessagesStarred(messages, title, starred)
             runOnUiThread {
@@ -1205,41 +1269,27 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadInputPill.background = roundedBackground(getSurfaceColor(), INPUT_PILL_RADIUS_DP)
             updateSendButtonDrawable()
-
             confirmManageContacts.applyColorFilter(textColor)
-            threadAddAttachment.applyColorFilter(textColor)
-            threadQuickReplies.applyColorFilter(textColor)
 
-            threadCharacterCounter.beVisibleIf(config.showCharacterCounter)
-            threadCharacterCounter.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
-
-            threadTypeMessage.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
-            threadSendMessage.setOnClickListener {
-                if (isSendButtonMic && !isScheduledMessage) recordVoiceMessage() else sendMessage()
-            }
-
-            threadSendMessage.setOnLongClickListener {
-                if (!isScheduledMessage && !isSendButtonMic) {
-                    launchScheduleSendDialog()
-                }
-                true
-            }
-
-            threadSendMessage.isClickable = false
-            threadTypeMessage.onTextChangeListener {
+            val textSize = getTextSize()
+            messageInput.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+            messageInput.setColors(textColor, getProperPrimaryColor(), getProperBackgroundColor())
+            messageInput.onTextChangeListener {
                 checkSendMessageAvailability()
                 val messageString = removeDiacriticsIfNeeded(it)
                 val messageLength = SmsMessage.calculateLength(messageString, false)
-                @SuppressLint("SetTextI18n")
-                threadCharacterCounter.text = "${messageLength[2]}/${messageLength[0]}"
+                composer.counterText = if (config.showCharacterCounter) {
+                    "${messageLength[2]}/${messageLength[0]}"
+                } else {
+                    null
+                }
             }
 
             if (config.sendOnEnter) {
-                threadTypeMessage.inputType = EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES
-                threadTypeMessage.imeOptions = EditorInfo.IME_ACTION_SEND
-                threadTypeMessage.setOnEditorActionListener { _, action, _ ->
+                messageInput.inputType = EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES
+                messageInput.imeOptions = EditorInfo.IME_ACTION_SEND
+                messageInput.setOnEditorActionListener { _, action, _ ->
                     if (action == EditorInfo.IME_ACTION_SEND) {
                         dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
                         return@setOnEditorActionListener true
@@ -1247,7 +1297,7 @@ class ThreadActivity : SimpleActivity() {
                     false
                 }
 
-                threadTypeMessage.setOnKeyListener { _, keyCode, event ->
+                messageInput.setOnKeyListener { _, keyCode, event ->
                     if (keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP) {
                         sendMessage()
                         return@setOnKeyListener true
@@ -1279,22 +1329,7 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
 
-            threadTypeMessage.setText(intent.getStringExtra(THREAD_TEXT))
-            threadQuickReplies.setOnClickListener { showQuickReplies() }
-            threadAddAttachment.setOnClickListener {
-                if (attachmentPickerHolder.isVisible()) {
-                    isAttachmentPickerVisible = false
-                    hideAttachmentPicker()
-                    window.insetsController(binding.messageHolder.threadTypeMessage)
-                        .show(WindowInsetsCompat.Type.ime())
-                } else {
-                    isAttachmentPickerVisible = true
-                    showAttachmentPicker()
-                    window.insetsController(binding.messageHolder.threadTypeMessage)
-                        .hide(WindowInsetsCompat.Type.ime())
-                }
-                binding.messageHolder.threadTypeMessage.requestApplyInsets()
-            }
+            messageInput.setText(intent.getStringExtra(THREAD_TEXT))
 
             addRestoredAttachments()
             if (intent.extras?.containsKey(THREAD_ATTACHMENT_URI) == true) {
@@ -1314,7 +1349,6 @@ class ThreadActivity : SimpleActivity() {
             scrollToBottomBadge.background?.applyColorFilter(primaryColor)
         }
 
-        setupScheduleSendUi()
     }
 
     private fun askForExactAlarmPermissionIfNeeded(callback: () -> Unit = {}) {
@@ -1386,7 +1420,7 @@ class ThreadActivity : SimpleActivity() {
         if (isSpecialNumber() && !isRecycleBin) {
             currentFocus?.clearFocus()
             hideKeyboard()
-            binding.messageHolder.threadTypeMessage.text?.clear()
+            messageInput.text?.clear()
             binding.messageHolder.root.beGone()
             binding.shortCodeHolder.root.beVisible()
             val textColor = getProperTextColor()
@@ -1414,7 +1448,7 @@ class ThreadActivity : SimpleActivity() {
     /** Under the name: the SIM in use and its operator, or with a single SIM the phone number. */
     private fun updateHeaderSubtitle() {
         val sim = availableSIMCards.getOrNull(currentSIMCardIndex)?.takeIf { availableSIMCards.size > 1 }
-        val title = binding.threadToolbar.title?.toString()
+        val title = threadHeader.title
         val number = participants.singleOrNull()?.phoneNumbers?.firstOrNull()?.value?.takeIf { it != title }
         threadHeader.bindSubtitle(sim?.id, simOperators.getOrNull(currentSIMCardIndex), number)
     }
@@ -1451,16 +1485,11 @@ class ThreadActivity : SimpleActivity() {
 
             currentSIMCardIndex = getProperSimIndex(availableSIMs, numbers)
             updateHeaderSubtitle()
-            binding.messageHolder.threadSelectSimIcon.applyColorFilter(getProperTextColor())
-            binding.messageHolder.threadSelectSimIcon.beVisible()
-            binding.messageHolder.threadSelectSimNumber.beVisible()
-
             if (availableSIMCards.isNotEmpty()) {
-                binding.messageHolder.threadSelectSimIcon.setOnClickListener {
+                simClickAction = {
                     currentSIMCardIndex = (currentSIMCardIndex + 1) % availableSIMCards.size
                     val currentSIMCard = availableSIMCards[currentSIMCardIndex]
-                    @SuppressLint("SetTextI18n")
-                    binding.messageHolder.threadSelectSimNumber.text = currentSIMCard.id.toString()
+                    composer.simNumber = currentSIMCard.id.toString()
                     val currentSubscriptionId = currentSIMCard.subscriptionId
                     numbers.forEach {
                         config.saveUseSIMIdAtNumber(it, currentSubscriptionId)
@@ -1470,22 +1499,12 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
 
-            binding.messageHolder.threadSelectSimNumber.setTextColor(
-                getProperTextColor().getContrastColor()
-            )
-            try {
-                @SuppressLint("SetTextI18n")
-                binding.messageHolder.threadSelectSimNumber.text =
-                    (availableSIMCards[currentSIMCardIndex].id).toString()
-            } catch (e: Exception) {
-                showErrorToast(e)
-            }
+            composer.simNumber = availableSIMCards.getOrNull(currentSIMCardIndex)?.id?.toString()
         }
     }
 
     private fun hideSIMSelector() {
-        binding.messageHolder.threadSelectSimIcon.beGone()
-        binding.messageHolder.threadSelectSimNumber.beGone()
+        composer.simNumber = null
         updateHeaderSubtitle()
     }
 
@@ -1882,7 +1901,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun getAttachmentsAdapter(): AttachmentsAdapter? {
-        val adapter = binding.messageHolder.threadAttachmentsRecyclerview.adapter
+        val adapter = composer.attachmentsList.adapter
         return adapter as? AttachmentsAdapter
     }
 
@@ -1916,17 +1935,17 @@ class ThreadActivity : SimpleActivity() {
         if (adapter == null) {
             adapter = AttachmentsAdapter(
                 activity = this,
-                recyclerView = binding.messageHolder.threadAttachmentsRecyclerview,
+                recyclerView = composer.attachmentsList,
                 onAttachmentsRemoved = {
-                    binding.messageHolder.threadAttachmentsRecyclerview.beGone()
+                    composer.showAttachments = false
                     checkSendMessageAvailability()
                 },
                 onReady = { checkSendMessageAvailability() }
             )
-            binding.messageHolder.threadAttachmentsRecyclerview.adapter = adapter
+            composer.attachmentsList.adapter = adapter
         }
 
-        binding.messageHolder.threadAttachmentsRecyclerview.beVisible()
+        composer.showAttachments = true
         val attachment = AttachmentSelection(
             id = id,
             uri = uri,
@@ -1970,15 +1989,13 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun checkSendMessageAvailability() {
-        binding.messageHolder.apply {
-            val hasText = threadTypeMessage.text!!.isNotEmpty()
+        run {
+            val hasText = messageInput.text!!.isNotEmpty()
             val attachments = getAttachmentSelections()
             // With nothing typed, the button records a voice message instead
             val canSend = hasText || (attachments.isNotEmpty() && attachments.none { it.isPending })
             val canRecord = !hasText && attachments.isEmpty() && !isScheduledMessage
-            threadSendMessage.isEnabled = canSend || canRecord
-            threadSendMessage.isClickable = canSend || canRecord
-            threadSendMessage.alpha = if (canSend || canRecord) 1f else DISABLED_SEND_ALPHA
+            composer.sendEnabled = canSend || canRecord
             if (isSendButtonMic != canRecord) {
                 isSendButtonMic = canRecord
                 updateSendButtonDrawable()
@@ -1989,7 +2006,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun sendMessage() {
-        var text = binding.messageHolder.threadTypeMessage.value
+        var text = messageInput.value
         if (text.isEmpty() && getAttachmentSelections().isEmpty()) {
             showErrorToast(getString(org.fossify.commons.R.string.unknown_error_occurred))
             return
@@ -2088,17 +2105,17 @@ class ThreadActivity : SimpleActivity() {
         }
 
         // Keep what was typed, to put it back if the user changes their mind
-        val typedText = binding.messageHolder.threadTypeMessage.value
+        val typedText = messageInput.value
         val quote = replyQuote
-        val replyTitle = binding.messageHolder.replyTitle.text.toString()
+        val replyTitle = composer.replyTitle.orEmpty()
         val selections = getAttachmentSelections().toList()
         clearCurrentMessage()
         undoSendBar.schedule(
             seconds = delaySeconds,
             send = { sendNow(text, addresses, subscriptionId, attachments) },
             undo = {
-                binding.messageHolder.threadTypeMessage.setText(typedText)
-                binding.messageHolder.threadTypeMessage.setSelection(typedText.length)
+                messageInput.setText(typedText)
+                messageInput.setSelection(typedText.length)
                 quote?.let { showReplyBar(replyTitle, it) }
                 selections.forEach { addAttachment(it.uri, it.mimetype) }
             }
@@ -2158,7 +2175,7 @@ class ThreadActivity : SimpleActivity() {
      * first. The chosen one goes into the input, to send as is or edit.
      */
     private fun showQuickReplies() {
-        val anchor = binding.messageHolder.threadQuickReplies
+        val anchor = messageInput
         val lastMessage = messages.lastOrNull()
         val received = lastMessage?.takeIf { it.isReceivedMessage() }?.body
         val contextual = getContextualReplies(received)
@@ -2190,7 +2207,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun insertQuickReply(reply: String) {
-        binding.messageHolder.threadTypeMessage.apply {
+        messageInput.apply {
             val current = value
             setText(if (current.isBlank()) reply else "$current $reply")
             setSelection(text?.length ?: 0)
@@ -2230,23 +2247,14 @@ class ThreadActivity : SimpleActivity() {
 
     private fun showReplyBar(title: String, excerpt: String) {
         replyQuote = excerpt
-        binding.messageHolder.apply {
-            replyTitle.text = title
-            replyTitle.setTextColor(getProperPrimaryColor())
-            replyExcerpt.text = excerpt
-            replyExcerpt.setTextColor(getProperTextColor())
-            replyIcon.applyColorFilter(getProperTextColor())
-            cancelReply.applyColorFilter(getProperTextColor())
-            cancelReply.setOnClickListener { cancelReply() }
-            replyHolder.beVisible()
-            threadTypeMessage.requestFocus()
-            showKeyboard(threadTypeMessage)
-        }
+        composer.showReply(title, excerpt)
+        messageInput.requestFocus()
+        showKeyboard(messageInput)
     }
 
     private fun cancelReply() {
         replyQuote = null
-        binding.messageHolder.replyHolder.beGone()
+        composer.hideReply()
     }
 
     // SMS can't carry a real reply, so the quoted text goes first, on its own line
@@ -2265,7 +2273,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun clearCurrentMessage() {
-        binding.messageHolder.threadTypeMessage.setText("")
+        messageInput.setText("")
         cancelReply()
         getAttachmentsAdapter()?.clear()
         checkSendMessageAvailability()
@@ -2502,10 +2510,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateMessageType() {
-        val text = binding.messageHolder.threadTypeMessage.text.toString()
+        val text = messageInput.text.toString()
         // The hint tells whether the message leaves as an SMS or an MMS
         val hintId = if (isMmsMessage(text)) R.string.mms_message_hint else R.string.sms_message_hint
-        binding.messageHolder.threadTypeMessage.hint = getString(hintId)
+        messageInput.hint = getString(hintId)
     }
 
     private fun showScheduledMessageInfo(message: Message) {
@@ -2558,7 +2566,7 @@ class ThreadActivity : SimpleActivity() {
     private fun editScheduledMessage(message: Message) {
         scheduledMessage = message
         clearCurrentMessage()
-        binding.messageHolder.threadTypeMessage.setText(message.body)
+        messageInput.setText(message.body)
         extractAttachments(message)
         scheduledDateTime = DateTime(message.millis())
         showScheduleMessageDialog()
@@ -2588,37 +2596,20 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun setupScheduleSendUi() = binding.messageHolder.apply {
-        val textColor = getProperTextColor()
-        scheduledMessageHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
-        scheduledMessageIcon.applyColorFilter(textColor)
-        scheduledMessageButton.apply {
-            setTextColor(textColor)
-            setOnClickListener {
-                launchScheduleSendDialog(scheduledDateTime)
-            }
-        }
-
-        discardScheduledMessage.apply {
-            applyColorFilter(textColor)
-            setOnClickListener {
-                hideScheduleSendUi()
-                if (scheduledMessage != null) {
-                    cancelScheduledMessageAndRefresh(scheduledMessage!!)
-                    scheduledMessage = null
-                }
-            }
+    private fun discardScheduledMessage() {
+        hideScheduleSendUi()
+        if (scheduledMessage != null) {
+            cancelScheduledMessageAndRefresh(scheduledMessage!!)
+            scheduledMessage = null
         }
     }
 
     private fun showScheduleMessageDialog() {
         isScheduledMessage = true
         updateSendButtonDrawable()
-        binding.messageHolder.scheduledMessageHolder.beVisible()
-
         val dateTime = scheduledDateTime
         val millis = dateTime.millis
-        binding.messageHolder.scheduledMessageButton.text =
+        composer.scheduledText =
             if (dateTime.yearOfCentury().get() > DateTime.now().yearOfCentury().get()) {
                 millis.formatDate(this)
             } else {
@@ -2629,22 +2620,15 @@ class ThreadActivity : SimpleActivity() {
 
     private fun hideScheduleSendUi() {
         isScheduledMessage = false
-        binding.messageHolder.scheduledMessageHolder.beGone()
+        composer.scheduledText = null
         updateSendButtonDrawable()
     }
 
     private fun updateSendButtonDrawable() {
-        val drawableResId = when {
-            isScheduledMessage -> R.drawable.ic_schedule_send_vector
-            isSendButtonMic -> org.fossify.commons.R.drawable.ic_microphone_vector
-            else -> R.drawable.ic_send_vector
-        }
-        val primaryColor = getProperPrimaryColor()
-        binding.messageHolder.threadSendMessage.apply {
-            background = roundedBackground(primaryColor, INPUT_PILL_RADIUS_DP)
-            setImageResource(drawableResId)
-            applyColorFilter(primaryColor.getContrastColor())
-            contentDescription = getString(if (isSendButtonMic) R.string.voice_message else R.string.send_message)
+        composer.sendIcon = when {
+            isScheduledMessage -> SendButtonIcon.SCHEDULE
+            isSendButtonMic -> SendButtonIcon.MIC
+            else -> SendButtonIcon.SEND
         }
     }
 
@@ -2778,7 +2762,7 @@ class ThreadActivity : SimpleActivity() {
     private fun showAttachmentPicker() {
         binding.messageHolder.attachmentPickerDivider.showWithAnimation()
         binding.messageHolder.attachmentPickerHolder.showWithAnimation()
-        animateAttachmentButton(rotation = -135f)
+        composer.isPickerOpen = true
     }
 
     private fun maybeSetupRecycleBinView() {
@@ -2791,19 +2775,11 @@ class ThreadActivity : SimpleActivity() {
         binding.messageHolder.attachmentPickerDivider.beGone()
         binding.messageHolder.attachmentPickerHolder.apply {
             beGone()
-            updateLayoutParams<ConstraintLayout.LayoutParams> {
+            updateLayoutParams<ViewGroup.LayoutParams> {
                 height = config.keyboardHeight
             }
         }
-        animateAttachmentButton(rotation = 0f)
-    }
-
-    private fun animateAttachmentButton(rotation: Float) {
-        binding.messageHolder.threadAddAttachment.animate()
-            .rotation(rotation)
-            .setDuration(500L)
-            .setInterpolator(OvershootInterpolator())
-            .start()
+        composer.isPickerOpen = false
     }
 
     private fun getBottomBarColor() = if (isDynamicTheme()) {
@@ -2813,9 +2789,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     fun setupMessagingEdgeToEdge() {
+        // The message field lives in Compose, a plain view of the same holder listens instead
         ViewCompat.setOnApplyWindowInsetsListener(
-            binding.messageHolder.threadTypeMessage
-        ) { view, insets ->
+            binding.messageHolder.attachmentPickerDivider
+        ) { _, insets ->
             val type = WindowInsetsCompat.Type.ime()
             val isKeyboardVisible = insets.isVisible(type)
             if (isKeyboardVisible) {
@@ -2842,8 +2819,6 @@ class ThreadActivity : SimpleActivity() {
         private const val TYPE_SEND = 15
         private const val TYPE_DELETE = 16
         private const val MIN_DATE_TIME_DIFF_SECS = 300
-        private const val INPUT_PILL_RADIUS_DP = 24f
-        private const val DISABLED_SEND_ALPHA = 0.4f
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 3
         private const val SCROLL_TO_BOTTOM_TOLERANCE = 2
         private const val MAX_REPLY_EXCERPT_LENGTH = 60
