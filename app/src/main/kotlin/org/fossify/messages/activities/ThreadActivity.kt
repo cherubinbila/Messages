@@ -120,6 +120,9 @@ import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.MessageQuote
+import org.fossify.messages.helpers.askMuteConversations
+import org.fossify.messages.helpers.isConversationMuted
+import org.fossify.messages.helpers.unmuteConversations
 import org.fossify.messages.helpers.buildReactionText
 import org.fossify.messages.helpers.ReactionParser
 import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
@@ -459,6 +462,9 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
             findItem(R.id.search_in_conversation).isVisible = threadItems.isNotEmpty()
+            val isMuted = isConversationMuted(threadId)
+            findItem(R.id.mute_conversation).isVisible = !isMuted && !isRecycleBin
+            findItem(R.id.unmute_conversation).isVisible = isMuted && !isRecycleBin
 
             // allow saving number in cases when we don't have it stored yet
             findItem(R.id.add_number_to_contact).isVisible =
@@ -471,12 +477,25 @@ class ThreadActivity : SimpleActivity() {
     private fun setupOptionsMenu() {
         binding.threadToolbar.setOnMenuItemClickListener { menuItem ->
             if (participants.isEmpty()) return@setOnMenuItemClickListener true
-            if (menuItem.itemId == R.id.search_in_conversation) {
-                searchBar.open()
-                return@setOnMenuItemClickListener true
-            }
+            if (handleNotificationMenuItem(menuItem.itemId)) return@setOnMenuItemClickListener true
             return@setOnMenuItemClickListener handleMenuItemAction(menuItem)
         }
+    }
+
+    /** The search and the notification items of the menu; returns whether [itemId] was one. */
+    private fun handleNotificationMenuItem(itemId: Int): Boolean {
+        when (itemId) {
+            R.id.search_in_conversation -> searchBar.open()
+            R.id.mute_conversation -> askMuteConversations(listOf(threadId)) { refreshMenuItems() }
+            R.id.unmute_conversation -> {
+                unmuteConversations(listOf(threadId))
+                toast(R.string.notifications_turned_on)
+                refreshMenuItems()
+            }
+
+            else -> return false
+        }
+        return true
     }
 
     private fun handleMenuItemAction(menuItem: MenuItem): Boolean {

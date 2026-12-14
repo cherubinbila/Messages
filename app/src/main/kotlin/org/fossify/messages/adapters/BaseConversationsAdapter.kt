@@ -28,6 +28,7 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
+import org.fossify.messages.helpers.isConversationMuted
 import org.fossify.messages.models.Conversation
 
 @Suppress("LeakingThis")
@@ -200,6 +201,8 @@ abstract class BaseConversationsAdapter(
                 activity.config.pinnedConversations.contains(conversation.threadId.toString())
             )
             pinIndicator.applyColorFilter(textColor)
+            muteIndicator.beVisibleIf(activity.isConversationMuted(conversation.threadId))
+            muteIndicator.applyColorFilter(textColor)
 
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
 

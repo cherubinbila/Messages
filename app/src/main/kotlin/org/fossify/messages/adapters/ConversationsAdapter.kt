@@ -4,6 +4,7 @@ import android.content.Intent
 import android.text.TextUtils
 import android.view.Menu
 import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.commons.extensions.toast
 import org.fossify.commons.extensions.addBlockedNumber
 import org.fossify.commons.extensions.copyToClipboard
 import org.fossify.commons.extensions.launchActivityIntent
@@ -23,6 +24,9 @@ import org.fossify.messages.extensions.markThreadMessagesUnread
 import org.fossify.messages.extensions.renameConversation
 import org.fossify.messages.extensions.updateConversationArchivedStatus
 import org.fossify.messages.helpers.refreshConversations
+import org.fossify.messages.helpers.askMuteConversations
+import org.fossify.messages.helpers.getMutedThreadIds
+import org.fossify.messages.helpers.unmuteConversations
 import org.fossify.messages.messaging.isShortCodeWithLetters
 import org.fossify.messages.models.Conversation
 
@@ -57,6 +61,9 @@ class ConversationsAdapter(
             findItem(R.id.cab_mark_as_unread).isVisible = selectedItems.any { it.read }
             findItem(R.id.cab_archive).isVisible = archiveAvailable
             checkPinBtnVisibility(this)
+            val mutedThreadIds = activity.getMutedThreadIds()
+            findItem(R.id.cab_mute_conversation).isVisible = selectedItems.any { it.threadId !in mutedThreadIds }
+            findItem(R.id.cab_unmute_conversation).isVisible = selectedItems.all { it.threadId in mutedThreadIds }
         }
     }
 
@@ -81,6 +88,8 @@ class ConversationsAdapter(
             R.id.cab_mark_as_unread -> markAsUnread()
             R.id.cab_pin_conversation -> pinConversation(true)
             R.id.cab_unpin_conversation -> pinConversation(false)
+            R.id.cab_mute_conversation -> muteConversations(true)
+            R.id.cab_unmute_conversation -> muteConversations(false)
             R.id.cab_select_all -> selectAll()
         }
     }
@@ -299,6 +308,22 @@ class ConversationsAdapter(
             notifyItemChanged(it)
         }
         refreshConversationsAndFinishActMode()
+    }
+
+    private fun muteConversations(mute: Boolean) {
+        val threadIds = getSelectedItems().map { it.threadId }
+        val positions = getSelectedItemPositions()
+        val onDone = {
+            positions.forEach { notifyItemChanged(it) }
+            finishActMode()
+        }
+        if (mute) {
+            activity.askMuteConversations(threadIds, onDone)
+        } else {
+            activity.unmuteConversations(threadIds)
+            activity.toast(R.string.notifications_turned_on)
+            onDone()
+        }
     }
 
     private fun checkPinBtnVisibility(menu: Menu) {

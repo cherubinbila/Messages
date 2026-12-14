@@ -178,6 +178,15 @@
     <string name="reaction_disliked">N’a pas aimé « %s »</string>
     <string name="reaction_laughed">A ri de « %s »</string>
     <string name="reaction_with_emoji">A réagi avec %1$s à « %2$s »</string>
+    <string name="mute_conversation">Mettre en sourdine</string>
+    <string name="unmute_conversation">Réactiver les notifications</string>
+    <string name="mute_one_hour">Pendant 1 heure</string>
+    <string name="mute_eight_hours">Pendant 8 heures</string>
+    <string name="mute_one_week">Pendant 1 semaine</string>
+    <string name="mute_until_turned_on">Jusqu’à ce que je les réactive</string>
+    <string name="muted_until">Notifications en sourdine jusqu’à %s</string>
+    <string name="muted_until_turned_on">Notifications en sourdine</string>
+    <string name="notifications_turned_on">Notifications réactivées</string>
     <string name="copy_code">Copier le code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copié</string>

@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Failed SMS are sent again by themselves when the network is back, up to 5 times within a day (can be turned off in the settings)
 - Quotes of swipe replies are shown as a quote block; touching one scrolls to the quoted message
 - React to a message with an emoji, sent the way iPhones and Google Messages show as a reaction
+- Mute the notifications of a conversation for 1 hour, 8 hours, 1 week or until turned back on
 
 ## [1.12.0] - 2026-12-13
 ### Added
