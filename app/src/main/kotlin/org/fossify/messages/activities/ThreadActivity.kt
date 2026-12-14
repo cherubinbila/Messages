@@ -222,6 +222,7 @@ import org.fossify.messages.ui.thread.ThreadComposer
 import org.fossify.messages.ui.thread.ThreadComposerActions
 import org.fossify.messages.ui.thread.ThreadComposerState
 import org.fossify.messages.ui.thread.ThreadMessagesController
+import org.fossify.messages.ui.thread.ThreadSearchTopBar
 import org.fossify.messages.ui.thread.ThreadTopBar
 import org.fossify.messages.ui.thread.ThreadTopBarState
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
@@ -289,8 +290,6 @@ class ThreadActivity : SimpleActivity() {
     private val searchBar by lazy {
         ThreadSearchBar(
             activity = this,
-            binding = binding.threadSearch,
-            toolbar = binding.threadTopBar,
             search = ::searchConversation,
             onHighlightChanged = { query, hit ->
                 getOrCreateThreadAdapter().setSearchHighlight(query, hit?.let { it.id to it.isMms })
@@ -538,6 +537,10 @@ class ThreadActivity : SimpleActivity() {
     private fun setupTopBar() {
         binding.threadTopBar.setContent {
             MessagesTheme(threadHeader.styleVersion) {
+                if (searchBar.isOpen) {
+                    ThreadSearchTopBar(searchBar)
+                    return@MessagesTheme
+                }
                 ThreadTopBar(
                     state = threadHeader,
                     onBack = {

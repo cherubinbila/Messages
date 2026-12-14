@@ -2,32 +2,21 @@ package org.fossify.messages.activities
 
 import android.os.Handler
 import android.os.Looper
-import android.view.View
-import android.view.inputmethod.EditorInfo
-import androidx.core.widget.doAfterTextChanged
-import org.fossify.commons.extensions.applyColorFilter
-import org.fossify.commons.extensions.beGone
-import org.fossify.commons.extensions.beVisible
-import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.getProperBackgroundColor
-import org.fossify.commons.extensions.getProperPrimaryColor
-import org.fossify.commons.extensions.getProperTextColor
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import org.fossify.commons.extensions.hideKeyboard
-import org.fossify.commons.extensions.showKeyboard
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
-import org.fossify.messages.databinding.LayoutThreadSearchBarBinding
-import org.fossify.messages.models.ThreadSearchHit
 import org.fossify.messages.helpers.SearchTextMatcher
+import org.fossify.messages.models.ThreadSearchHit
 
 /**
- * The search bar of a conversation. It takes the place of the toolbar, finds the query in the
- * whole conversation and steps through the results, from the newest to the oldest.
+ * The search of a conversation, shown in place of its top bar (see ThreadTopBar). It finds the
+ * query in the whole conversation and steps through the results, from the newest to the oldest.
  */
 class ThreadSearchBar(
     private val activity: SimpleActivity,
-    private val binding: LayoutThreadSearchBarBinding,
-    private val toolbar: View,
     private val search: (query: String) -> List<ThreadSearchHit>,
     private val onHighlightChanged: (normalizedQuery: String, currentHit: ThreadSearchHit?) -> Unit,
     private val onHitSelected: (hit: ThreadSearchHit) -> Unit,
@@ -38,60 +27,53 @@ class ThreadSearchBar(
     private var searchedQuery = ""
     private var highlightedQuery = ""
 
-    val isOpen get() = binding.threadSearchBar.visibility == View.VISIBLE
+    var isOpen by mutableStateOf(false)
+        private set
+    var query by mutableStateOf("")
+        private set
 
-    init {
-        binding.apply {
-            threadSearchClose.setOnClickListener { close() }
-            threadSearchOlder.setOnClickListener { selectHit(position + 1) }
-            threadSearchNewer.setOnClickListener { selectHit(position - 1) }
-            threadSearchQuery.doAfterTextChanged {
-                handler.removeCallbacksAndMessages(null)
-                handler.postDelayed({ runSearch(it?.toString().orEmpty()) }, SEARCH_DELAY_MS)
-            }
-            threadSearchQuery.setOnEditorActionListener { _, actionId, _ ->
-                if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                    handler.removeCallbacksAndMessages(null)
-                    runSearch(threadSearchQuery.text.toString())
-                    activity.hideKeyboard()
-                    true
-                } else {
-                    false
-                }
-            }
-        }
-    }
+    /** "2/5", or that nothing was found; null before anything is searched. */
+    var resultText by mutableStateOf<String?>(null)
+        private set
+    var canGoOlder by mutableStateOf(false)
+        private set
+    var canGoNewer by mutableStateOf(false)
+        private set
 
     fun open() {
-        binding.apply {
-            val textColor = activity.getProperTextColor()
-            val backgroundColor = activity.getProperBackgroundColor()
-            threadSearchBar.setBackgroundColor(backgroundColor)
-            threadSearchCount.setTextColor(textColor)
-            arrayOf(threadSearchClose, threadSearchOlder, threadSearchNewer).forEach {
-                it.applyColorFilter(textColor)
-            }
-            threadSearchQuery.setColors(textColor, activity.getProperPrimaryColor(), backgroundColor)
-
-            toolbar.beGone()
-            threadSearchBar.beVisible()
-            threadSearchQuery.setText("")
-            activity.showKeyboard(threadSearchQuery)
-        }
+        query = ""
+        isOpen = true
         showResults()
     }
 
     fun close() {
         handler.removeCallbacksAndMessages(null)
         activity.hideKeyboard()
-        binding.threadSearchBar.beGone()
-        toolbar.beVisible()
+        isOpen = false
         hits = emptyList()
         position = -1
         searchedQuery = ""
         highlightedQuery = ""
+        resultText = null
         onHighlightChanged("", null)
     }
+
+    fun onQueryChange(newQuery: String) {
+        query = newQuery
+        handler.removeCallbacksAndMessages(null)
+        handler.postDelayed({ runSearch(newQuery) }, SEARCH_DELAY_MS)
+    }
+
+    /** The search key of the keyboard: searches at once and puts the keyboard away. */
+    fun searchNow() {
+        handler.removeCallbacksAndMessages(null)
+        runSearch(query)
+        activity.hideKeyboard()
+    }
+
+    fun older() = selectHit(position + 1)
+
+    fun newer() = selectHit(position - 1)
 
     private fun runSearch(query: String) {
         searchedQuery = query
@@ -129,28 +111,18 @@ class ThreadSearchBar(
     }
 
     private fun showResults() {
-        binding.apply {
-            val hasQuery = SearchTextMatcher.normalizeQuery(searchedQuery).isNotEmpty()
-            threadSearchCount.beVisibleIf(hasQuery)
-            threadSearchCount.text = if (hits.isEmpty()) {
-                activity.getString(R.string.no_search_results)
-            } else {
-                activity.getString(R.string.search_result_position, position + 1, hits.size)
-            }
-
-            setEnabled(threadSearchOlder, position + 1 < hits.size)
-            setEnabled(threadSearchNewer, position > 0)
+        val hasQuery = SearchTextMatcher.normalizeQuery(searchedQuery).isNotEmpty()
+        resultText = when {
+            !hasQuery -> null
+            hits.isEmpty() -> activity.getString(R.string.no_search_results)
+            else -> activity.getString(R.string.search_result_position, position + 1, hits.size)
         }
+        canGoOlder = position + 1 < hits.size
+        canGoNewer = position > 0
         onHighlightChanged(highlightedQuery, hits.getOrNull(position))
-    }
-
-    private fun setEnabled(view: View, isEnabled: Boolean) {
-        view.isEnabled = isEnabled
-        view.alpha = if (isEnabled) 1f else DISABLED_ALPHA
     }
 
     companion object {
         private const val SEARCH_DELAY_MS = 300L
-        private const val DISABLED_ALPHA = 0.4f
     }
 }
