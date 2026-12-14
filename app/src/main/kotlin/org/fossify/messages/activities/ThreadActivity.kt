@@ -238,6 +238,10 @@ class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
     private var replyQuote: String? = null
     private var isSendButtonMic = false
+    private val threadHeader by lazy { ThreadHeader(this, binding.threadToolbar) }
+
+    // The operator of each SIM of availableSIMCards, shown under the contact's name
+    private val simOperators = ArrayList<String>()
 
     @Volatile
     private var threadReactions: ThreadReactionsSummary? = null
@@ -1425,18 +1429,25 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupThreadTitle() {
-        val title = conversation?.title
-        binding.threadToolbar.title = if (!title.isNullOrEmpty()) {
-            title
-        } else {
-            participants.getThreadTitle()
-        }
+        val title = conversation?.title.takeUnless { it.isNullOrEmpty() } ?: participants.getThreadTitle()
+        val isGroup = conversation?.isGroupConversation ?: (participants.size > 1)
+        threadHeader.bindTitle(title, conversation?.photoUri, isGroup)
+        updateHeaderSubtitle()
+    }
+
+    /** Under the name: the SIM in use and its operator, or with a single SIM the phone number. */
+    private fun updateHeaderSubtitle() {
+        val sim = availableSIMCards.getOrNull(currentSIMCardIndex)?.takeIf { availableSIMCards.size > 1 }
+        val title = binding.threadToolbar.title?.toString()
+        val number = participants.singleOrNull()?.phoneNumbers?.firstOrNull()?.value?.takeIf { it != title }
+        threadHeader.bindSubtitle(sim?.id, simOperators.getOrNull(currentSIMCardIndex), number)
     }
 
     @SuppressLint("MissingPermission")
     private fun setupSIMSelector() {
         // rebuilt on every refresh, so a SIM removed or disabled meanwhile is never picked
         availableSIMCards.clear()
+        simOperators.clear()
         val availableSIMs = subscriptionManagerCompat().activeSubscriptionInfoList.orEmpty()
         if (availableSIMs.size <= 1) {
             hideSIMSelector()
@@ -1448,6 +1459,7 @@ class ThreadActivity : SimpleActivity() {
                 }
                 val simCard = SIMCard(index + 1, subscriptionInfo.subscriptionId, label)
                 availableSIMCards.add(simCard)
+                simOperators.add((subscriptionInfo.carrierName ?: subscriptionInfo.displayName)?.toString().orEmpty())
             }
 
             val numbers = ArrayList<String>()
@@ -1462,6 +1474,7 @@ class ThreadActivity : SimpleActivity() {
             }
 
             currentSIMCardIndex = getProperSimIndex(availableSIMs, numbers)
+            updateHeaderSubtitle()
             binding.messageHolder.threadSelectSimIcon.applyColorFilter(getProperTextColor())
             binding.messageHolder.threadSelectSimIcon.beVisible()
             binding.messageHolder.threadSelectSimNumber.beVisible()
@@ -1477,6 +1490,7 @@ class ThreadActivity : SimpleActivity() {
                         config.saveUseSIMIdAtNumber(it, currentSubscriptionId)
                     }
                     toast(currentSIMCard.label)
+                    updateHeaderSubtitle()
                 }
             }
 
@@ -1496,6 +1510,7 @@ class ThreadActivity : SimpleActivity() {
     private fun hideSIMSelector() {
         binding.messageHolder.threadSelectSimIcon.beGone()
         binding.messageHolder.threadSelectSimNumber.beGone()
+        updateHeaderSubtitle()
     }
 
     @SuppressLint("MissingPermission")
