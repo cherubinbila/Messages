@@ -205,6 +205,24 @@
         <item quantity="other">%d secondes</item>
     </plurals>
     <string name="sending_in">Envoi dans %d s…</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_appearance_summary">Couleurs, thème, taille du texte, langue</string>
+    <string name="settings_conversations">Conversations</string>
+    <string name="settings_conversations_summary">Balayages, réponses rapides</string>
+    <string name="settings_sending">Envoi des SMS</string>
+    <string name="settings_sending_summary">Annulation, économie, renvoi, MMS</string>
+    <string name="settings_notifications_summary">Son, écran de verrouillage, réponses suggérées</string>
+    <string name="settings_blocking">Blocage et spam</string>
+    <string name="settings_blocking_summary">Numéros, mots-clés, dossier spam</string>
+    <string name="settings_backup">Sauvegarde et transfert</string>
+    <string name="settings_backup_summary">Sauvegarde auto, export, import</string>
+    <string name="settings_archive_and_bin">Archive et corbeille</string>
+    <string name="settings_archive_and_bin_summary">Conserver, vider la corbeille</string>
+    <string name="settings_security_summary">Verrouiller l’application</string>
+    <string name="search_a_setting">Rechercher un réglage</string>
+    <string name="no_setting_found">Aucun réglage trouvé</string>
+    <string name="preview_received_message">On se voit à 20h ?</string>
+    <string name="preview_sent_message">Parfait, à tout à l’heure !</string>
     <string name="send_message">Envoyer</string>
     <string name="search_in_messages">Rechercher dans les messages</string>
     <string name="pinned_conversations">Épinglées</string>

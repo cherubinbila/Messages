@@ -133,6 +133,7 @@ private fun Context.showAutoBackupFailedNotification(reason: String) {
     notificationManager.createNotificationChannel(channel)
 
     val intent = Intent(this, SettingsActivity::class.java)
+        .putExtra(SettingsCategory.EXTRA_CATEGORY, SettingsCategory.BACKUP.name)
     val pendingIntent = PendingIntent.getActivity(
         this,
         AUTO_BACKUP_NOTIFICATION_ID,

@@ -232,6 +232,24 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <string name="sending_in">Sending in %d s…</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_summary">Colors, theme, text size, language</string>
+    <string name="settings_conversations">Conversations</string>
+    <string name="settings_conversations_summary">Swipes, quick replies</string>
+    <string name="settings_sending">Sending SMS</string>
+    <string name="settings_sending_summary">Undo, saving SMS, retry, MMS</string>
+    <string name="settings_notifications_summary">Sound, lock screen, suggested replies</string>
+    <string name="settings_blocking">Blocking and spam</string>
+    <string name="settings_blocking_summary">Numbers, keywords, spam folder</string>
+    <string name="settings_backup">Backup and transfer</string>
+    <string name="settings_backup_summary">Automatic backup, export, import</string>
+    <string name="settings_archive_and_bin">Archive and recycle bin</string>
+    <string name="settings_archive_and_bin_summary">Keep archived, empty the bin</string>
+    <string name="settings_security_summary">Lock the app</string>
+    <string name="search_a_setting">Search a setting</string>
+    <string name="no_setting_found">No setting found</string>
+    <string name="preview_received_message">See you at 8?</string>
+    <string name="preview_sent_message">Perfect, see you later!</string>
     <string name="send_message">Send</string>
     <string name="search_in_messages">Search messages</string>
     <string name="pinned_conversations">Pinned</string>

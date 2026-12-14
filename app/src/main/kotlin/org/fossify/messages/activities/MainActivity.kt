@@ -657,7 +657,7 @@ class MainActivity : SimpleActivity() {
 
     private fun launchSettings() {
         hideKeyboard()
-        startActivity(Intent(applicationContext, SettingsActivity::class.java))
+        startActivity(Intent(applicationContext, SettingsHomeActivity::class.java))
     }
 
     private fun launchAbout() {

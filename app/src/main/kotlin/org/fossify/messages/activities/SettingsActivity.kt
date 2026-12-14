@@ -185,6 +185,7 @@ class SettingsActivity : SimpleActivity() {
         ).forEach {
             it.setTextColor(getProperPrimaryColor())
         }
+        applySettingsCategory(binding.settingsHolder, binding.settingsToolbar, binding.settingsNestedScrollview)
     }
 
     private fun setupMessagesExport() {
