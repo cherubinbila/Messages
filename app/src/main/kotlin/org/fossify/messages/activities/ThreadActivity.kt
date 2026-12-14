@@ -49,8 +49,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.documentfile.provider.DocumentFile
 import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.fossify.commons.dialogs.ConfirmationDialog
@@ -108,8 +106,6 @@ import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
 import org.fossify.messages.adapters.AttachmentsAdapter
 import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
-import org.fossify.messages.adapters.MessageSwipeToReply
-import org.fossify.messages.adapters.ThreadAdapter
 import org.fossify.messages.databinding.ActivityThreadBinding
 import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.GroupMessageSendDialog
@@ -224,6 +220,7 @@ import org.fossify.messages.models.ThreadSearchHit
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.SIMCard
 import org.fossify.messages.models.ThreadItem
+import org.fossify.messages.ui.thread.ThreadMessagesController
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
 import org.fossify.messages.models.ThreadItem.ThreadError
 import org.fossify.messages.models.ThreadItem.ThreadReactions
@@ -236,6 +233,7 @@ import java.io.File
 
 class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
+    private var messagesController: ThreadMessagesController? = null
     private var replyQuote: String? = null
     private var isSendButtonMic = false
     private val threadHeader by lazy { ThreadHeader(this, binding.threadToolbar) }
@@ -736,29 +734,20 @@ class ThreadActivity : SimpleActivity() {
         return messages.hashCode() == cachedMessagesCode
     }
 
-    private fun getOrCreateThreadAdapter(): ThreadAdapter {
-        var currAdapter = binding.threadMessagesList.adapter
-        if (currAdapter == null) {
-            currAdapter = ThreadAdapter(
-                activity = this,
-                recyclerView = binding.threadMessagesList,
-                itemClick = { handleItemClick(it) },
-                isRecycleBin = isRecycleBin,
-                deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
-                    deleteMessages(
-                        messages,
-                        toRecycleBin,
-                        fromRecycleBin
-                    )
-                },
-                onQuoteClick = ::jumpToQuotedMessage
-            )
-
-            binding.threadMessagesList.adapter = currAdapter
-            ItemTouchHelper(MessageSwipeToReply(this, currAdapter) { startReply(it) })
-                .attachToRecyclerView(binding.threadMessagesList)
+    private fun getOrCreateThreadAdapter(): ThreadMessagesController {
+        return messagesController ?: ThreadMessagesController(
+            activity = this,
+            isRecycleBin = isRecycleBin,
+            onItemClick = { handleItemClick(it) },
+            onQuoteClick = ::jumpToQuotedMessage,
+            onReply = ::startReply,
+            deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
+                deleteMessages(messages, toRecycleBin, fromRecycleBin)
+            },
+        ).also {
+            messagesController = it
+            it.attach(binding.threadMessagesList)
         }
-        return currAdapter as ThreadAdapter
     }
 
     private fun setupAdapter() {
@@ -836,9 +825,8 @@ class ThreadActivity : SimpleActivity() {
      * and the last one can be a small status row, so allow a couple of items below the screen.
      */
     private fun isScrolledToBottom(): Boolean {
-        val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-        val lastVisiblePosition = layoutManager.findLastVisibleItemPosition()
-        return lastVisiblePosition >= getOrCreateThreadAdapter().itemCount - SCROLL_TO_BOTTOM_TOLERANCE
+        val controller = getOrCreateThreadAdapter()
+        return controller.lastVisibleIndex() >= controller.itemCount - SCROLL_TO_BOTTOM_TOLERANCE
     }
 
     private fun countNewReceivedMessages(oldItems: List<ThreadItem>, newItems: List<ThreadItem>): Int {
@@ -867,23 +855,19 @@ class ThreadActivity : SimpleActivity() {
     private fun scrollToBottom() {
         val position = getOrCreateThreadAdapter().currentList.lastIndex
         if (position >= 0) {
-            binding.threadMessagesList.smoothScrollToPosition(position)
+            getOrCreateThreadAdapter().scrollToIndex(position, smoothScroll = true)
         }
     }
 
     private fun setupScrollListener() {
-        binding.threadMessagesList.onScroll(
-            onScrolled = { dx, dy ->
+        val controller = getOrCreateThreadAdapter()
+        controller.onScroll(
+            onScrolled = {
                 tryLoadMoreMessages()
-                val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-                val lastVisibleItemPosition = layoutManager.findLastCompletelyVisibleItemPosition()
-                val isCloseToBottom =
-                    lastVisibleItemPosition >= getOrCreateThreadAdapter().itemCount - SCROLL_TO_BOTTOM_FAB_LIMIT
+                val isCloseToBottom = controller.lastVisibleIndex() >= controller.itemCount - SCROLL_TO_BOTTOM_FAB_LIMIT
                 if (isCloseToBottom) hideScrollToBottomButton() else showScrollToBottomButton()
             },
-            onScrollStateChanged = { newState ->
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) tryLoadMoreMessages()
-            }
+            onStopped = { tryLoadMoreMessages() }
         )
     }
 
@@ -1117,19 +1101,14 @@ class ThreadActivity : SimpleActivity() {
 
     private fun scrollToThreadItem(index: Int, smoothScroll: Boolean) {
         if (index == -1) return
-        if (smoothScroll) {
-            binding.threadMessagesList.smoothScrollToPosition(index)
-        } else {
-            // Shows the message a bit below the top, where the eye looks first
-            val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-            layoutManager.scrollToPositionWithOffset(index, binding.threadMessagesList.height / SEARCH_HIT_OFFSET_RATIO)
-        }
+        // Shows the message a bit below the top, where the eye looks first
+        val offset = if (smoothScroll) 0 else getOrCreateThreadAdapter().viewportHeight() / SEARCH_HIT_OFFSET_RATIO
+        getOrCreateThreadAdapter().scrollToIndex(index, smoothScroll, offset)
     }
 
     private fun tryLoadMoreMessages() {
         if (isJumpingToMessage) return
-        val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-        if (layoutManager.findFirstVisibleItemPosition() <= PREFETCH_THRESHOLD) {
+        if (getOrCreateThreadAdapter().firstVisibleIndex() <= PREFETCH_THRESHOLD) {
             loadMoreMessages()
         }
     }
@@ -1232,9 +1211,6 @@ class ThreadActivity : SimpleActivity() {
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
             threadQuickReplies.applyColorFilter(textColor)
-
-            val properPrimaryColor = getProperPrimaryColor()
-            threadMessagesFastscroller.updateColors(properPrimaryColor)
 
             threadCharacterCounter.beVisibleIf(config.showCharacterCounter)
             threadCharacterCounter.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())

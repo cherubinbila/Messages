@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The text of a message bubble drawn by Compose: the body, then the time and ticks, which sit
+     at the end of the last line when there is room for them -->
+<org.fossify.messages.views.BubbleLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/message_text_bubble"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/normal_margin"
+    android:paddingTop="@dimen/medium_margin"
+    android:paddingBottom="@dimen/small_margin">
+
+    <TextView
+        android:id="@+id/message_text_body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:drawablePadding="8dp"
+        tools:text="Message content" />
+
+    <TextView
+        android:id="@+id/message_text_info"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:alpha="0.75"
+        android:drawablePadding="@dimen/tiny_margin"
+        android:gravity="center_vertical"
+        tools:text="14:32" />
+
+</org.fossify.messages.views.BubbleLayout>
