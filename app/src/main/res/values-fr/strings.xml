@@ -205,6 +205,9 @@
         <item quantity="other">%d secondes</item>
     </plurals>
     <string name="sending_in">Envoi dans %d s…</string>
+    <string name="send_message">Envoyer</string>
+    <string name="sms_message_hint">Message SMS</string>
+    <string name="mms_message_hint">Message MMS</string>
     <string name="voice_message">Message vocal</string>
     <string name="voice_message_recording">Enregistrement… Touchez OK pour l’ajouter au message.</string>
     <string name="voice_message_too_short">Le message vocal est trop court</string>

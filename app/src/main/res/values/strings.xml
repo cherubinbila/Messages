@@ -232,6 +232,9 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <string name="sending_in">Sending in %d s…</string>
+    <string name="send_message">Send</string>
+    <string name="sms_message_hint">SMS message</string>
+    <string name="mms_message_hint">MMS message</string>
     <string name="voice_message">Voice message</string>
     <string name="voice_message_recording">Recording… Tap OK to add it to the message.</string>
     <string name="voice_message_too_short">The voice message is too short</string>

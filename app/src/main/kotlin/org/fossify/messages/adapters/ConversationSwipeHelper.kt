@@ -133,7 +133,7 @@ class ConversationSwipeHelper private constructor(
 
         if (shownDx != 0f) {
             val action = getActionForDx(shownDx)
-            painter.draw(canvas, itemView, shownDx, action, conversation)
+            painter.draw(canvas, itemView, shownDx, SWIPE_THRESHOLD, action, conversation)
             if (isCurrentlyActive) {
                 painter.updateThresholdFeedback(itemView, dX, SWIPE_THRESHOLD)
             }

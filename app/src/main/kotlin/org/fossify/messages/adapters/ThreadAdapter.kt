@@ -87,6 +87,7 @@ import org.fossify.messages.helpers.formatMessageBody
 import org.fossify.messages.helpers.getMessageInfoText
 import org.fossify.messages.helpers.getSentStatusIcon
 import org.fossify.messages.helpers.EmojiDetector
+import org.fossify.messages.helpers.getSurfaceColor
 import org.fossify.messages.helpers.OtpCodeDetector
 import org.fossify.messages.helpers.THREAD_DATE_TIME
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
@@ -117,6 +118,7 @@ class ThreadAdapter(
     val onQuoteClick: (message: Message, quote: MessageQuote) -> Unit = { _, _ -> }
 ) : MyRecyclerViewListAdapter<ThreadItem>(activity, recyclerView, ThreadItemDiffCallback(), itemClick) {
     private var fontSize = activity.getTextSize()
+    private val surfaceColor = activity.getSurfaceColor()
     private val sideMargin = activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.activity_margin)
     private val receivedReactionsPadding = sideMargin +
         activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.list_icon_size_medium) +
@@ -454,7 +456,9 @@ class ThreadAdapter(
         smoothScroll: Boolean = false
     ) {
         val latestMessages = newMessages.toMutableList()
+        val bubblesBefore = getBubblePositions(currentList)
         submitList(latestMessages) {
+            refreshChangedBubbles(bubblesBefore, currentList)
             if (scrollPosition != -1) {
                 if (smoothScroll) {
                     recyclerView.smoothScrollToPosition(scrollPosition)
@@ -475,6 +479,9 @@ class ThreadAdapter(
             } else {
                 setupSentMessageView(messageBinding = this, message = message)
             }
+            val bubbleColor = if (message.isReceivedMessage()) surfaceColor else activity.getProperPrimaryColor()
+            val position = getBubblePosition(currentList, holder.bindingAdapterPosition)
+            applyBubbleGroup(activity, position, message.isReceivedMessage(), bubbleColor)
             setupMessageInfo(messageBinding = this, message = message)
             if (EmojiDetector.isBigEmojiMessage(message.body)) {
                 // Large emojis stand on their own, like stickers
@@ -561,7 +568,6 @@ class ThreadAdapter(
             }
 
             threadMessageBody.apply {
-                background = AppCompatResources.getDrawable(activity, R.drawable.item_received_background)
                 setTextColor(textColor)
                 setLinkTextColor(activity.getProperPrimaryColor())
             }
@@ -603,8 +609,6 @@ class ThreadAdapter(
                     addRule(RelativeLayout.ALIGN_PARENT_END)
                 }
 
-                background = AppCompatResources.getDrawable(activity, R.drawable.item_sent_background)
-                background.applyColorFilter(primaryColor)
                 setTextColor(contrastColor)
                 setLinkTextColor(contrastColor)
 
@@ -734,25 +738,8 @@ class ThreadAdapter(
     }
 
     private fun setupDateTime(view: View, dateTime: ThreadDateTime) {
-        ItemThreadDateTimeBinding.bind(view).apply {
-            threadDateTime.apply {
-                text = (dateTime.date * 1000L).formatDateOrTime(
-                    context = context,
-                    hideTimeOnOtherDays = false,
-                    showCurrentYear = false
-                )
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
-            }
-            threadDateTime.setTextColor(textColor)
-
-            threadSimIcon.beVisibleIf(hasMultipleSIMCards)
-            threadSimNumber.beVisibleIf(hasMultipleSIMCards)
-            if (hasMultipleSIMCards) {
-                threadSimNumber.text = dateTime.simID
-                threadSimNumber.setTextColor(textColor.getContrastColor())
-                threadSimIcon.applyColorFilter(textColor)
-            }
-        }
+        ItemThreadDateTimeBinding.bind(view)
+            .bindDateTimePill(activity, dateTime, textColor, surfaceColor, fontSize, hasMultipleSIMCards)
     }
 
     private fun setupThreadError(view: View, error: ThreadError) {

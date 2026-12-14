@@ -11,7 +11,6 @@ import android.view.View
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.withSave
 import org.fossify.commons.extensions.applyColorFilter
-import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.helpers.SWIPE_ACTION_ARCHIVE
@@ -41,9 +40,14 @@ class ConversationSwipePainter(
         private const val LABEL_TEXT_SIZE_SP = 15f
         private const val DELETE_COLOR = 0xFFD32F2F.toInt()
         private const val READ_COLOR = 0xFF00897B.toInt()
+        private const val ARCHIVE_COLOR = 0xFF1F7A45.toInt()
+
+        // The icon grows from this size to full size as the swipe nears the point where it acts
+        private const val ICON_START_SCALE = 0.7f
+        private const val ICON_GROWTH = 0.3f
     }
 
-    fun draw(canvas: Canvas, itemView: View, dX: Float, action: Int, conversation: Conversation) {
+    fun draw(canvas: Canvas, itemView: View, dX: Float, threshold: Float, action: Int, conversation: Conversation) {
         val isToRight = dX > 0
         val left = if (isToRight) itemView.left.toFloat() else itemView.right + dX
         val right = if (isToRight) itemView.left + dX else itemView.right.toFloat()
@@ -54,7 +58,8 @@ class ConversationSwipePainter(
 
         val icon = getIcon(action, conversation) ?: return
         val label = actions.getLabel(action, conversation)
-        val iconSize = icon.intrinsicHeight
+        val progress = (abs(dX) / (itemView.width * threshold)).coerceIn(0f, 1f)
+        val iconSize = (icon.intrinsicHeight * (ICON_START_SCALE + ICON_GROWTH * progress)).toInt()
         val gap = margin / 2
         val iconLeft = if (isToRight) {
             itemView.left + margin
@@ -75,7 +80,7 @@ class ConversationSwipePainter(
     private fun getColor(action: Int) = when (action) {
         SWIPE_ACTION_DELETE -> DELETE_COLOR
         SWIPE_ACTION_MARK_READ -> READ_COLOR
-        else -> activity.getProperPrimaryColor()
+        else -> ARCHIVE_COLOR
     }
 
     private fun getIcon(action: Int, conversation: Conversation): Drawable? {

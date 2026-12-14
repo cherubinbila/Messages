@@ -128,6 +128,8 @@ import org.fossify.messages.helpers.buildReactionRemovalText
 import org.fossify.messages.helpers.buildReactionText
 import org.fossify.messages.helpers.ReactionParser
 import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
+import org.fossify.messages.helpers.getSurfaceColor
+import org.fossify.messages.helpers.roundedBackground
 import org.fossify.messages.extensions.searchThreadMessages
 import org.fossify.messages.extensions.getContextualReplies
 import org.fossify.messages.extensions.getQuickRepliesByUse
@@ -235,6 +237,7 @@ import java.io.File
 class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
     private var replyQuote: String? = null
+    private var isSendButtonMic = false
 
     @Volatile
     private var threadReactions: ThreadReactionsSummary? = null
@@ -1219,10 +1222,8 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadSendMessage.setTextColor(textColor)
-            threadSendMessage.compoundDrawables.forEach {
-                it?.applyColorFilter(textColor)
-            }
+            threadInputPill.background = roundedBackground(getSurfaceColor(), INPUT_PILL_RADIUS_DP)
+            updateSendButtonDrawable()
 
             confirmManageContacts.applyColorFilter(textColor)
             threadAddAttachment.applyColorFilter(textColor)
@@ -1236,11 +1237,11 @@ class ThreadActivity : SimpleActivity() {
 
             threadTypeMessage.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
             threadSendMessage.setOnClickListener {
-                sendMessage()
+                if (isSendButtonMic && !isScheduledMessage) recordVoiceMessage() else sendMessage()
             }
 
             threadSendMessage.setOnLongClickListener {
-                if (!isScheduledMessage) {
+                if (!isScheduledMessage && !isSendButtonMic) {
                     launchScheduleSendDialog()
                 }
                 true
@@ -1979,14 +1980,17 @@ class ThreadActivity : SimpleActivity() {
 
     private fun checkSendMessageAvailability() {
         binding.messageHolder.apply {
-            if (threadTypeMessage.text!!.isNotEmpty() || (getAttachmentSelections().isNotEmpty() && !getAttachmentSelections().any { it.isPending })) {
-                threadSendMessage.isEnabled = true
-                threadSendMessage.isClickable = true
-                threadSendMessage.alpha = 0.9f
-            } else {
-                threadSendMessage.isEnabled = false
-                threadSendMessage.isClickable = false
-                threadSendMessage.alpha = 0.4f
+            val hasText = threadTypeMessage.text!!.isNotEmpty()
+            val attachments = getAttachmentSelections()
+            // With nothing typed, the button records a voice message instead
+            val canSend = hasText || (attachments.isNotEmpty() && attachments.none { it.isPending })
+            val canRecord = !hasText && attachments.isEmpty() && !isScheduledMessage
+            threadSendMessage.isEnabled = canSend || canRecord
+            threadSendMessage.isClickable = canSend || canRecord
+            threadSendMessage.alpha = if (canSend || canRecord) 1f else DISABLED_SEND_ALPHA
+            if (isSendButtonMic != canRecord) {
+                isSendButtonMic = canRecord
+                updateSendButtonDrawable()
             }
         }
 
@@ -2508,12 +2512,9 @@ class ThreadActivity : SimpleActivity() {
 
     private fun updateMessageType() {
         val text = binding.messageHolder.threadTypeMessage.text.toString()
-        val stringId = if (isMmsMessage(text)) {
-            R.string.mms
-        } else {
-            R.string.sms
-        }
-        binding.messageHolder.threadSendMessage.setText(stringId)
+        // The hint tells whether the message leaves as an SMS or an MMS
+        val hintId = if (isMmsMessage(text)) R.string.mms_message_hint else R.string.sms_message_hint
+        binding.messageHolder.threadTypeMessage.hint = getString(hintId)
     }
 
     private fun showScheduledMessageInfo(message: Message) {
@@ -2642,16 +2643,17 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateSendButtonDrawable() {
-        val drawableResId = if (isScheduledMessage) {
-            R.drawable.ic_schedule_send_vector
-        } else {
-            R.drawable.ic_send_vector
+        val drawableResId = when {
+            isScheduledMessage -> R.drawable.ic_schedule_send_vector
+            isSendButtonMic -> org.fossify.commons.R.drawable.ic_microphone_vector
+            else -> R.drawable.ic_send_vector
         }
-        ResourcesCompat.getDrawable(resources, drawableResId, theme)?.apply {
-            applyColorFilter(getProperTextColor())
-            binding.messageHolder.threadSendMessage.setCompoundDrawablesWithIntrinsicBounds(
-                null, this, null, null
-            )
+        val primaryColor = getProperPrimaryColor()
+        binding.messageHolder.threadSendMessage.apply {
+            background = roundedBackground(primaryColor, INPUT_PILL_RADIUS_DP)
+            setImageResource(drawableResId)
+            applyColorFilter(primaryColor.getContrastColor())
+            contentDescription = getString(if (isSendButtonMic) R.string.voice_message else R.string.send_message)
         }
     }
 
@@ -2849,6 +2851,8 @@ class ThreadActivity : SimpleActivity() {
         private const val TYPE_SEND = 15
         private const val TYPE_DELETE = 16
         private const val MIN_DATE_TIME_DIFF_SECS = 300
+        private const val INPUT_PILL_RADIUS_DP = 24f
+        private const val DISABLED_SEND_ALPHA = 0.4f
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 3
         private const val SCROLL_TO_BOTTOM_TOLERANCE = 2
         private const val MAX_REPLY_EXCERPT_LENGTH = 60

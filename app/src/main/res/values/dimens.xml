@@ -14,4 +14,11 @@
     <dimen name="attachment_button_height">96dp</dimen>
     <dimen name="attachment_button_width">90dp</dimen>
     <dimen name="default_keyboard_height">250dp</dimen>
+    <dimen name="date_pill_sim_width">12dp</dimen>
+    <dimen name="date_pill_sim_height">15dp</dimen>
+    <dimen name="date_pill_sim_text_size">9sp</dimen>
+    <dimen name="input_pill_radius">24dp</dimen>
+    <dimen name="send_button_size">48dp</dimen>
+    <dimen name="conversation_avatar_size">52dp</dimen>
+    <dimen name="unread_badge_size">22dp</dimen>
 </resources>

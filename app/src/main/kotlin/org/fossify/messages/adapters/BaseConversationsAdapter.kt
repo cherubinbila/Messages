@@ -15,7 +15,6 @@ import com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.extensions.setupViewBackground
@@ -28,7 +27,9 @@ import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
+import org.fossify.messages.helpers.formatConversationDate
 import org.fossify.messages.helpers.isConversationMuted
+import org.fossify.messages.helpers.roundedBackground
 import org.fossify.messages.models.Conversation
 
 @Suppress("LeakingThis")
@@ -217,11 +218,7 @@ abstract class BaseConversationsAdapter(
             }
 
             conversationDate.apply {
-                text = (conversation.date * 1000L).formatDateOrTime(
-                    context = context,
-                    hideTimeOnOtherDays = true,
-                    showCurrentYear = false
-                )
+                text = (conversation.date * 1000L).formatConversationDate(context)
 
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.8f)
             }
@@ -242,6 +239,11 @@ abstract class BaseConversationsAdapter(
             arrayListOf(conversationAddress, conversationBodyShort, conversationDate).forEach {
                 it.setTextColor(textColor)
             }
+            // Something new: the date takes the main color, next to the unread count
+            if (isUnread) {
+                conversationDate.setTextColor(properPrimaryColor)
+            }
+            conversationDate.alpha = if (isUnread) 1f else READ_DATE_ALPHA
 
             setupBadgeCount(unreadCountBadge, isUnread, conversation.unreadCount)
             // at group conversations we use an icon as the placeholder, not any letter
@@ -270,7 +272,7 @@ abstract class BaseConversationsAdapter(
                     else -> count.toString()
                 }
                 setTextColor(properPrimaryColor.getContrastColor())
-                background?.applyColorFilter(properPrimaryColor)
+                background = activity.roundedBackground(properPrimaryColor, BADGE_RADIUS_DP)
             }
         }
     }
@@ -297,5 +299,7 @@ abstract class BaseConversationsAdapter(
 
     companion object {
         private const val MAX_UNREAD_BADGE_COUNT = 99
+        private const val READ_DATE_ALPHA = 0.7f
+        private const val BADGE_RADIUS_DP = 999f
     }
 }

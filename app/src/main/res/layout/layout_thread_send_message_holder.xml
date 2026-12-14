@@ -152,11 +152,23 @@
         tools:listitem="@layout/item_attachment_document_preview"
         tools:visibility="visible" />
 
+    <View
+        android:id="@+id/thread_input_pill"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/medium_margin"
+        android:layout_marginEnd="@dimen/small_margin"
+        android:importantForAccessibility="no"
+        app:layout_constraintBottom_toBottomOf="@+id/thread_type_message"
+        app:layout_constraintEnd_toStartOf="@+id/thread_send_message"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/thread_type_message" />
+
     <ImageView
         android:id="@+id/thread_add_attachment"
         android:layout_width="@dimen/normal_icon_size"
         android:layout_height="@dimen/normal_icon_size"
-        android:layout_marginStart="@dimen/small_margin"
+        android:layout_marginStart="@dimen/normal_margin"
         android:alpha="0.9"
         android:background="?selectableItemBackgroundBorderless"
         android:contentDescription="@string/attachment"
@@ -176,7 +188,7 @@
         android:padding="@dimen/normal_margin"
         android:src="@drawable/ic_quick_reply_vector"
         app:layout_constraintBottom_toBottomOf="@+id/thread_type_message"
-        app:layout_constraintStart_toEndOf="@+id/thread_add_attachment"
+        app:layout_constraintEnd_toEndOf="@+id/thread_input_pill"
         app:layout_constraintTop_toTopOf="@+id/thread_type_message" />
 
     <org.fossify.commons.views.MyEditText
@@ -189,11 +201,12 @@
         android:gravity="center_vertical"
         android:hint="@string/type_a_message"
         android:inputType="textCapSentences|textMultiLine"
-        android:minHeight="@dimen/normal_icon_size"
+        android:minHeight="@dimen/send_button_size"
         android:maxLines="8"
+        android:layout_marginBottom="@dimen/medium_margin"
         app:layout_constraintBottom_toTopOf="@+id/attachment_picker_divider"
         app:layout_constraintEnd_toStartOf="@id/thread_select_sim_icon"
-        app:layout_constraintStart_toEndOf="@+id/thread_quick_replies" />
+        app:layout_constraintStart_toEndOf="@+id/thread_add_attachment" />
 
     <ImageView
         android:id="@+id/thread_select_sim_icon"
@@ -238,27 +251,21 @@
         android:textSize="@dimen/normal_text_size"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@+id/thread_type_message"
-        app:layout_constraintEnd_toStartOf="@+id/thread_send_message"
+        app:layout_constraintEnd_toStartOf="@+id/thread_quick_replies"
         app:layout_constraintTop_toTopOf="@+id/thread_type_message"
         tools:ignore="HardcodedText"
         tools:visibility="visible" />
 
-    <org.fossify.commons.views.MyButton
+    <ImageView
         android:id="@+id/thread_send_message"
-        android:layout_width="@dimen/normal_icon_size"
-        android:layout_height="@dimen/normal_icon_size"
-        android:layout_marginEnd="@dimen/small_margin"
-        android:alpha="0.4"
-        android:background="?selectableItemBackgroundBorderless"
-        android:clickable="false"
-        android:contentDescription="@string/ok"
-        android:drawableTop="@drawable/ic_send_vector"
-        android:paddingVertical="@dimen/small_margin"
-        android:text="@string/sms"
-        android:textSize="@dimen/smaller_text_size"
+        android:layout_width="@dimen/send_button_size"
+        android:layout_height="@dimen/send_button_size"
+        android:layout_marginEnd="@dimen/medium_margin"
+        android:contentDescription="@string/send_message"
+        android:padding="@dimen/normal_margin"
+        android:src="@drawable/ic_send_vector"
         app:layout_constraintBottom_toBottomOf="@+id/thread_type_message"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/thread_type_message" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <View
         android:id="@+id/attachment_picker_divider"

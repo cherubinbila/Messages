@@ -16,8 +16,8 @@
 
     <ImageView
         android:id="@+id/conversation_image"
-        android:layout_width="@dimen/list_icon_size_medium"
-        android:layout_height="@dimen/list_icon_size_medium"
+        android:layout_width="@dimen/conversation_avatar_size"
+        android:layout_height="@dimen/conversation_avatar_size"
         app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/conversation_address"
@@ -115,10 +115,13 @@
 
     <org.fossify.commons.views.MyTextView
         android:id="@+id/unread_count_badge"
-        android:layout_width="@dimen/small_icon_size"
-        android:layout_height="@dimen/small_icon_size"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/unread_badge_size"
+        android:minWidth="@dimen/unread_badge_size"
+        android:paddingHorizontal="@dimen/small_margin"
         android:background="@drawable/circle_background"
         android:gravity="center"
+        android:textStyle="bold"
         android:textSize="@dimen/list_tertiary_text_size"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"
