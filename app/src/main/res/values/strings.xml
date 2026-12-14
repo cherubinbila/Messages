@@ -191,6 +191,12 @@
     <string name="remind_in_three_hours">In 3 hours</string>
     <string name="remind_this_evening">This evening at %s</string>
     <string name="remind_tomorrow_morning">Tomorrow at %s</string>
+    <string name="search_in_conversation">Search in conversation</string>
+    <string name="close_search">Close search</string>
+    <string name="older_result">Older result</string>
+    <string name="newer_result">Newer result</string>
+    <string name="search_result_position" translatable="false">%1$d/%2$d</string>
+    <string name="no_search_results">No results</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>

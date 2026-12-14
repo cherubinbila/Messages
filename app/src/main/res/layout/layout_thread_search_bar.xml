@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/thread_search_bar"
+    android:layout_width="match_parent"
+    android:layout_height="?attr/actionBarSize"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:visibility="gone"
+    tools:visibility="visible">
+
+    <ImageView
+        android:id="@+id/thread_search_close"
+        android:layout_width="?attr/actionBarSize"
+        android:layout_height="match_parent"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/close_search"
+        android:scaleType="center"
+        android:src="@drawable/ic_arrow_left_vector" />
+
+    <org.fossify.commons.views.MyEditText
+        android:id="@+id/thread_search_query"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:hint="@string/search_in_conversation"
+        android:imeOptions="actionSearch|flagNoExtractUi"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:textSize="@dimen/big_text_size" />
+
+    <TextView
+        android:id="@+id/thread_search_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/small_margin"
+        android:layout_marginEnd="@dimen/small_margin"
+        android:textSize="@dimen/normal_text_size"
+        tools:text="2/7" />
+
+    <ImageView
+        android:id="@+id/thread_search_older"
+        android:layout_width="@dimen/normal_icon_size"
+        android:layout_height="match_parent"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/older_result"
+        android:scaleType="center"
+        android:src="@drawable/ic_chevron_up_vector" />
+
+    <ImageView
+        android:id="@+id/thread_search_newer"
+        android:layout_width="@dimen/normal_icon_size"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="@dimen/small_margin"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/newer_result"
+        android:scaleType="center"
+        android:src="@drawable/ic_chevron_down_vector" />
+
+</LinearLayout>

@@ -119,6 +119,8 @@ import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
+import org.fossify.messages.helpers.ReactionParser
+import org.fossify.messages.extensions.searchThreadMessages
 import org.fossify.messages.extensions.getContextualReplies
 import org.fossify.messages.extensions.getQuickRepliesByUse
 import org.fossify.messages.extensions.recordQuickReplyUse
@@ -206,6 +208,7 @@ import org.fossify.messages.models.AttachmentSelection
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
+import org.fossify.messages.models.ThreadSearchHit
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.SIMCard
 import org.fossify.messages.models.ThreadItem
@@ -258,6 +261,18 @@ class ThreadActivity : SimpleActivity() {
     @Volatile
     private var isJumpingToMessage = false
     private var isRecycleBin = false
+    private val searchBar by lazy {
+        ThreadSearchBar(
+            activity = this,
+            binding = binding.threadSearch,
+            toolbar = binding.threadToolbar,
+            search = ::searchConversation,
+            onHighlightChanged = { query, hit ->
+                getOrCreateThreadAdapter().setSearchHighlight(query, hit?.let { it.id to it.isMms })
+            },
+            onHitSelected = { jumpToMessage(it.id, it.isMms, smoothScroll = false) }
+        )
+    }
     private var isLaunchedFromShortcut = false
 
     private var isScheduledMessage: Boolean = false
@@ -390,6 +405,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
     override fun onBackPressedCompat(): Boolean {
+        if (searchBar.isOpen) {
+            searchBar.close()
+            return true
+        }
+
         isAttachmentPickerVisible = false
         return if (binding.messageHolder.attachmentPickerHolder.isVisible()) {
             hideAttachmentPicker()
@@ -435,6 +455,7 @@ class ThreadActivity : SimpleActivity() {
                 participants.size == 1 && !isSpecialNumber() && !isRecycleBin
             findItem(R.id.manage_people).isVisible = !isSpecialNumber() && !isRecycleBin
             findItem(R.id.mark_as_unread).isVisible = threadItems.isNotEmpty() && !isRecycleBin
+            findItem(R.id.search_in_conversation).isVisible = threadItems.isNotEmpty()
 
             // allow saving number in cases when we don't have it stored yet
             findItem(R.id.add_number_to_contact).isVisible =
@@ -447,6 +468,10 @@ class ThreadActivity : SimpleActivity() {
     private fun setupOptionsMenu() {
         binding.threadToolbar.setOnMenuItemClickListener { menuItem ->
             if (participants.isEmpty()) return@setOnMenuItemClickListener true
+            if (menuItem.itemId == R.id.search_in_conversation) {
+                searchBar.open()
+                return@setOnMenuItemClickListener true
+            }
             return@setOnMenuItemClickListener handleMenuItemAction(menuItem)
         }
     }
@@ -936,10 +961,30 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun jumpToMessage(messageId: Long) {
-        if (messages.any { it.id == messageId }) {
-            val index = threadItems.indexOfFirst { (it as? Message)?.id == messageId }
-            if (index != -1) binding.threadMessagesList.smoothScrollToPosition(index)
+    /** The messages matching [query], without those this view does not show. Runs off the main thread. */
+    private fun searchConversation(query: String): List<ThreadSearchHit> {
+        val recycledKeys = if (config.useRecycleBin) {
+            messagesDB.getThreadMessagesFromRecycleBin(threadId).map { it.getProviderKey() }.toSet()
+        } else {
+            emptySet()
+        }
+
+        val hideReactions = config.showReactionsAsEmojis
+        return searchThreadMessages(threadId, query).filter { hit ->
+            val isShownHere = (hit.getProviderKey() in recycledKeys) == isRecycleBin
+            isShownHere && !(hideReactions && ReactionParser.parse(hit.body) != null)
+        }
+    }
+
+    /**
+     * Scrolls to the message [messageId], loading older messages until it is found. [isMms]
+     * tells SMS and MMS apart when known, as their ids can be the same.
+     */
+    private fun jumpToMessage(messageId: Long, isMms: Boolean? = null, smoothScroll: Boolean = true) {
+        val isWanted = { message: Message -> message.id == messageId && (isMms == null || message.isMMS == isMms) }
+        val findIndex = { threadItems.indexOfFirst { it is Message && isWanted(it) } }
+        if (messages.any(isWanted)) {
+            scrollToThreadItem(findIndex(), smoothScroll)
             return
         }
 
@@ -957,7 +1002,7 @@ class ThreadActivity : SimpleActivity() {
                 if (fetchOlderMessages(cutoff).isEmpty() || loops >= 1000) break
                 val messageSnapshot = messages
                 cutoff = messageSnapshot.first().date
-                found = messageSnapshot.any { it.id == messageId }
+                found = messageSnapshot.any(isWanted)
                 loops++
             }
 
@@ -965,16 +1010,27 @@ class ThreadActivity : SimpleActivity() {
             runOnUiThread {
                 loadingOlderMessages = false
                 val isApplied = applyThreadItems(version, latestThreadItems)
-                val index = threadItems.indexOfFirst { (it as? Message)?.id == messageId }
+                val index = findIndex()
                 if (isApplied) {
                     getOrCreateThreadAdapter().updateMessages(
-                        newMessages = latestThreadItems, scrollPosition = index, smoothScroll = true
+                        newMessages = latestThreadItems, scrollPosition = index, smoothScroll = smoothScroll
                     )
-                } else if (index != -1) {
-                    binding.threadMessagesList.smoothScrollToPosition(index)
+                } else {
+                    scrollToThreadItem(index, smoothScroll)
                 }
                 isJumpingToMessage = false
             }
+        }
+    }
+
+    private fun scrollToThreadItem(index: Int, smoothScroll: Boolean) {
+        if (index == -1) return
+        if (smoothScroll) {
+            binding.threadMessagesList.smoothScrollToPosition(index)
+        } else {
+            // Shows the message a bit below the top, where the eye looks first
+            val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
+            layoutManager.scrollToPositionWithOffset(index, binding.threadMessagesList.height / SEARCH_HIT_OFFSET_RATIO)
         }
     }
 
@@ -2652,6 +2708,7 @@ class ThreadActivity : SimpleActivity() {
         private const val MAX_REPLY_EXCERPT_LENGTH = 60
         private const val MAX_SCROLL_BADGE_COUNT = 99
         private const val PREFETCH_THRESHOLD = 45
+        private const val SEARCH_HIT_OFFSET_RATIO = 4
         private const val CAPTURED_IMAGE_URI = "captured_image_uri"
         private const val ATTACHMENT_URIS = "attachment_uris"
     }

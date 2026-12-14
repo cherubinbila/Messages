@@ -19,6 +19,10 @@
             app:menu="@menu/menu_thread"
             app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
 
+        <include
+            android:id="@+id/thread_search"
+            layout="@layout/layout_thread_search_bar" />
+
     </org.fossify.commons.views.MyAppBarLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout

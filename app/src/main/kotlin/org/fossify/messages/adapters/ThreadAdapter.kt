@@ -81,6 +81,7 @@ import org.fossify.messages.extensions.startContactDetailsIntent
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
 import org.fossify.messages.helpers.MessageLinkActions
 import org.fossify.messages.helpers.MessageLinkSpan
+import org.fossify.messages.helpers.SearchHighlight
 import org.fossify.messages.helpers.EmojiDetector
 import org.fossify.messages.helpers.OtpCodeDetector
 import org.fossify.messages.helpers.THREAD_DATE_TIME
@@ -123,6 +124,7 @@ class ThreadAdapter(
     private var lastTouchX = 0f
     private var lastTouchY = 0f
     private var wasLinkLongPressed = false
+    private val searchHighlight = SearchHighlight()
 
     private val hasMultipleSIMCards = activity.getActiveSims().size > 1
     private val maxChatBubbleWidth = (activity.usableScreenSize.x * 0.8f).toInt()
@@ -391,7 +393,7 @@ class ThreadAdapter(
     @SuppressLint("ClickableViewAccessibility")
     private fun setupMessageBody(holder: ViewHolder, textView: TextView, message: Message) {
         textView.apply {
-            text = linkifyMessageBody(message.body, ::onLinkClicked)
+            text = searchHighlight.apply(linkifyMessageBody(message.body, ::onLinkClicked), message)
             movementMethod = LinkMovementMethod.getInstance()
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             beVisibleIf(message.body.isNotEmpty())
@@ -421,6 +423,11 @@ class ThreadAdapter(
     }
 
     fun isSelecting() = actModeCallback.isSelectable
+
+    /** Highlights the search [normalizedQuery] and the result [currentHit], as id and MMS flag. */
+    fun setSearchHighlight(normalizedQuery: String, currentHit: Pair<Long, Boolean>?) {
+        if (searchHighlight.update(normalizedQuery, currentHit)) notifyItemRangeChanged(0, itemCount)
+    }
 
     /** Selection mode and the release of a long press keep their own meaning over links. */
     private fun onLinkClicked(link: MessageLinkSpan, view: View) {
