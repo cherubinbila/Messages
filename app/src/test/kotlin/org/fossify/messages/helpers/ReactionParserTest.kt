@@ -73,4 +73,11 @@ class ReactionParserTest {
             assertEquals(text, "On se voit demain ?", reaction?.quotedText)
         }
     }
+
+    @Test
+    fun parsesTheRemovalsThisAppSends() {
+        listOf("A retiré 👍 de « On se voit demain ? »", "Removed ❤️ from “On se voit demain ?”").forEach { text ->
+            assertEquals(text, Reaction(null, "On se voit demain ?", isRemoval = true), ReactionParser.parse(text))
+        }
+    }
 }

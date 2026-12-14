@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Record voice messages right in the app: "Record audio" now opens a recorder that stays under the MMS size limit, and the recording can be played back before sending
 - Save SMS (on by default): the few characters that cut an SMS from 160 to 70 characters, such as ’, « », œ, ê, ç or the special spaces keyboards add before "?", are replaced when that makes the message fit in fewer SMS; é, è, à and ù are kept
 - Undo sending: after "Send", a bar counts down for 5 seconds with an "Undo" button that puts the message back in the input; the delay can be set to 3 or 10 seconds or turned off in the settings, and leaving the conversation sends at once
+- Take back a reaction you sent: the reaction picker highlights yours, and tapping it again or "Remove my reaction" sends the removal
 
 ## [1.13.0] - 2026-12-14
 ### Added

@@ -13,6 +13,8 @@ private const val ME = ""
 class ThreadReactionsSummary(
     val hiddenMessageKeys: Set<Long>,
     val reactionsByMessageKey: Map<Long, List<String>>,
+    /** The reaction the user sent to each message, to be able to take it back. */
+    val myReactionsByMessageKey: Map<Long, String> = emptyMap(),
 )
 
 /** Reads the reactions of [messages], given oldest first. */
@@ -43,7 +45,8 @@ fun collectReactions(messages: List<Message>): ThreadReactionsSummary {
     val byMessage = bySender
         .filterValues { it.isNotEmpty() }
         .mapValues { (_, reactions) -> formatReactions(reactions.values) }
-    return ThreadReactionsSummary(hidden, byMessage)
+    val mine = bySender.mapNotNull { (key, reactions) -> reactions[ME]?.let { key to it } }.toMap()
+    return ThreadReactionsSummary(hidden, byMessage, mine)
 }
 
 private fun findReactedMessage(messages: List<Message>, quotedText: String): Message? {

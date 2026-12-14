@@ -206,6 +206,8 @@
     <string name="reaction_disliked">Disliked “%s”</string>
     <string name="reaction_laughed">Laughed at “%s”</string>
     <string name="reaction_with_emoji">Reacted %1$s to “%2$s”</string>
+    <string name="reaction_removed">Removed %1$s from “%2$s”</string>
+    <string name="remove_my_reaction">Remove my reaction</string>
     <string name="mute_conversation">Mute notifications</string>
     <string name="unmute_conversation">Turn notifications back on</string>
     <string name="mute_one_hour">For 1 hour</string>

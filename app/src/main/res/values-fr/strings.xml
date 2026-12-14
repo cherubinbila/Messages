@@ -178,6 +178,8 @@
     <string name="reaction_disliked">N’a pas aimé « %s »</string>
     <string name="reaction_laughed">A ri de « %s »</string>
     <string name="reaction_with_emoji">A réagi avec %1$s à « %2$s »</string>
+    <string name="reaction_removed">A retiré %1$s de « %2$s »</string>
+    <string name="remove_my_reaction">Retirer ma réaction</string>
     <string name="mute_conversation">Mettre en sourdine</string>
     <string name="unmute_conversation">Réactiver les notifications</string>
     <string name="mute_one_hour">Pendant 1 heure</string>

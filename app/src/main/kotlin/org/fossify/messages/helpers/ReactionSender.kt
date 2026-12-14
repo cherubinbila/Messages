@@ -16,12 +16,7 @@ private val WHITESPACE = Regex("\\s+")
  * iPhones show as a reaction, and anyone else can still read.
  */
 fun Context.buildReactionText(emoji: String, body: String): String {
-    val oneLine = body.replace(WHITESPACE, " ").trim()
-    val quoted = if (oneLine.length > MAX_QUOTED_LENGTH) {
-        oneLine.take(MAX_QUOTED_LENGTH).trimEnd() + ELLIPSIS
-    } else {
-        oneLine
-    }
+    val quoted = quoteForReaction(body)
 
     val tapback = when (emoji) {
         "❤️" -> R.string.reaction_loved
@@ -31,4 +26,18 @@ fun Context.buildReactionText(emoji: String, body: String): String {
         else -> null
     }
     return if (tapback != null) getString(tapback, quoted) else getString(R.string.reaction_with_emoji, emoji, quoted)
+}
+
+/** The SMS that takes back the reaction [emoji] sent to the message [body]: "Removed 👍 from “…”". */
+fun Context.buildReactionRemovalText(emoji: String, body: String): String {
+    return getString(R.string.reaction_removed, emoji, quoteForReaction(body))
+}
+
+private fun quoteForReaction(body: String): String {
+    val oneLine = body.replace(WHITESPACE, " ").trim()
+    return if (oneLine.length > MAX_QUOTED_LENGTH) {
+        oneLine.take(MAX_QUOTED_LENGTH).trimEnd() + ELLIPSIS
+    } else {
+        oneLine
+    }
 }

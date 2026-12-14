@@ -25,7 +25,9 @@ internal object SelectedMessageActions {
         when (id) {
             R.id.cab_remind_later -> selected.singleOrNull()?.let { activity.remindLater(it) }
             R.id.cab_react -> selected.singleOrNull()?.let { message ->
-                ReactionPickerDialog(activity) { emoji -> activity.sendReaction(message, emoji) }
+                ReactionPickerDialog(activity, activity.getMyReaction(message)) { emoji, remove ->
+                    activity.sendReaction(message, emoji, remove)
+                }
             }
 
             R.id.cab_star -> activity.setMessagesStarred(selected, true)

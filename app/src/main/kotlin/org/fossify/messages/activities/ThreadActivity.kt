@@ -124,6 +124,7 @@ import org.fossify.messages.helpers.MessageQuote
 import org.fossify.messages.helpers.askMuteConversations
 import org.fossify.messages.helpers.isConversationMuted
 import org.fossify.messages.helpers.unmuteConversations
+import org.fossify.messages.helpers.buildReactionRemovalText
 import org.fossify.messages.helpers.buildReactionText
 import org.fossify.messages.helpers.ReactionParser
 import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
@@ -234,6 +235,9 @@ import java.io.File
 class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
     private var replyQuote: String? = null
+
+    @Volatile
+    private var threadReactions: ThreadReactionsSummary? = null
     private val undoSendBar by lazy { UndoSendBar(binding.root, binding.messageHolder.root) }
     private var currentSIMCardIndex = 0
     @Volatile
@@ -1716,6 +1720,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         val reactions = if (config.showReactionsAsEmojis) collectReactions(messageSnapshot) else null
+        threadReactions = reactions
         val shownMessages = getShownMessages(messageSnapshot, reactions)
 
         var prevDateTime = 0
@@ -2131,9 +2136,17 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    /** Sends [emoji] as a reaction to [message], as an SMS the other phone can show as one. */
-    fun sendReaction(message: Message, emoji: String) {
-        val text = removeDiacriticsIfNeeded(buildReactionText(emoji, message.body))
+    /** The reaction the user already sent to [message], if any. */
+    fun getMyReaction(message: Message) = threadReactions?.myReactionsByMessageKey?.get(message.getProviderKey())
+
+    /** Sends [emoji] as a reaction to [message], or takes back [emoji] when [remove] is true. */
+    fun sendReaction(message: Message, emoji: String, remove: Boolean = false) {
+        val reactionText = if (remove) {
+            buildReactionRemovalText(emoji, message.body)
+        } else {
+            buildReactionText(emoji, message.body)
+        }
+        val text = removeDiacriticsIfNeeded(reactionText)
         val subscriptionId = availableSIMCards.getOrNull(currentSIMCardIndex)?.subscriptionId
             ?: SmsManager.getDefaultSmsSubscriptionId()
         try {
