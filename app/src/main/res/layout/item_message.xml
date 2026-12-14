@@ -22,7 +22,7 @@
             android:id="@+id/thread_message_sender_photo"
             android:layout_width="@dimen/list_icon_size_medium"
             android:layout_height="@dimen/list_icon_size_medium"
-            android:layout_alignBottom="@+id/thread_message_body"
+            android:layout_alignBottom="@+id/thread_message_bubble"
             android:layout_alignParentStart="true"
             android:layout_marginEnd="@dimen/medium_margin"
             android:src="@drawable/ic_person_vector"
@@ -51,33 +51,41 @@
             android:visibility="gone"
             tools:ignore="ContentDescription" />
 
-        <org.fossify.commons.views.MyTextView
-            android:id="@+id/thread_message_body"
+        <LinearLayout
+            android:id="@+id/thread_message_bubble"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/thread_message_attachments_holder"
             android:layout_marginVertical="@dimen/tiny_margin"
             android:layout_toEndOf="@id/thread_message_sender_photo"
-            android:background="@drawable/item_received_background"
-            android:drawablePadding="8dp"
-            android:padding="@dimen/normal_margin"
-            android:textSize="@dimen/normal_text_size"
-            tools:drawableEndCompat="@drawable/scheduled_message_icon"
-            tools:text="Message content" />
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/normal_margin"
+            android:paddingTop="@dimen/medium_margin"
+            android:paddingBottom="@dimen/small_margin">
 
-        <org.fossify.commons.views.MyTextView
-            android:id="@+id/thread_message_info"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/thread_message_body"
-            android:layout_alignStart="@+id/thread_message_body"
-            android:layout_marginHorizontal="@dimen/small_margin"
-            android:layout_marginBottom="@dimen/tiny_margin"
-            android:alpha="0.7"
-            android:drawablePadding="@dimen/tiny_margin"
-            android:gravity="center_vertical"
-            android:textSize="@dimen/smaller_text_size"
-            tools:drawableEndCompat="@drawable/ic_check_double_vector"
-            tools:text="14:32" />
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/thread_message_body"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="8dp"
+                android:textSize="@dimen/normal_text_size"
+                tools:drawableEndCompat="@drawable/scheduled_message_icon"
+                tools:text="Message content" />
+
+            <!-- The time and the sent status, inside the bubble -->
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/thread_message_info"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginStart="@dimen/activity_margin"
+                android:alpha="0.75"
+                android:drawablePadding="@dimen/tiny_margin"
+                android:gravity="center_vertical"
+                android:textSize="@dimen/smaller_text_size"
+                tools:drawableEndCompat="@drawable/ic_check_double_vector"
+                tools:text="14:32" />
+
+        </LinearLayout>
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

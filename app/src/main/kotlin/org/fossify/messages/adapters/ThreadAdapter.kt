@@ -483,9 +483,11 @@ class ThreadAdapter(
             val position = getBubblePosition(currentList, holder.bindingAdapterPosition)
             applyBubbleGroup(activity, position, message.isReceivedMessage(), bubbleColor)
             setupMessageInfo(messageBinding = this, message = message)
+            if (EmojiDetector.isBigEmojiMessage(message.body) || message.body.isEmpty()) {
+                // Large emojis stand on their own, like stickers; attachments need no bubble
+                threadMessageBubble.background = null
+            }
             if (EmojiDetector.isBigEmojiMessage(message.body)) {
-                // Large emojis stand on their own, like stickers
-                threadMessageBody.background = null
                 threadMessageBody.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * BIG_EMOJI_SCALE)
             }
 
@@ -512,35 +514,25 @@ class ThreadAdapter(
     }
 
     /**
-     * The time of every message, below its bubble, followed for sent messages by one tick once
+     * The time of every message, inside its bubble, followed for sent messages by one tick once
      * sent and two ticks once the delivery report confirms reception.
      */
     private fun setupMessageInfo(messageBinding: ItemMessageBinding, message: Message) {
         messageBinding.threadMessageInfo.apply {
-            // attachment-only messages have no visible body to anchor to
-            val anchorId = if (message.body.isNotEmpty()) {
-                messageBinding.threadMessageBody.id
+            // On the main color of a sent bubble, the time takes the bubble's text color
+            val hasNoBubble = message.body.isEmpty() || EmojiDetector.isBigEmojiMessage(message.body)
+            val infoColor = if (message.isReceivedMessage() || hasNoBubble) {
+                textColor
             } else {
-                messageBinding.threadMessageAttachmentsHolder.id
+                activity.getProperPrimaryColor().getContrastColor()
             }
-            updateLayoutParams<RelativeLayout.LayoutParams> {
-                addRule(RelativeLayout.BELOW, anchorId)
-                if (message.isReceivedMessage()) {
-                    removeRule(RelativeLayout.ALIGN_PARENT_END)
-                    addRule(RelativeLayout.ALIGN_START, anchorId)
-                } else {
-                    removeRule(RelativeLayout.ALIGN_START)
-                    addRule(RelativeLayout.ALIGN_PARENT_END)
-                }
-            }
-
             text = activity.getMessageInfoText(message)
-            setTextColor(textColor)
+            setTextColor(infoColor)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * MESSAGE_INFO_TEXT_SCALE)
 
             val statusIcon = message.getSentStatusIcon()?.let {
                 AppCompatResources.getDrawable(activity, it)?.mutate()?.apply {
-                    applyColorFilter(textColor)
+                    applyColorFilter(infoColor)
                     setBounds(0, 0, lineHeight, lineHeight)
                 }
             }
@@ -603,11 +595,11 @@ class ThreadAdapter(
             val primaryColor = activity.getProperPrimaryColor()
             val contrastColor = primaryColor.getContrastColor()
 
+            threadMessageBubble.updateLayoutParams<RelativeLayout.LayoutParams> {
+                removeRule(RelativeLayout.END_OF)
+                addRule(RelativeLayout.ALIGN_PARENT_END)
+            }
             threadMessageBody.apply {
-                updateLayoutParams<RelativeLayout.LayoutParams> {
-                    removeRule(RelativeLayout.END_OF)
-                    addRule(RelativeLayout.ALIGN_PARENT_END)
-                }
 
                 setTextColor(contrastColor)
                 setLinkTextColor(contrastColor)

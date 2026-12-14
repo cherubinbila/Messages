@@ -89,7 +89,7 @@ fun ItemMessageBinding.applyBubbleGroup(context: Context, position: BubblePositi
     } else {
         floatArrayOf(big, big, senderSideTop, senderSideTop, small, small, big, big)
     }
-    threadMessageBody.background = GradientDrawable().apply {
+    threadMessageBubble.background = GradientDrawable().apply {
         cornerRadii = radii
         setColor(color)
     }
