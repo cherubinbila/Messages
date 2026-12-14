@@ -82,6 +82,13 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+        // A copy of the release with its own id and name, installed next to it to try new designs
+        register("preview") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+            matchingFallbacks += listOf("release")
+        }
     }
 
     flavorDimensions.add("variants")
