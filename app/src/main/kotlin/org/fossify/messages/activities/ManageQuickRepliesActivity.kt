@@ -1,114 +1,100 @@
 package org.fossify.messages.activities
 
-import android.annotation.SuppressLint
-import android.os.Bundle
-import android.util.TypedValue
-import android.view.ViewGroup
-import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.RecyclerView
-import org.fossify.commons.extensions.getProperTextColor
-import org.fossify.commons.extensions.getTextSize
-import org.fossify.commons.extensions.updateTextColors
-import org.fossify.commons.extensions.viewBinding
-import org.fossify.commons.helpers.NavigationIcon
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.fossify.commons.dialogs.RadioGroupDialog
+import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R
-import org.fossify.messages.databinding.ActivityManageQuickRepliesBinding
-import org.fossify.messages.databinding.ItemQuickReplyBinding
 import org.fossify.messages.dialogs.EditQuickReplyDialog
 import org.fossify.messages.extensions.quickReplies
-import java.util.Collections
+import org.fossify.messages.ui.setMessagesContent
+import org.fossify.messages.ui.settings.SettingItem
+import org.fossify.messages.ui.settings.SettingsPageScreen
+import org.fossify.messages.ui.settings.SettingsSection
 
-/** Adds, edits, reorders (by dragging) and deletes the quick replies. */
+private const val ACTION_UP = 1
+private const val ACTION_DOWN = 2
+private const val ACTION_DELETE = 3
+
+/**
+ * The quick replies, drawn with Compose: a tap edits one, the + adds one, and a long press moves
+ * it up or down (the order of the menus) or deletes it.
+ */
 class ManageQuickRepliesActivity : SimpleActivity() {
-
-    private val binding by viewBinding(ActivityManageQuickRepliesBinding::inflate)
-    private val replies = ArrayList<String>()
-    private val adapter = QuickRepliesAdapter()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.quickRepliesList))
-        setupMaterialScrollListener(binding.quickRepliesList, binding.quickRepliesAppbar)
-
-        replies.addAll(quickReplies)
-        binding.quickRepliesList.adapter = adapter
-        ItemTouchHelper(ReorderCallback()).attachToRecyclerView(binding.quickRepliesList)
-        binding.quickRepliesToolbar.setOnMenuItemClickListener { menuItem ->
-            if (menuItem.itemId == R.id.add_quick_reply) {
-                editReply(null)
-                true
-            } else {
-                false
-            }
-        }
-    }
+    private var replies by mutableStateOf<List<String>>(emptyList())
 
     override fun onResume() {
         super.onResume()
-        setupTopAppBar(binding.quickRepliesAppbar, NavigationIcon.Arrow)
-        updateTextColors(binding.quickRepliesWrapper)
+        replies = quickReplies
+        setMessagesContent {
+            val rows = replies.mapIndexed { index, reply ->
+                SettingItem(id = index, title = reply) { editReply(index) }.apply {
+                    onLongClick = { showReplyActions(index) }
+                }
+            }
+            SettingsPageScreen(
+                title = getString(R.string.quick_replies),
+                sections = if (rows.isEmpty()) emptyList() else listOf(SettingsSection(null, rows)),
+                highlightId = null,
+                onBack = ::finish,
+                header = {
+                    Text(
+                        text = getString(R.string.quick_replies_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                },
+                actions = {
+                    IconButton(onClick = { editReply(null) }) {
+                        Icon(Icons.Filled.Add, getString(R.string.add_quick_reply))
+                    }
+                },
+            )
+        }
     }
 
-    @SuppressLint("NotifyDataSetChanged")
     private fun editReply(position: Int?) {
         val original = position?.let { replies.getOrNull(it) }
         EditQuickReplyDialog(this, original) { reply ->
+            val updated = replies.toMutableList()
             when {
-                position == null -> reply?.let { replies.add(it) }
-                reply == null -> replies.removeAt(position)
-                else -> replies[position] = reply
+                position == null -> reply?.let { updated.add(it) }
+                reply == null -> updated.removeAt(position)
+                else -> updated[position] = reply
             }
-            save()
-            adapter.notifyDataSetChanged()
+            save(updated)
         }
     }
 
-    private fun save() {
-        quickReplies = replies
-        replies.clear()
-        replies.addAll(quickReplies)
-    }
-
-    private inner class QuickRepliesAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-            val itemBinding = ItemQuickReplyBinding.inflate(layoutInflater, parent, false)
-            return object : RecyclerView.ViewHolder(itemBinding.root) {}
-        }
-
-        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-            ItemQuickReplyBinding.bind(holder.itemView).quickReplyText.apply {
-                text = replies[position]
-                setTextColor(getProperTextColor())
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
-                setOnClickListener { editReply(holder.bindingAdapterPosition) }
+    private fun showReplyActions(position: Int) {
+        val choices = arrayListOf<RadioItem>()
+        if (position > 0) choices += RadioItem(ACTION_UP, getString(R.string.move_up))
+        if (position < replies.lastIndex) choices += RadioItem(ACTION_DOWN, getString(R.string.move_down))
+        choices += RadioItem(ACTION_DELETE, getString(org.fossify.commons.R.string.delete))
+        RadioGroupDialog(activity = this, items = choices) { action ->
+            val updated = replies.toMutableList()
+            when (action as Int) {
+                ACTION_UP -> updated.add(position - 1, updated.removeAt(position))
+                ACTION_DOWN -> updated.add(position + 1, updated.removeAt(position))
+                ACTION_DELETE -> updated.removeAt(position)
             }
+            save(updated)
         }
-
-        override fun getItemCount() = replies.size
     }
 
-    // A long press then a drag changes the order, which is the order in the menus
-    private inner class ReorderCallback : ItemTouchHelper.SimpleCallback(
-        ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
-    ) {
-        override fun onMove(
-            recyclerView: RecyclerView,
-            viewHolder: RecyclerView.ViewHolder,
-            target: RecyclerView.ViewHolder,
-        ): Boolean {
-            val from = viewHolder.bindingAdapterPosition
-            val to = target.bindingAdapterPosition
-            Collections.swap(replies, from, to)
-            adapter.notifyItemMoved(from, to)
-            return true
-        }
-
-        override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
-            super.clearView(recyclerView, viewHolder)
-            save()
-        }
-
-        override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+    private fun save(updated: List<String>) {
+        quickReplies = updated
+        replies = quickReplies
     }
 }

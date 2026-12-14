@@ -1,17 +1,12 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
-import android.os.Bundle
-import org.fossify.commons.extensions.beGoneIf
-import org.fossify.commons.extensions.beVisibleIf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import org.fossify.commons.extensions.formatDateOrTime
-import org.fossify.commons.extensions.getProperTextColor
-import org.fossify.commons.extensions.viewBinding
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
-import org.fossify.messages.adapters.SearchResultsAdapter
-import org.fossify.messages.databinding.ActivityStarredMessagesBinding
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_IS_MMS
 import org.fossify.messages.helpers.StarredMessage
@@ -19,76 +14,58 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.helpers.forgetDeletedStarredMessages
 import org.fossify.messages.helpers.getStarredMessages
-import org.fossify.messages.models.SearchResult
+import org.fossify.messages.ui.setMessagesContent
+import org.fossify.messages.ui.settings.SettingAvatar
+import org.fossify.messages.ui.settings.SettingItem
+import org.fossify.messages.ui.settings.SettingsPageScreen
+import org.fossify.messages.ui.settings.SettingsSection
 
-/** The starred messages of every conversation; touching one opens it in its conversation. */
+/** The starred messages of every conversation, drawn with Compose; touching one opens it in place. */
 class StarredMessagesActivity : SimpleActivity() {
-    private val binding by viewBinding(ActivityStarredMessagesBinding::inflate)
-    private var starredMessages: List<StarredMessage> = emptyList()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(binding.root)
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.starredList))
-        setupMaterialScrollListener(
-            scrollingView = binding.starredList,
-            topAppBar = binding.starredAppbar
-        )
-    }
+    private var starredMessages by mutableStateOf<List<StarredMessage>?>(null)
 
     override fun onResume() {
         super.onResume()
-        setupTopAppBar(binding.starredAppbar, NavigationIcon.Arrow)
         loadStarredMessages()
+        setMessagesContent {
+            val messages = starredMessages
+            SettingsPageScreen(
+                title = getString(R.string.starred_messages),
+                sections = messages?.let(::buildSections).orEmpty(),
+                highlightId = null,
+                onBack = ::finish,
+                emptyText = if (messages?.isEmpty() == true) getString(R.string.no_starred_messages) else null,
+            )
+        }
     }
 
     private fun loadStarredMessages() {
         ensureBackgroundThread {
             forgetDeletedStarredMessages()
             val messages = getStarredMessages()
-            runOnUiThread {
-                starredMessages = messages
-                showStarredMessages()
-            }
+            runOnUiThread { starredMessages = messages }
         }
     }
 
-    private fun showStarredMessages() {
-        val results = starredMessages.mapTo(ArrayList()) { message ->
+    private fun buildSections(messages: List<StarredMessage>): List<SettingsSection> {
+        val items = messages.mapIndexed { index, message ->
             val body = if (message.isReceived) message.body else getString(R.string.sent_by_me, message.body)
-            SearchResult(
-                messageId = message.id,
+            SettingItem(
+                id = index,
                 title = message.title,
-                snippet = body,
-                date = (message.date * MILLIS_PER_SECOND).formatDateOrTime(
+                hint = body,
+                value = (message.date * MILLIS_PER_SECOND).formatDateOrTime(
                     context = this,
                     hideTimeOnOtherDays = true,
                     showCurrentYear = true
                 ),
-                threadId = message.threadId,
-                photoUri = message.photoUri
-            )
+                avatar = SettingAvatar(message.title, message.photoUri),
+            ) { openStarredMessage(message) }
         }
-
-        val adapter = binding.starredList.adapter as? SearchResultsAdapter
-        if (adapter == null) {
-            binding.starredList.adapter = SearchResultsAdapter(this, results, binding.starredList, "") { result ->
-                openStarredMessage(result as SearchResult)
-            }
-        } else {
-            adapter.updateItems(results)
-        }
-
-        binding.starredFastscroller.beGoneIf(results.isEmpty())
-        binding.starredPlaceholder.beVisibleIf(results.isEmpty())
-        binding.starredPlaceholder.setTextColor(getProperTextColor())
+        return if (items.isEmpty()) emptyList() else listOf(SettingsSection(null, items))
     }
 
-    private fun openStarredMessage(result: SearchResult) {
-        val message = starredMessages.firstOrNull {
-            it.id == result.messageId && it.threadId == result.threadId
-        } ?: return
-
+    private fun openStarredMessage(message: StarredMessage) {
         Intent(this, ThreadActivity::class.java).apply {
             putExtra(THREAD_ID, message.threadId)
             putExtra(THREAD_TITLE, message.title)

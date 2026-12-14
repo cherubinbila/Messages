@@ -15,8 +15,15 @@ class SettingItem(
     val hint: String? = null,
     val value: String? = null,
     val checked: Boolean? = null,
+    val avatar: SettingAvatar? = null,
     val onClick: () -> Unit,
-) : SettingEntry
+) : SettingEntry {
+    /** What a long press does, if anything. */
+    var onLongClick: (() -> Unit)? = null
+}
+
+/** The round photo, or initials, shown before a setting about a person. */
+class SettingAvatar(val name: String, val photoUri: String?)
 
 /** A setting picked among a few [options] shown side by side, like the text size. */
 class SettingSegments(

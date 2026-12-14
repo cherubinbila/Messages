@@ -410,4 +410,6 @@
     <string name="setting_group_recycle_bin">Corbeille</string>
     <string name="setting_hint_language">La langue de l’app</string>
     <string name="setting_hint_use_english">Redémarre l’app</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
 </resources>

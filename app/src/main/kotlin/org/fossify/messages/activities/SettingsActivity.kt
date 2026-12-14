@@ -406,7 +406,7 @@ class SettingsActivity : SimpleActivity() {
     private fun entry(id: Int, value: String? = null, onClick: () -> Unit): List<SettingEntry> {
         val text = SETTING_TEXTS[id]
         val title = text?.let { getString(it.titleRes) }.orEmpty()
-        return listOf(SettingItem(id, title, text?.hintRes?.let(::getString), value, null, onClick))
+        return listOf(SettingItem(id, title, text?.hintRes?.let(::getString), value, onClick = onClick))
     }
 
     /** A setting with a switch, which hands the new state to [onChange] then shows the result. */

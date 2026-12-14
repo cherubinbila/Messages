@@ -2,7 +2,12 @@ package org.fossify.messages.ui.settings
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,9 +57,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import org.fossify.messages.ui.Avatar
 
 private const val HIGHLIGHT_MILLIS = 900L
 private const val HIGHLIGHT_ALPHA = 0.16f
+private const val HINT_MAX_LINES = 3
 
 /**
  * A settings page: its title, then its [sections] as rounded cards under their labels, after an
@@ -69,6 +76,8 @@ fun SettingsPageScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
+    emptyText: String? = null,
+    actions: @Composable RowScope.() -> Unit = {},
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
@@ -92,6 +101,7 @@ fun SettingsPageScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(org.fossify.commons.R.string.back))
                     }
                 },
+                actions = actions,
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -107,6 +117,17 @@ fun SettingsPageScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             header?.let { item { it() } }
+            if (sections.isEmpty() && emptyText != null) {
+                item {
+                    Text(
+                        text = emptyText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                    )
+                }
+            }
             sections.forEach { section ->
                 item { Section(section, flashing) }
             }
@@ -142,16 +163,17 @@ private fun Section(section: SettingsSection, flashing: Int?) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ItemRow(item: SettingItem, isFlashing: Boolean) {
     val flash by animateColorAsState(
         if (isFlashing) MaterialTheme.colorScheme.primary.copy(alpha = HIGHLIGHT_ALPHA) else Color.Transparent
     )
     val checked = item.checked
-    val rowModifier = if (checked != null) {
-        Modifier.selectable(selected = checked, role = Role.Switch, onClick = item.onClick)
-    } else {
-        Modifier.clickable(onClick = item.onClick)
+    val rowModifier = when {
+        checked != null -> Modifier.selectable(selected = checked, role = Role.Switch, onClick = item.onClick)
+        item.onLongClick != null -> Modifier.combinedClickable(onLongClick = item.onLongClick, onClick = item.onClick)
+        else -> Modifier.clickable(onClick = item.onClick)
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -162,6 +184,10 @@ private fun ItemRow(item: SettingItem, isFlashing: Boolean) {
             .heightIn(min = 58.dp)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
+        item.avatar?.let {
+            Avatar(it.name, it.photoUri, isGroup = false, size = 40.dp)
+            Spacer(Modifier.width(14.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(item.title, style = MaterialTheme.typography.bodyLarge)
             item.hint?.let {
@@ -169,6 +195,8 @@ private fun ItemRow(item: SettingItem, isFlashing: Boolean) {
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = HINT_MAX_LINES,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
