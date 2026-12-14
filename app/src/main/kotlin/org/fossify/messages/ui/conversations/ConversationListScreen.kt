@@ -73,6 +73,7 @@ fun ConversationListScreen(
     modifier: Modifier = Modifier,
 ) {
     val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(state.swipesCommitted) { snackbar.currentSnackbarData?.dismiss() }
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }

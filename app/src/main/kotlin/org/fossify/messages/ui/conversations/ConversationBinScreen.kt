@@ -21,6 +21,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -60,6 +61,7 @@ fun ConversationBinScreen(
 
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        snackbarHost = { SnackbarHost(state.snackbar) },
         topBar = {
             if (state.isSelecting) {
                 BinSelectionBar(state, texts, isArchive, callbacks)
@@ -81,7 +83,7 @@ fun ConversationBinScreen(
             }
         },
     ) { padding ->
-        if (state.hasLoaded && state.conversations.isEmpty()) {
+        if (state.hasLoaded && state.shownConversations.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text(
                     text = texts.empty,
@@ -99,14 +101,14 @@ fun ConversationBinScreen(
                 bottom = padding.calculateBottomPadding() + 16.dp,
             ),
         ) {
-            items(state.conversations, key = { "${it.threadId}-${state.generation}" }) { conversation ->
+            items(state.shownConversations, key = { "${it.threadId}-${state.generation}" }) { conversation ->
                 ConversationRow(
                     conversation = conversation,
                     look = RowLook(
                         isPinned = conversation.threadId in state.pinnedIds,
-                        isMuted = false,
+                        isMuted = conversation.threadId in state.mutedIds,
                         isSelected = conversation.threadId in state.selectedIds,
-                        draft = null,
+                        draft = state.drafts[conversation.threadId],
                         textSize = textSize,
                     ),
                     // The recycle bin keeps its conversations still
@@ -117,6 +119,7 @@ fun ConversationBinScreen(
                     },
                     onLongClick = { state.toggleSelection(conversation) },
                     onSwipe = { callbacks.onSwipe(it, conversation) },
+                    isArchive = isArchive,
                 )
             }
         }

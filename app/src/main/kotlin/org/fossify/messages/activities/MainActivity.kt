@@ -133,8 +133,11 @@ class MainActivity : SimpleActivity(), ConversationListCallbacks {
     override fun onPause() {
         super.onPause()
         // Leaving the screen ends the "Undo" bars: their actions take effect
-        pendingSwipes.values.toList().forEach { (action, conversation) -> commitSwipe(action, conversation) }
-        pendingSwipes.clear()
+        if (pendingSwipes.isNotEmpty()) {
+            pendingSwipes.values.toList().forEach { (action, conversation) -> commitSwipe(action, conversation) }
+            pendingSwipes.clear()
+            listState.swipesCommitted++
+        }
     }
 
     override fun onDestroy() {

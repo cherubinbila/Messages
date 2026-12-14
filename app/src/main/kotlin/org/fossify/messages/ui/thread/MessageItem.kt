@@ -51,6 +51,18 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import org.fossify.messages.helpers.getSentStatusIcon
+import org.fossify.messages.helpers.getMessageInfoText
+import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.res.painterResource
+import android.graphics.drawable.Drawable
+import com.bumptech.glide.request.target.Target
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.load.engine.GlideException
+import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy
@@ -93,6 +105,7 @@ private val REPLY_MAX = 80.dp
 private const val MAX_BUBBLE_WIDTH = 0.8f
 private const val SELECTED_ALPHA = 0.15f
 private const val MAX_MEDIA_HEIGHT_RATIO = 3
+private const val INFO_SCALE = 0.75f
 
 /**
  * One message: the sender photo once per group, its attachments, and its text in a bubble shaped
@@ -163,8 +176,32 @@ fun MessageItem(
                 }
                 if (message.body.isNotEmpty()) {
                     TextBubble(message, controller, isReceived, startsGroup, textSize, version, onClick, onLongClick)
+                } else if (!message.attachment?.attachments.isNullOrEmpty()) {
+                    // With no text, the time and the sending state go under the attachments
+                    AttachmentInfo(message, textSize)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun AttachmentInfo(message: Message, textSize: TextUnit) {
+    val context = LocalContext.current
+    val info = remember(message) { context.getMessageInfoText(message) }
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        Text(text = info, fontSize = textSize * INFO_SCALE, color = color)
+        message.getSentStatusIcon()?.let {
+            Icon(
+                painter = painterResource(it),
+                contentDescription = null,
+                tint = color,
+                modifier = Modifier.padding(start = 3.dp).size(14.dp),
+            )
         }
     }
 }
@@ -258,6 +295,11 @@ private fun Attachment(
         when {
             mimetype.isImageMimeType() || mimetype.isVideoMimeType() -> {
                 val maxWidthPx = with(LocalDensity.current) { maxWidth.roundToPx() }
+                var failed by remember(uri) { mutableStateOf(false) }
+                if (failed) {
+                    // A picture that can't be read takes no room, as before
+                    return@Box
+                }
                 AndroidView(
                     factory = { ImageView(it).apply { adjustViewBounds = true } },
                     // The picture goes back to Glide as soon as it leaves the screen
@@ -279,6 +321,25 @@ private fun Attachment(
                             .dontAnimate()
                             .override(maxWidthPx, maxWidthPx * MAX_MEDIA_HEIGHT_RATIO)
                             .downsample(DownsampleStrategy.AT_MOST)
+                            .listener(object : RequestListener<Drawable> {
+                                override fun onLoadFailed(
+                                    e: GlideException?,
+                                    model: Any?,
+                                    target: Target<Drawable>,
+                                    isFirstResource: Boolean,
+                                ): Boolean {
+                                    failed = true
+                                    return false
+                                }
+
+                                override fun onResourceReady(
+                                    resource: Drawable,
+                                    model: Any,
+                                    target: Target<Drawable>,
+                                    dataSource: DataSource,
+                                    isFirstResource: Boolean,
+                                ) = false
+                            })
                             .into(image)
                     },
                     modifier = Modifier.widthIn(max = maxWidth).clip(RoundedCornerShape(16.dp)),

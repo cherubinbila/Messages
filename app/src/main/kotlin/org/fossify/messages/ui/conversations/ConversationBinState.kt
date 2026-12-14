@@ -1,5 +1,6 @@
 package org.fossify.messages.ui.conversations
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -10,6 +11,12 @@ import org.fossify.messages.models.Conversation
 class ConversationBinState {
     var conversations by mutableStateOf<List<Conversation>>(emptyList())
     var pinnedIds by mutableStateOf<Set<Long>>(emptySet())
+    var mutedIds by mutableStateOf<Set<Long>>(emptySet())
+    var drafts by mutableStateOf<Map<Long, String>>(emptyMap())
+
+    /** The conversations swiped out of the list, waiting for their "Undo" bar to go. */
+    var hiddenIds by mutableStateOf<Set<Long>>(emptySet())
+    val snackbar = SnackbarHostState()
     var selectedIds by mutableStateOf<Set<Long>>(emptySet())
     var hasLoaded by mutableStateOf(false)
     var swipeRightAction by mutableIntStateOf(0)
@@ -20,6 +27,7 @@ class ConversationBinState {
     var styleVersion by mutableIntStateOf(0)
 
     val isSelecting get() = selectedIds.isNotEmpty()
+    val shownConversations get() = conversations.filter { it.threadId !in hiddenIds }
     val selectedConversations get() = conversations.filter { it.threadId in selectedIds }
 
     fun toggleSelection(conversation: Conversation) {

@@ -12,6 +12,7 @@ import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.dialogs.RenameConversationDialog
+import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.deleteConversation
 import org.fossify.messages.extensions.dialNumber
@@ -39,7 +40,11 @@ class ConversationListActions(
         ConfirmationDialog(activity, question) {
             onRemoved(conversations.map { it.threadId }.toSet())
             ensureBackgroundThread {
-                conversations.forEach { activity.addBlockedNumber(it.phoneNumber) }
+                conversations.forEach {
+                    activity.addBlockedNumber(it.phoneNumber)
+                    // Out of the cached list too, or the reload would show it again for a moment
+                    activity.conversationsDB.deleteThreadId(it.threadId)
+                }
                 done()
             }
         }

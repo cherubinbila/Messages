@@ -38,6 +38,9 @@ class ConversationListState {
     /** Bumped when the colors or text size may have changed, to redraw with them. */
     var styleVersion by mutableIntStateOf(0)
 
+    /** Bumped when leaving the screen carried out the swipes waiting for "Undo": their bar goes. */
+    var swipesCommitted by mutableIntStateOf(0)
+
     val shownConversations get() = conversations.filter { it.threadId !in hiddenIds }
 
     val selectedConversations get() = conversations.filter { it.threadId in selectedIds }

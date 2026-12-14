@@ -34,6 +34,13 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -92,26 +99,47 @@ fun ConversationRow(
     onLongClick: () -> Unit,
     onSwipe: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    isArchive: Boolean = false,
 ) {
     val haptics = LocalHapticFeedback.current
+    // The state keeps its first callback: it reads these, so it always acts on the current values
+    val currentRight by rememberUpdatedState(swipeRight)
+    val currentLeft by rememberUpdatedState(swipeLeft)
+    val currentOnSwipe by rememberUpdatedState(onSwipe)
     @Suppress("DEPRECATION")
     val state = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
-            val action = actionFor(value, swipeRight, swipeLeft)
+            val action = actionFor(value, currentRight, currentLeft)
             if (action != SWIPE_ACTION_NONE) {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                onSwipe(action)
+                currentOnSwipe(action)
             }
             // Marking read keeps the row in place: it springs back
             action != SWIPE_ACTION_NONE && action != SWIPE_ACTION_MARK_READ
         }
     )
+    // A row swiped away then brought back by "Undo" comes back in place
+    LaunchedEffect(Unit) {
+        if (state.currentValue != SwipeToDismissBoxValue.Settled) {
+            state.reset()
+        }
+    }
+    val swipeActions = listOf(swipeRight, swipeLeft).distinct().filter { it != SWIPE_ACTION_NONE }
+        .map { action -> action to swipeLook(action, conversation, isArchive).label }
     SwipeToDismissBox(
         state = state,
-        modifier = modifier,
+        // The swipes, also offered to screen readers
+        modifier = modifier.semantics {
+            customActions = swipeActions.map { (action, label) ->
+                CustomAccessibilityAction(label) {
+                    onSwipe(action)
+                    true
+                }
+            }
+        },
         enableDismissFromStartToEnd = swipeRight != SWIPE_ACTION_NONE && !look.isSelected,
         enableDismissFromEndToStart = swipeLeft != SWIPE_ACTION_NONE && !look.isSelected,
-        backgroundContent = { SwipeBackground(state, conversation, swipeRight, swipeLeft) },
+        backgroundContent = { SwipeBackground(state, conversation, swipeRight, swipeLeft, isArchive) },
     ) {
         RowContent(conversation, look, onClick, onLongClick)
     }
@@ -242,6 +270,26 @@ private fun UnreadBadge(count: Int, textSize: TextUnit) {
     }
 }
 
+/** How a swipe shows: its band color, icon and name. In the archive, archiving takes out of it. */
+private data class SwipeLook(val color: Color, val icon: ImageVector, val label: String)
+
+@Composable
+private fun swipeLook(action: Int, conversation: Conversation, isArchive: Boolean) = when (action) {
+    SWIPE_ACTION_DELETE -> SwipeLook(
+        DELETE_COLOR, Icons.Outlined.Delete, stringResource(org.fossify.commons.R.string.delete)
+    )
+    SWIPE_ACTION_ARCHIVE -> if (isArchive) {
+        SwipeLook(ARCHIVE_COLOR, Icons.Outlined.Unarchive, stringResource(R.string.unarchive))
+    } else {
+        SwipeLook(ARCHIVE_COLOR, Icons.Outlined.Archive, stringResource(R.string.archive))
+    }
+    else -> if (conversation.read) {
+        SwipeLook(READ_COLOR, Icons.Outlined.MarkEmailUnread, stringResource(R.string.mark_as_unread))
+    } else {
+        SwipeLook(READ_COLOR, Icons.Outlined.MarkEmailRead, stringResource(R.string.mark_as_read))
+    }
+}
+
 /** The colored band revealed under a swiped row, with the action's icon and name. */
 @Composable
 private fun SwipeBackground(
@@ -249,22 +297,13 @@ private fun SwipeBackground(
     conversation: Conversation,
     swipeRight: Int,
     swipeLeft: Int,
+    isArchive: Boolean,
 ) {
     val action = actionFor(state.dismissDirection, swipeRight, swipeLeft)
     if (action == SWIPE_ACTION_NONE) {
         return
     }
-    val (color, icon, label) = when (action) {
-        SWIPE_ACTION_DELETE -> Triple(
-            DELETE_COLOR, Icons.Outlined.Delete, stringResource(org.fossify.commons.R.string.delete)
-        )
-        SWIPE_ACTION_ARCHIVE -> Triple(ARCHIVE_COLOR, Icons.Outlined.Archive, stringResource(R.string.archive))
-        else -> if (conversation.read) {
-            Triple(READ_COLOR, Icons.Outlined.MarkEmailUnread, stringResource(R.string.mark_as_unread))
-        } else {
-            Triple(READ_COLOR, Icons.Outlined.MarkEmailRead, stringResource(R.string.mark_as_read))
-        }
-    }
+    val (color, icon, label) = swipeLook(action, conversation, isArchive)
     val isToRight = state.dismissDirection == SwipeToDismissBoxValue.StartToEnd
     Row(
         modifier = Modifier.fillMaxSize().background(color).padding(horizontal = 24.dp),

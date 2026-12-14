@@ -27,6 +27,12 @@ import org.fossify.messages.ui.conversations.ConversationBinScreen
 import org.fossify.messages.ui.conversations.ConversationBinState
 import org.fossify.messages.ui.setMessagesContent
 import org.greenrobot.eventbus.EventBus
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import org.fossify.messages.extensions.getAllDrafts
+import org.fossify.messages.helpers.getMutedThreadIds
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
@@ -37,6 +43,9 @@ import org.greenrobot.eventbus.ThreadMode
 @Suppress("TooManyFunctions") // The screen callbacks, plus what each list does its own way
 abstract class ConversationBinActivity : SimpleActivity(), ConversationBinCallbacks {
     protected val binState = ConversationBinState()
+
+    // The conversations swiped out of the archive, carried out once their "Undo" bar goes
+    private val pendingUnarchive = HashMap<Long, Conversation>()
 
     /** True for the archive, false for the recycle bin. */
     protected abstract val isArchive: Boolean
@@ -77,6 +86,8 @@ abstract class ConversationBinActivity : SimpleActivity(), ConversationBinCallba
     protected fun load() {
         ensureBackgroundThread {
             val pinned = config.pinnedConversations
+            val muted = getMutedThreadIds()
+            val drafts = getAllDrafts()
             val conversations = loadConversations().sortedWith(
                 compareByDescending<Conversation> { pinned.contains(it.threadId.toString()) }
                     .thenByDescending { it.date }
@@ -85,6 +96,9 @@ abstract class ConversationBinActivity : SimpleActivity(), ConversationBinCallba
                 val ids = conversations.map { it.threadId }.toSet()
                 binState.conversations = conversations
                 binState.pinnedIds = pinned.mapNotNull { it.toLongOrNull() }.toSet()
+                binState.mutedIds = muted
+                binState.drafts = drafts
+                binState.hiddenIds = pendingUnarchive.keys.toSet()
                 binState.selectedIds = binState.selectedIds intersect ids
                 binState.hasLoaded = true
                 binState.generation++
@@ -121,7 +135,7 @@ abstract class ConversationBinActivity : SimpleActivity(), ConversationBinCallba
     /** In the archive, the swipes chosen in the settings; archiving there takes the conversation out. */
     override fun onSwipe(swipeAction: Int, conversation: Conversation) {
         when (swipeAction) {
-            SWIPE_ACTION_ARCHIVE -> runAndReload { restore(listOf(conversation)) }
+            SWIPE_ACTION_ARCHIVE -> unarchiveWithUndo(conversation)
             SWIPE_ACTION_DELETE -> askDelete(listOf(conversation))
             SWIPE_ACTION_MARK_READ -> runAndReload {
                 if (conversation.read) {
@@ -130,6 +144,39 @@ abstract class ConversationBinActivity : SimpleActivity(), ConversationBinCallba
                     markThreadMessagesRead(conversation.threadId)
                 }
             }
+        }
+    }
+
+    private fun unarchiveWithUndo(conversation: Conversation) {
+        val id = conversation.threadId
+        pendingUnarchive[id] = conversation
+        binState.hiddenIds += id
+        lifecycleScope.launch {
+            // A new swipe ends the previous bar, whose action then takes effect
+            binState.snackbar.currentSnackbarData?.dismiss()
+            val result = binState.snackbar.showSnackbar(
+                message = getString(R.string.conversation_unarchived),
+                actionLabel = getString(org.fossify.commons.R.string.undo),
+                duration = SnackbarDuration.Short,
+            )
+            // Already carried out when leaving the screen
+            val pending = pendingUnarchive.remove(id) ?: return@launch
+            if (result == SnackbarResult.ActionPerformed) {
+                binState.hiddenIds -= id
+            } else {
+                runAndReload { restore(listOf(pending)) }
+            }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Leaving the screen ends the "Undo" bar: its action takes effect
+        if (pendingUnarchive.isNotEmpty()) {
+            val pending = pendingUnarchive.values.toList()
+            pendingUnarchive.clear()
+            binState.snackbar.currentSnackbarData?.dismiss()
+            runAndReload { restore(pending) }
         }
     }
 
