@@ -415,7 +415,9 @@ class SettingsActivity : SimpleActivity() {
         )
     }
 
-    private fun colorsEntry() = entry(R.id.settings_color_customization_holder) { startCustomizationActivity() }
+    private fun colorsEntry() = entry(R.id.settings_color_customization_holder) {
+        startActivity(Intent(this, ThemeActivity::class.java))
+    }
 
     private fun fontSizeEntry(): List<SettingEntry> {
         val labels = mapOf(

@@ -45,6 +45,10 @@
         android:theme="@style/AppTheme">
 
         <activity
+            android:name=".activities.ThemeActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".applock.LockActivity"
             android:exported="false" />
 

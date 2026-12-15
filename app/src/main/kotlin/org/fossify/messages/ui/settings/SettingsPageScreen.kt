@@ -1,5 +1,7 @@
 package org.fossify.messages.ui.settings
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.runtime.key
@@ -309,6 +311,16 @@ private fun ItemRow(item: SettingItem, isFlashing: Boolean, dragHandle: DragHand
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        item.swatch?.let { color ->
+            Spacer(Modifier.width(12.dp))
+            Box(
+                Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(Color(color))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
             )
         }
         if (checked != null) {

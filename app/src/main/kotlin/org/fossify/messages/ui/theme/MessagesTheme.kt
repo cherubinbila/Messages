@@ -1,5 +1,9 @@
 package org.fossify.messages.ui.theme
 
+import org.fossify.commons.helpers.FontHelper
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.material3.Typography
+import android.graphics.Typeface
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -34,7 +38,8 @@ private const val CONTAINER_ALPHA = 0.3f
 fun MessagesTheme(key: Any? = null, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val colorScheme = remember(context, key) { context.messagesColorScheme() }
-    MaterialTheme(colorScheme = colorScheme, shapes = MessagesShapes, content = content)
+    val typography = remember(context, key) { context.messagesTypography() }
+    MaterialTheme(colorScheme = colorScheme, typography = typography, shapes = MessagesShapes, content = content)
 }
 
 private val MessagesShapes = Shapes(
@@ -81,5 +86,32 @@ private fun Context.messagesColorScheme(): ColorScheme {
         surfaceContainerHighest = surface,
         outline = text.copy(alpha = OUTLINE_ALPHA),
         outlineVariant = surface,
+    )
+}
+
+/** Material's type scale in the font chosen in "Colors and theme" (Fossify's font setting). */
+private fun Context.messagesTypography(): Typography {
+    val base = Typography()
+    val typeface = FontHelper.getTypeface(this)
+    if (typeface == Typeface.DEFAULT) {
+        return base
+    }
+    val family = FontFamily(typeface)
+    return base.copy(
+        displayLarge = base.displayLarge.copy(fontFamily = family),
+        displayMedium = base.displayMedium.copy(fontFamily = family),
+        displaySmall = base.displaySmall.copy(fontFamily = family),
+        headlineLarge = base.headlineLarge.copy(fontFamily = family),
+        headlineMedium = base.headlineMedium.copy(fontFamily = family),
+        headlineSmall = base.headlineSmall.copy(fontFamily = family),
+        titleLarge = base.titleLarge.copy(fontFamily = family),
+        titleMedium = base.titleMedium.copy(fontFamily = family),
+        titleSmall = base.titleSmall.copy(fontFamily = family),
+        bodyLarge = base.bodyLarge.copy(fontFamily = family),
+        bodyMedium = base.bodyMedium.copy(fontFamily = family),
+        bodySmall = base.bodySmall.copy(fontFamily = family),
+        labelLarge = base.labelLarge.copy(fontFamily = family),
+        labelMedium = base.labelMedium.copy(fontFamily = family),
+        labelSmall = base.labelSmall.copy(fontFamily = family),
     )
 }

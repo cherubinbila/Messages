@@ -20,6 +20,9 @@ class SettingItem(
 ) : SettingEntry {
     /** What a long press does, if anything. */
     var onLongClick: (() -> Unit)? = null
+
+    /** A color shown as a round swatch on the right, for a setting that is a color. */
+    var swatch: Int? = null
 }
 
 /** The round photo, or initials, shown before a setting about a person; [photoData] for a card's own photo. */

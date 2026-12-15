@@ -434,4 +434,17 @@
     <string name="setting_group_lock">Verrouillage</string>
     <string name="setting_group_privacy">Confidentialité</string>
     <string name="scroll_to_bottom">Aller au dernier message</string>
+    <string name="theme_screen_title">Couleurs et thème</string>
+    <string name="theme_label">Thème</string>
+    <string name="theme_system">Système</string>
+    <string name="theme_black">Noir pur</string>
+    <string name="theme_custom">Personnalisé</string>
+    <string name="wallpaper_colors">Couleurs du fond d’écran</string>
+    <string name="wallpaper_colors_hint">L’app prend les teintes de ton fond d’écran</string>
+    <string name="theme_custom_colors">Couleurs personnalisées</string>
+    <string name="other_color">Autre couleur</string>
+    <string name="color_hue">Teinte</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Luminosité</string>
+    <string name="theme_icon_and_font">Icône et police</string>
 </resources>
