@@ -29,9 +29,9 @@
         android:visibility="gone"
         tools:visibility="visible">
 
-        <include
+        <!-- What can be added to a message, drawn with Compose (AttachmentPicker) -->
+        <androidx.compose.ui.platform.ComposeView
             android:id="@+id/attachment_picker"
-            layout="@layout/layout_attachment_picker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </ScrollView>

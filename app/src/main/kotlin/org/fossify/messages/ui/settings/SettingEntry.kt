@@ -37,5 +37,13 @@ class SettingSegments(
 /** One choice of a [SettingSegments]: its [value], a spoken [label], and the size its "A" is drawn at. */
 class SegmentOption(val value: Int, val label: String, val sampleSizeSp: Float)
 
-/** A group of settings shown as one rounded card, under its [label] when it has one. */
-class SettingsSection(val label: String?, val entries: List<SettingEntry>)
+/**
+ * A group of settings shown as one rounded card, under its [label] when it has one. With
+ * [onMove], each line has a handle to drag it elsewhere in the card; [onMove] then gets the line's
+ * old and new positions.
+ */
+class SettingsSection(
+    val label: String?,
+    val entries: List<SettingEntry>,
+    val onMove: ((from: Int, to: Int) -> Unit)? = null,
+)

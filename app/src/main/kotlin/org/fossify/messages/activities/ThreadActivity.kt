@@ -51,7 +51,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.fossify.messages.dialogs.ConfirmationDialog
-import org.fossify.commons.dialogs.PermissionRequiredDialog
+import org.fossify.messages.dialogs.PermissionRequiredDialog
 import org.fossify.messages.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.addBlockedNumber
 import org.fossify.commons.extensions.applyColorFilter
@@ -217,6 +217,18 @@ import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.SIMCard
 import org.fossify.messages.models.ThreadItem
 import org.fossify.messages.ui.theme.MessagesTheme
+import org.fossify.commons.R as CommonsR
+import org.fossify.messages.ui.thread.AttachmentPicker
+import org.fossify.messages.ui.thread.PickerAction
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.Videocam
 import org.fossify.messages.ui.thread.SendButtonIcon
 import org.fossify.messages.ui.thread.ThreadComposer
 import org.fossify.messages.ui.thread.ThreadComposerActions
@@ -2694,71 +2706,31 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun setupAttachmentPickerView() = binding.messageHolder.attachmentPicker.apply {
-        val buttonColors = arrayOf(
-            org.fossify.commons.R.color.md_red_500,
-            org.fossify.commons.R.color.md_brown_500,
-            org.fossify.commons.R.color.md_pink_500,
-            org.fossify.commons.R.color.md_purple_500,
-            org.fossify.commons.R.color.md_teal_500,
-            org.fossify.commons.R.color.md_green_500,
-            org.fossify.commons.R.color.md_indigo_500,
-            org.fossify.commons.R.color.md_blue_500
-        ).map { ResourcesCompat.getColor(resources, it, theme) }
-        arrayOf(
-            choosePhotoIcon,
-            chooseVideoIcon,
-            takePhotoIcon,
-            recordVideoIcon,
-            recordAudioIcon,
-            pickFileIcon,
-            pickContactIcon,
-            scheduleMessageIcon
-        ).forEachIndexed { index, icon ->
-            val iconColor = buttonColors[index]
-            icon.background.applyColorFilter(iconColor)
-            icon.applyColorFilter(iconColor.getContrastColor())
-        }
-
-        val textColor = getProperTextColor()
-        arrayOf(
-            choosePhotoText,
-            chooseVideoText,
-            takePhotoText,
-            recordVideoText,
-            recordAudioText,
-            pickFileText,
-            pickContactText,
-            scheduleMessageText
-        ).forEach { it.setTextColor(textColor) }
-
-        choosePhoto.setOnClickListener {
-            launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
-        }
-        chooseVideo.setOnClickListener {
-            launchGetContentIntent(arrayOf("video/*"), PICK_VIDEO_INTENT)
-        }
-        takePhoto.setOnClickListener {
-            launchCapturePhotoIntent()
-        }
-        recordVideo.setOnClickListener {
-            launchCaptureVideoIntent()
-        }
-        recordAudio.setOnClickListener {
-            recordVoiceMessage()
-        }
-        pickFile.setOnClickListener {
-            launchGetContentIntent(arrayOf("*/*"), PICK_DOCUMENT_INTENT)
-        }
-        pickContact.setOnClickListener {
-            launchPickContactIntent()
-        }
-        scheduleMessage.setOnClickListener {
-            if (isScheduledMessage) {
-                launchScheduleSendDialog(scheduledDateTime)
-            } else {
-                launchScheduleSendDialog()
-            }
+    private fun setupAttachmentPickerView() {
+        val actions = listOf(
+            PickerAction(Icons.Outlined.Image, getString(CommonsR.string.choose_photo)) {
+                launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
+            },
+            PickerAction(Icons.Outlined.VideoLibrary, getString(CommonsR.string.choose_video)) {
+                launchGetContentIntent(arrayOf("video/*"), PICK_VIDEO_INTENT)
+            },
+            PickerAction(Icons.Outlined.PhotoCamera, getString(CommonsR.string.take_photo), ::launchCapturePhotoIntent),
+            PickerAction(Icons.Outlined.Videocam, getString(CommonsR.string.record_video), ::launchCaptureVideoIntent),
+            PickerAction(Icons.Outlined.Mic, getString(CommonsR.string.record_audio), ::recordVoiceMessage),
+            PickerAction(Icons.Outlined.Description, getString(CommonsR.string.choose_file)) {
+                launchGetContentIntent(arrayOf("*/*"), PICK_DOCUMENT_INTENT)
+            },
+            PickerAction(Icons.Outlined.Person, getString(CommonsR.string.choose_contact), ::launchPickContactIntent),
+            PickerAction(Icons.Outlined.Schedule, getString(R.string.schedule_message)) {
+                if (isScheduledMessage) {
+                    launchScheduleSendDialog(scheduledDateTime)
+                } else {
+                    launchScheduleSendDialog()
+                }
+            },
+        )
+        binding.messageHolder.attachmentPicker.setContent {
+            MessagesTheme(composer.styleVersion) { AttachmentPicker(actions) }
         }
     }
 

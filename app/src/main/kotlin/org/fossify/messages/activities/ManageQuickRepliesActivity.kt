@@ -44,7 +44,7 @@ class ManageQuickRepliesActivity : SimpleActivity() {
             }
             SettingsPageScreen(
                 title = getString(R.string.quick_replies),
-                sections = if (rows.isEmpty()) emptyList() else listOf(SettingsSection(null, rows)),
+                sections = if (rows.isEmpty()) emptyList() else listOf(SettingsSection(null, rows, ::moveReply)),
                 highlightId = null,
                 onBack = ::finish,
                 header = {
@@ -91,6 +91,10 @@ class ManageQuickRepliesActivity : SimpleActivity() {
             }
             save(updated)
         }
+    }
+
+    private fun moveReply(from: Int, to: Int) {
+        save(replies.toMutableList().apply { add(to, removeAt(from)) })
     }
 
     private fun save(updated: List<String>) {

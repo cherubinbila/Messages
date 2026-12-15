@@ -1,5 +1,14 @@
 package org.fossify.messages.ui.settings
 
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.zIndex
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -148,6 +157,11 @@ private fun Section(section: SettingsSection, flashing: Int?) {
             )
         }
         Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceVariant) {
+            val onMove = section.onMove
+            if (onMove != null) {
+                ReorderableEntries(section.entries.filterIsInstance<SettingItem>(), flashing, onMove)
+                return@Surface
+            }
             Column {
                 section.entries.forEachIndexed { index, entry ->
                     if (index > 0) {
@@ -163,9 +177,87 @@ private fun Section(section: SettingsSection, flashing: Int?) {
     }
 }
 
+/**
+ * Lines that can be put in another order: dragged by their handle, a line follows the finger and
+ * swaps with its neighbour once past half of it; [onMove] gets the move when the finger lifts.
+ */
+@Composable
+private fun ReorderableEntries(items: List<SettingItem>, flashing: Int?, onMove: (from: Int, to: Int) -> Unit) {
+    val state = remember(items.map { it.title }) { ReorderState(items.size) }
+    val currentOnMove by rememberUpdatedState(onMove)
+    Column {
+        state.order.forEachIndexed { position, index ->
+            key(index) {
+                if (position > 0) {
+                    HorizontalDivider(thickness = 1.5.dp, color = MaterialTheme.colorScheme.background)
+                }
+                val isDragged = state.dragged == index
+                val handle = Modifier.pointerInput(state, index) {
+                    detectDragGestures(
+                        onDragStart = { state.start(index) },
+                        onDragEnd = { state.finish(currentOnMove) },
+                        onDragCancel = { state.finish(currentOnMove) },
+                    ) { change, amount ->
+                        change.consume()
+                        state.drag(amount.y)
+                    }
+                }
+                val tone = if (isDragged) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+                Box(
+                    Modifier
+                        .onSizeChanged { state.heights[index] = it.height }
+                        .zIndex(if (isDragged) 1f else 0f)
+                        .graphicsLayer { translationY = if (isDragged) state.offset else 0f }
+                        .background(tone),
+                ) {
+                    ItemRow(items[index], flashing == items[index].id, dragHandle = handle)
+                }
+            }
+        }
+    }
+}
+
+/** The lines' order while one is dragged, the dragged line and how far it is from its place. */
+private class ReorderState(count: Int) {
+    var order by mutableStateOf(List(count) { it })
+    var dragged by mutableStateOf<Int?>(null)
+    var offset by mutableFloatStateOf(0f)
+    val heights = mutableMapOf<Int, Int>()
+
+    fun start(index: Int) {
+        dragged = index
+        offset = 0f
+    }
+
+    fun drag(dy: Float) {
+        val index = dragged ?: return
+        offset += dy
+        val current = order.indexOf(index)
+        val next = order.getOrNull(current + 1)?.let { heights[it] ?: 0 }
+        val previous = order.getOrNull(current - 1)?.let { heights[it] ?: 0 }
+        if (next != null && offset > next / 2f) {
+            order = order.toMutableList().apply { add(current + 1, removeAt(current)) }
+            offset -= next
+        } else if (previous != null && offset < -previous / 2f) {
+            order = order.toMutableList().apply { add(current - 1, removeAt(current)) }
+            offset += previous
+        }
+    }
+
+    fun finish(onMove: (from: Int, to: Int) -> Unit) {
+        val from = dragged ?: return
+        val to = order.indexOf(from)
+        dragged = null
+        offset = 0f
+        if (from != to) {
+            onMove(from, to)
+        }
+    }
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ItemRow(item: SettingItem, isFlashing: Boolean) {
+private fun ItemRow(item: SettingItem, isFlashing: Boolean, dragHandle: Modifier? = null) {
     val flash by animateColorAsState(
         if (isFlashing) MaterialTheme.colorScheme.primary.copy(alpha = HIGHLIGHT_ALPHA) else Color.Transparent
     )
@@ -219,6 +311,15 @@ private fun ItemRow(item: SettingItem, isFlashing: Boolean) {
                 } else {
                     null
                 },
+            )
+        }
+        dragHandle?.let {
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.Filled.DragHandle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = it.size(32.dp).padding(4.dp),
             )
         }
     }

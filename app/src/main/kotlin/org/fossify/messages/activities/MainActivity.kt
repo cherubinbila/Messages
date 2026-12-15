@@ -11,7 +11,7 @@ import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
 import androidx.appcompat.content.res.AppCompatResources
-import org.fossify.commons.dialogs.PermissionRequiredDialog
+import org.fossify.messages.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.appLaunched
 import org.fossify.commons.extensions.appLockManager
 import org.fossify.commons.extensions.applyColorFilter
