@@ -28,6 +28,9 @@ class PickerAction(val icon: ImageVector, val label: String, val onClick: () -> 
 
 private const val PER_ROW = 4
 
+// Tinted with the main color, so the tiles show on the panel in light and dark themes alike
+private const val TILE_ALPHA = 0.12f
+
 /**
  * What can be added to a message, under the message field: four buttons a row, each a soft
  * rounded tile with its icon in the main color and its name below.
@@ -61,7 +64,7 @@ private fun PickerButton(action: PickerAction, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(56.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = TILE_ALPHA)),
         ) {
             Icon(action.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }

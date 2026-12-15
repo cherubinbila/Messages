@@ -190,7 +190,7 @@ private fun Swatch(color: Int, selected: Boolean, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(40.dp)
+            .size(36.dp)
             .border(2.dp, ring, CircleShape)
             .clip(CircleShape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
@@ -198,7 +198,7 @@ private fun Swatch(color: Int, selected: Boolean, onClick: () -> Unit) {
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(color)),
+            modifier = Modifier.size(28.dp).clip(CircleShape).background(Color(color)),
         ) {
             if (selected) Icon(Icons.Filled.Check, null, Modifier.size(18.dp), tint = Color.White)
         }
@@ -211,7 +211,7 @@ private fun OtherColorButton(onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(40.dp)
+            .size(36.dp)
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.background)
             .clickable(role = Role.Button, onClick = onClick)

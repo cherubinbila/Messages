@@ -50,7 +50,11 @@ fun Avatar(
 ) {
     val context = LocalContext.current
     val sizePx = with(LocalDensity.current) { size.roundToPx() }
-    val placeholder = remember(name, isGroup, sizePx) { AvatarCache.placeholder(context, name, isGroup, sizePx) }
+    // Keyed on the page color too: the initials' tones follow the theme, and must change with it
+    val pageColor = context.getProperBackgroundColor()
+    val placeholder = remember(name, isGroup, sizePx, pageColor) {
+        AvatarCache.placeholder(context, name, isGroup, sizePx)
+    }
     val model: Any? = photoData ?: photoUri?.takeIf { it.isNotEmpty() }
     val photoKey = when (model) {
         is ByteArray -> "data|${model.contentHashCode()}|$sizePx"

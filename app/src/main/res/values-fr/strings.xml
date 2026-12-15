@@ -207,7 +207,7 @@
     <string name="settings_backup_summary">Sauvegarde auto, export, import</string>
     <string name="settings_archive_and_bin">Archive et corbeille</string>
     <string name="settings_archive_and_bin_summary">Conserver, vider la corbeille</string>
-    <string name="settings_security_summary">Verrouiller l’application</string>
+    <string name="settings_security_summary">Verrouillage, masquer dans les apps récentes</string>
     <string name="search_a_setting">Rechercher un réglage</string>
     <string name="no_setting_found">Aucun réglage trouvé</string>
     <string name="preview_received_message">On se voit à 20h ?</string>

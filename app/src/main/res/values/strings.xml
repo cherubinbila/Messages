@@ -232,7 +232,7 @@
     <string name="settings_backup_summary">Automatic backup, export, import</string>
     <string name="settings_archive_and_bin">Archive and recycle bin</string>
     <string name="settings_archive_and_bin_summary">Keep archived, empty the bin</string>
-    <string name="settings_security_summary">Lock the app</string>
+    <string name="settings_security_summary">Lock, hide in recent apps</string>
     <string name="search_a_setting">Search a setting</string>
     <string name="no_setting_found">No setting found</string>
     <string name="preview_received_message">See you at 8?</string>

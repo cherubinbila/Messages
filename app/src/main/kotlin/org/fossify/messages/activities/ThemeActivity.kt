@@ -90,7 +90,7 @@ class ThemeActivity : SimpleActivity() {
         return ThemeHeaderModel(
             tiles = tiles,
             selectedTile = choice.ordinal,
-            swatches = ThemeColors.MAIN_COLORS,
+            swatches = ThemeColors.swatches(this, baseConfig.primaryColor),
             primary = baseConfig.primaryColor,
             materialYou = if (isSPlus()) baseConfig.isSystemThemeEnabled else null,
         )
@@ -106,7 +106,7 @@ class ThemeActivity : SimpleActivity() {
         onSwatch = { color -> changed { ThemeColors.setMainColor(this, color) } },
         onOtherColor = {
             val title = getString(CommonsR.string.primary_color)
-            showColorPicker(title, baseConfig.primaryColor, ThemeColors.MAIN_COLORS) {
+            showColorPicker(title, baseConfig.primaryColor, ThemeColors.swatches(this, baseConfig.primaryColor)) {
                 changed { ThemeColors.setMainColor(this, it) }
             }
         },

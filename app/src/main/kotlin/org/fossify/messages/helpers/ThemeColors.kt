@@ -10,11 +10,20 @@ enum class ThemeChoice { LIGHT, DARK, BLACK, SYSTEM, CUSTOM }
 
 /** The text and page colors of the themes, and how a choice is read and saved in Fossify's settings. */
 object ThemeColors {
-    /** The main colors offered as swatches. */
+    /** The main colors offered as swatches, after the app's own green. */
     val MAIN_COLORS = listOf(
-        0xFF1B5E20.toInt(), 0xFF1565C0.toInt(), 0xFF00796B.toInt(), 0xFFE65100.toInt(),
-        0xFFC62828.toInt(), 0xFF6A1B9A.toInt(),
+        0xFF1565C0.toInt(), 0xFF00796B.toInt(), 0xFFE65100.toInt(), 0xFFC62828.toInt(), 0xFF6A1B9A.toInt(),
     )
+
+    /** The swatches to show: the app's green, the others, and [current] when it is none of them. */
+    fun swatches(context: Context, current: Int): List<Int> =
+        swatches(context.getColor(org.fossify.commons.R.color.color_primary), current)
+
+    /** Pure, for the tests: [appColor] first, then the main colors, then [current] if missing. */
+    fun swatches(appColor: Int, current: Int): List<Int> {
+        val offered = (listOf(appColor) + MAIN_COLORS).distinct()
+        return if (current in offered) offered else offered + current
+    }
 
     /** Starting points for custom text and page colors: whites, greys and blacks. */
     val PAGE_COLORS = listOf(

@@ -29,3 +29,22 @@ class ThemeColorsTest {
         assertEquals(ThemeChoice.CUSTOM, ThemeColors.detect(false, 0xFF123456.toInt(), 0xFFABCDEF.toInt(), palettes))
     }
 }
+
+class ThemeSwatchesTest {
+    private val appGreen = 0xFF1B5E20.toInt()
+
+    @Test
+    fun theAppColorComesFirstAndTheCurrentOneIsNotRepeated() {
+        val swatches = ThemeColors.swatches(appGreen, appGreen)
+        assertEquals(appGreen, swatches.first())
+        assertEquals(1 + ThemeColors.MAIN_COLORS.size, swatches.size)
+    }
+
+    @Test
+    fun aColorPickedElsewhereIsAddedSoItShowsAsChosen() {
+        val picked = 0xFF123456.toInt()
+        val swatches = ThemeColors.swatches(appGreen, picked)
+        assertEquals(picked, swatches.last())
+        assertEquals(2 + ThemeColors.MAIN_COLORS.size, swatches.size)
+    }
+}
