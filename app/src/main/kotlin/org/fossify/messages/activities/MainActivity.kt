@@ -62,6 +62,7 @@ import org.fossify.messages.helpers.refreshConversations
 import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
+import org.fossify.messages.helpers.newestFirst
 import org.fossify.messages.models.SearchResult
 import org.fossify.messages.ui.conversations.ConversationListCallbacks
 import org.fossify.messages.ui.conversations.ConversationListScreen
@@ -524,7 +525,8 @@ class MainActivity : SimpleActivity(), ConversationListCallbacks {
 
     private fun buildSearchResults(messages: List<Message>, conversations: List<Conversation>): List<SearchResult> {
         val results = ArrayList<SearchResult>()
-        conversations.forEach { conversation ->
+        // The conversations whose name matches come first, then the messages, each newest first
+        conversations.newestFirst({ it.date }, { it.threadId }).forEach { conversation ->
             val date = (conversation.date * 1000L).formatDateOrTime(
                 context = this,
                 hideTimeOnOtherDays = true,
@@ -537,7 +539,7 @@ class MainActivity : SimpleActivity(), ConversationListCallbacks {
             )
         }
 
-        messages.sortedByDescending { it.id }.forEach { message ->
+        messages.newestFirst({ it.date }, { it.id }).forEach { message ->
             var recipient = message.senderName
             if (recipient.isEmpty() && message.participants.isNotEmpty()) {
                 recipient = TextUtils.join(", ", message.participants.map { it.name })
