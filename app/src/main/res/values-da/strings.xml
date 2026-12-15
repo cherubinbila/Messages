@@ -10,7 +10,6 @@
     <string name="no_conversations_found">Ingen gemte samtaler blev fundet</string>
     <string name="start_conversation">Start en samtale</string>
     <string name="reply">Svar</string>
-    <string name="show_character_counter">Vis en tegntæller ved skrivning af beskeder</string>
     <string name="loading_messages">Indlæser beskeder…</string>
     <string name="no_reply_support">Afsender understøtter ikke svar</string>
     <string name="draft">Udkast</string>
@@ -27,7 +26,6 @@
     <string name="conversation_name">Samtalenavn</string>
     <string name="conversation_details">Samtaledetaljer</string>
     <string name="rename_conversation">Omdøb samtale</string>
-    <string name="rename_conversation_warning">Kun du kan se dette samtalenavn</string>
     <string name="scheduled_message">Planlagt besked</string>
     <string name="schedule_message">Planlæg besked</string>
     <string name="schedule_send">Planlæg afsendelse</string>
@@ -76,17 +74,9 @@
     <string name="manage_blocked_keywords">Administrér blokerede nøgleord</string>
     <string name="not_blocking_keywords">Du blokerer ikke nogen søgeord. Du kan tilføje nøgleord her for at blokere alle beskeder, der indeholder dem.</string>
     <string name="add_a_blocked_keyword">Tilføj et blokeret nøgleord</string>
-    <string name="lock_screen_visibility">Synlighed af notifikation på låseskærmen</string>
     <string name="sender_and_message">Afsender og besked</string>
     <string name="sender_only">Kun afsender</string>
-    <string name="enable_delivery_reports">Aktivér leveringsrapporter</string>
-    <string name="use_simple_characters">Fjern accenter og diakritiske tegn ved afsendelse af beskeder</string>
-    <string name="send_on_enter">Send besked ved tryk på Enter</string>
-    <string name="mms_file_size_limit">Ændr størrelse på MMS-billeder</string>
     <string name="mms_file_size_limit_none">Ingen grænse</string>
-    <string name="outgoing_messages">Udgående beskeder</string>
-    <string name="group_message_mms">Send gruppebeskeder som MMS</string>
-    <string name="send_long_message_mms">Send lange beskeder som MMS</string>
     <string name="messages">Beskeder</string>
     <string name="export_messages">Eksportér beskeder</string>
     <string name="export_sms">Eksportér SMS</string>
@@ -116,7 +106,6 @@
     <string name="export_blocked_keywords">Eksportér blokerede nøgleord</string>
     <string name="import_blocked_keywords">Importér blokerede nøgleord</string>
     <string name="keywords">Nøgleord</string>
-    <string name="keep_conversations_archived">Hold samtaler arkiveret</string>
     <string name="faq_4_title">Hvorfor vises mine svar i gruppebeskeder som individuelle beskeder for modtagerne?</string>
     <string name="faq_4_text">Du skal aktivere \"Send gruppebeskeder som MMS\" i appindstillingerne. Det sikrer, at gruppebeskeder sendes som rigtige MMS\'er, så alle kan se hinandens svar.</string>
     <string name="group_mms">Gruppe MMS</string>

@@ -1,5 +1,7 @@
 package org.fossify.messages.ui.attachments
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -151,8 +153,8 @@ fun ContactCard(uri: Uri, clicks: AttachmentClicks, modifier: Modifier = Modifie
             )
             val others = summary?.others ?: 0
             val hint = when {
-                others > 0 -> context.resources.getQuantityString(R.plurals.and_other_contacts, others, others)
-                showOpenHint -> context.getString(org.fossify.commons.R.string.view_contact_details)
+                others > 0 -> pluralStringResource(R.plurals.and_other_contacts, others, others)
+                showOpenHint -> stringResource(org.fossify.commons.R.string.view_contact_details)
                 else -> null
             }
             hint?.let {

@@ -9,7 +9,6 @@
     <string name="attachment">Pezh stag</string>
     <string name="start_conversation">Lañsañ ur gaoz</string>
     <string name="reply">Respont</string>
-    <string name="show_character_counter">Diskouez an niver a arouezennoù pa vez skrivet kemennadennoù</string>
     <string name="loading_messages">O kargañ ar c\'hemennadennoù…</string>
     <string name="no_reply_support">N\'eo ket ar c\'haser evit resevout respontoù</string>
     <string name="draft">Brouilhoñs</string>
@@ -33,7 +32,6 @@
     <string name="conversation_name">Anv ar gaozeadenn</string>
     <string name="conversation_details">Munudoù ar gaozeadenn</string>
     <string name="rename_conversation">Cheñch anv ar gaozeadenn</string>
-    <string name="rename_conversation_warning">N\'eus nemedoc\'h a c\'hell gwelet anv ar gaozeadenn</string>
     <string name="scheduled_message">Kemennadenn steuñvet</string>
     <string name="schedule_message">Steuñviñ ur gemennadenn</string>
     <string name="schedule_send">Steuñviñ ar c\'has</string>
@@ -60,7 +58,6 @@
     <string name="new_message">Kemennadenn nevez</string>
     <string name="sms_sending_error_radio_details">%1$s (S%2$d/%3$d)</string>
     <string name="mms_file_size_limit_none">Bevenn ebet</string>
-    <string name="outgoing_messages">Kemennadennoù o vezañ kaset</string>
     <string name="mms_sending_error_http_details">%1$s (M%2$d/%3$d)</string>
     <string name="mms_sending_error_details">%1$s (M%2$d)</string>
     <string name="sms_preparation_error_details">%1$s (A%2$d)</string>
@@ -77,7 +74,6 @@
     <string name="import_sms">Enporzhiañ SMS</string>
     <string name="import_mms">Enporzhiañ MMS</string>
     <string name="faq_1_text">Siwazh ez euz ezhomm anezhañ evit kas pezhioù-stag dre MMS. Ur si fall e vefe chom hep kas MMSoù e-keñver arloadoù all, setu perak hon eus divizet ober evel-se. Koulskoude, evel boaz, n\'eus bruderezh ebet, heuliañ pe dielfennañ ebet. Implijet e vez internet evit kas MMS hepken.</string>
-    <string name="group_message_mms">Kas kemennadennoù a-stroll evel MMS</string>
     <string name="faq_4_text">Ret eo deoc\'h gweredekaat \"Kas kemennadennoù a-stroll evel MMS\" e-barzh arventennoù an arload. A-drugarez d\'an dra-se e vo kaset a-stroll evel MMS, hag e c\'hello an holl izili gwelet ar respontoù.</string>
     <string name="group_message_send_description">Gant ur strollad MMS e vez bodet an holl respontoù e-barzh ur gaozeadenn, met frejoù ouzhpenn a c\'hell bezañ hervez an oberataer. Kas unan hag unan a gas ur gemennadenn da bep hini diouzh e du. Gallout a rit cheñch diwezhatoc\'h e-barzh an arventennoù.</string>
     <string name="faq_3_text">Ya, gallout a rit steuñviñ kemennadennoù en ur chom pouezet war ar bouton Kas hag en ur choaz an deiz hag an eur.</string>
@@ -93,7 +89,6 @@
     <string name="no_archived_conversations">N\'eus ket bet kavet kaozeadenn diellet ebet</string>
     <string name="archive_emptied_successfully">Goullonderet eo bet an dielloù gant berzh</string>
     <string name="empty_archive_confirmation">Ha sur oc\'h e fell deoc\'h goullonderiñ an dielloù ? An holl gaozeadennoù diellet a vo kollet da viken.</string>
-    <string name="keep_conversations_archived">Derc\'hel ar c\'haozeadennoù diellet</string>
     <string name="restore_all_messages">Adsevel an holl gemennadennoù</string>
     <string name="empty_recycle_bin_messages_confirmation">Ha sur oc\'h e fell deoc\'h goullonderiñ ar pod-lastez ? Ar c\'hemennadennoù a vo kollet da viken.</string>
     <string name="skip_the_recycle_bin_messages">Dilemel ar c\'hemennadennoù da vat hep tremen dre ar pod-lastez</string>
@@ -124,16 +119,13 @@
     <string name="sms_error_modem">Kemennadenn nann kaset : fazi kennaskañ gant ar pellgomzer</string>
     <string name="faq_1_title">Perak e vez implijet internet gant an arload ?</string>
     <string name="sms_error_encoding">Kemennadenn nann kaset : fazi gant an destenn</string>
-    <string name="send_on_enter">Pouezañ war Enankañ evit kas ar gemennadenn</string>
     <string name="mms_error_connection">Kemennadenn nann kaset : dibosupl tizhout an oberataer</string>
     <string name="mms_error_http">Kemennadenn nann kaset : c\'hwitet an azgoulenn d\'an oberataer</string>
     <string name="mms_error_configuration">Kemennadenn nann kaset : dihegerz arventennoù an oberataer</string>
     <string name="mms_error_carrier_disabled">Kemennadenn nann kaset : n\'eo ket aotreet an MMS gant an oberataer</string>
     <string name="export_blocked_keywords">Ezporzhiañ gerioù-alc\'hwez stanket</string>
     <string name="import_blocked_keywords">Enporzhiañ gerioù-alc\'hwez stanket</string>
-    <string name="mms_file_size_limit">Adventañ skeudennoù MMS kaset</string>
     <string name="send_group_message">Furmad ar c\'hemennadennoù a-stroll</string>
-    <string name="send_long_message_mms">Kas kemennadennoù hir evel MMS</string>
     <string name="no_option_selected">Diuzit un elfenn d\'an nebeutañ</string>
     <string name="empty_destination_address">Ouzhpennañ un niverenn da gentañ</string>
     <string name="unable_to_save_message">N\'haller ket enrollañ ar gemennadenn</string>
@@ -167,12 +159,9 @@
     <string name="message_send_sim_unavailable">Kemennadenn nann kaset : SIM dihegerz</string>
     <string name="mms_error_sim_inactive">Kemennadenn nann kaset : SIM dioberiant</string>
     <string name="mms_error_data_disabled">Kemennadenn nann kaset. Gwiriit arventennoù ar rouedad hezoug</string>
-    <string name="enable_delivery_reports">Gweredekaat danevelloù ar gasidigezh</string>
-    <string name="use_simple_characters">Dilemel an tiredoù hag arouezennoù dibar pa vez kaset ur gemennadenn</string>
     <string name="invalid_short_code">Dibosupl respont d\'ar c\'hodoù berr evel hemañ</string>
     <string name="attachment_sized_exceeds_max_limit">Ment ar pezh-stag dreist da vevenn un MMS</string>
     <string name="couldnt_download_mms">Dibosupl pellgargañ an MMS</string>
     <string name="faq_4_title">Perak e vez diskouezet ma respont e-barzh ur strollad evel respont hiniennel d\'an dud ?</string>
-    <string name="lock_screen_visibility">Gwelusted ar rebuzadurioù ouzh ar skramm-prennañ</string>
     <string name="faq_2_title">Ne vez ket resevet ma MMS gant ar resever, daoust hag e c\'hellan ober un dra bennak ?</string>
 </resources>

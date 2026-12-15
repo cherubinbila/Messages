@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Nessuna conversazione trovata</string>
     <string name="start_conversation">Inizia conversazione</string>
     <string name="reply">Rispondi</string>
-    <string name="show_character_counter">Mostra contatore caratteri</string>
     <string name="loading_messages">Caricamento messaggi…</string>
     <string name="no_reply_support">Il mittente non accetta risposte</string>
     <string name="draft">Bozza</string>
@@ -31,7 +30,6 @@
     <string name="conversation_name">Nome della conversazione</string>
     <string name="conversation_details">Dettagli della conversazione</string>
     <string name="rename_conversation">Rinomina la conversazione</string>
-    <string name="rename_conversation_warning">Solo tu puoi vedere il nome di questa conversazione</string>
     <string name="scheduled_message">Messaggio programmato</string>
     <string name="schedule_message">Messaggio programmato</string>
     <string name="schedule_send">Invio programmato</string>
@@ -81,17 +79,9 @@
     <string name="manage_blocked_keywords">Gestisci le parole chiave bloccate</string>
     <string name="not_blocking_keywords">Non stai bloccando alcuna parola chiave. Puoi aggiungere parole chiave qui per bloccare tutti i messaggi che le contengono.</string>
     <string name="add_a_blocked_keyword">Aggiungi una parola chiave bloccata</string>
-    <string name="lock_screen_visibility">Visibilità schermata di blocco</string>
     <string name="sender_and_message">Mittente e messaggio</string>
     <string name="sender_only">Solo mittente</string>
-    <string name="enable_delivery_reports">Abilita conferma di consegna</string>
-    <string name="use_simple_characters">Rimuovi gli accenti e i diacritici all\'invio di messaggi</string>
-    <string name="send_on_enter">Invia il messaggio premendo Invio</string>
-    <string name="mms_file_size_limit">Ridimensiona le immagini MMS inviate</string>
     <string name="mms_file_size_limit_none">Nessun limite</string>
-    <string name="outgoing_messages">Messaggi in uscita</string>
-    <string name="group_message_mms">Invia messaggi di gruppo come MMS</string>
-    <string name="send_long_message_mms">Invia i messaggi lunghi come MMS</string>
     <string name="messages">Messaggi</string>
     <string name="export_messages">Esporta messaggi</string>
     <string name="export_sms">Esporta SMS</string>
@@ -119,7 +109,6 @@
     <string name="export_blocked_keywords">Esporta parole chiave bloccate</string>
     <string name="import_blocked_keywords">Importa parole chiave bloccate</string>
     <string name="keywords">Parole chiave</string>
-    <string name="keep_conversations_archived">Mantieni le conversazioni archiviate</string>
     <string name="faq_4_title">Perché le risposte ai miei messaggi di gruppo appaiono come messaggi individuali ai destinatari?</string>
     <string name="faq_4_text">È necessario abilitare l\'opzione “Invia messaggi di gruppo come MMS” nelle impostazioni dell\'app. In questo modo i messaggi di gruppo verranno inviati come MMS, consentendo a tutti i partecipanti di vedere le risposte degli altri.</string>
     <string name="send_group_message">Formato dei messaggi di gruppo</string>

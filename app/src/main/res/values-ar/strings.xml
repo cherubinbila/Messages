@@ -9,7 +9,6 @@
     <string name="no_conversations_found">لم يتم العثور على محادثات مخزنة</string>
     <string name="start_conversation">بدء محادثة</string>
     <string name="reply">رد</string>
-    <string name="show_character_counter">إظهار عداد الأحرف عند كتابة الرسائل</string>
     <string name="loading_messages">جاري تحميل الرسائل…</string>
     <string name="no_reply_support">المرسل لا يدعم الردود</string>
     <string name="draft">مسودة</string>
@@ -34,7 +33,6 @@
     <string name="conversation_name">اسم المحادثة</string>
     <string name="conversation_details">تفاصيل المحادثة</string>
     <string name="rename_conversation">إعادة تسمية المحادثة</string>
-    <string name="rename_conversation_warning">يمكنك أنت وحدك رؤية اسم المحادثة هذا</string>
     <string name="scheduled_message">رسالة مجدولة</string>
     <string name="schedule_message">جدولة الرسالة</string>
     <string name="schedule_send">جدولة الإرسال</string>
@@ -87,17 +85,9 @@
     <string name="manage_blocked_keywords">إدارة الكلمات الرئيسية المحظورة</string>
     <string name="not_blocking_keywords">أنت لا تحظر أي كلمات رئيسية. يمكنك إضافة كلمات رئيسية هنا لمنع جميع الرسائل التي تحتوي عليها.</string>
     <string name="add_a_blocked_keyword">أضف كلمة أساسية محظورة</string>
-    <string name="lock_screen_visibility">رؤية اشعارات شاشة القفل</string>
     <string name="sender_and_message">المرسل والرسالة</string>
     <string name="sender_only">المرسل فقط</string>
-    <string name="enable_delivery_reports">تمكين تقارير التسليم</string>
-    <string name="use_simple_characters">إزالة اللهجات والتشكيل عند إرسال الرسائل</string>
-    <string name="send_on_enter">إرسال رسالة عند الضغط على Enter</string>
-    <string name="mms_file_size_limit">تغيير حجم صور MMS المرسلة</string>
     <string name="mms_file_size_limit_none">لا يوجد حد</string>
-    <string name="outgoing_messages">الرسائل المرسلة</string>
-    <string name="group_message_mms">إرسال رسائل المجموعة كرسائل MMS</string>
-    <string name="send_long_message_mms">إرسال رسائل طويلة كرسائل MMS</string>
     <string name="messages">الرسائل</string>
     <string name="export_messages">تصدير الرسائل</string>
     <string name="export_sms">تصدير الرسائل القصيرة</string>
@@ -122,7 +112,6 @@
     <string name="faq_3_text">نعم ، يمكنك جدولة الرسائل ليتم إرسالها في المستقبل عن طريق الضغط مع الاستمرار على الزر \"إرسال\" واختيار التاريخ والوقت المطلوبين.</string>
     <string name="app_launcher_name">رسائل</string>
     <string name="message_details">تفاصيل الرسالة</string>
-    <string name="keep_conversations_archived">أبقِ المحادثات مؤرشفة</string>
     <string name="me">أنا</string>
     <string name="enable_custom_notifications">تفعيل الإشعارات المخصصة</string>
     <string name="update_message">حدّث الرسالة</string>

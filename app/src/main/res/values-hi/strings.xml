@@ -6,7 +6,6 @@
     <string name="add_person">व्यक्ति जोड़े</string>
     <string name="attachment">अटैचमेंट</string>
     <string name="no_conversations_found">कोई संग्रहित की गई बातचीत नहीं मिली</string>
-    <string name="show_character_counter">मैसेज लिखते समय अक्षरों की संख्या दिखाए</string>
     <string name="loading_messages">मैसेज लोड हो रहे हैं…</string>
     <string name="no_reply_support">प्रेषक जवाब प्राप्त नही कर सकता</string>
     <string name="draft">ड्राफ्ट</string>
@@ -33,8 +32,6 @@
         <item quantity="other">%d वार्तालाप</item>
     </plurals>
     <string name="add_a_blocked_keyword">एक अवरुद्ध कीवर्ड जोड़ें</string>
-    <string name="lock_screen_visibility">लॉक स्क्रीन अधिसूचना दृश्यता</string>
-    <string name="send_on_enter">एंटर दबाने पर मैसेज भेजें</string>
     <string name="mms_file_size_limit_none">कोई सीमा नहीं</string>
     <string name="messages">संदेशों</string>
     <string name="enable_custom_notifications">कस्टम सूचनाएं सक्षम करें</string>
@@ -46,11 +43,8 @@
     <string name="manage_blocked_keywords">अवरुद्ध कीवर्ड प्रबंधित करें</string>
     <string name="not_blocking_keywords">आप किसी भी कीवर्ड को ब्लॉक नहीं कर रहे हैं. आप यहां मौजूद सभी संदेशों को ब्लॉक करने के लिए कीवर्ड जोड़ सकते हैं।</string>
     <string name="sender_and_message">प्रेषक और संदेश</string>
-    <string name="use_simple_characters">संदेश भेजते समय उच्चारण और विशेषक चिह्न हटाएँ</string>
     <string name="attachment_sized_exceeds_max_limit">अनुलग्नक का आकार अधिकतम MMS सीमा से अधिक है</string>
     <string name="error_radio_turned_off">संदेश नहीं भेजा जा सका, रेडियो बंद हो गया</string>
-    <string name="mms_file_size_limit">भेजी गई MMS इमेजेस का आकार बदलें</string>
-    <string name="outgoing_messages">जावक संदेश</string>
     <string name="export_messages">संदेश निर्यात करें</string>
     <string name="export_sms">SMS निर्यात करें</string>
     <string name="import_messages">संदेश आयात करें</string>
@@ -64,8 +58,6 @@
     <string name="faq_2_title">दूसरे पक्ष को मेरा MMS प्राप्त नहीं हो रहा है, क्या मैं इसके बारे में कुछ कर सकता हूँ?</string>
     <string name="faq_2_text">MMS का आकार वाहकों द्वारा सीमित है, आप ऐप सेटिंग में एक छोटी सीमा निर्धारित करने का प्रयास कर सकते हैं।</string>
     <string name="faq_3_title">क्या ऐप निर्धारित संदेशों का समर्थन करता है?</string>
-    <string name="group_message_mms">समूह संदेशों को MMS के रूप में भेजें</string>
-    <string name="send_long_message_mms">ग्रुप वर्चस्व को MMS के रूप में शेयर में रखा गया</string>
     <string name="import_sms">SMS आयात करें</string>
     <string name="faq_1_text">अफसोस की बात है कि MMS अनुलग्नक भेजने के लिए इसकी आवश्यकता है। MMS नहीं भेज पाना अन्य ऐप्स की तुलना में वास्तव में एक बड़ा नुकसान होगा, इसलिए हमने इस रास्ते पर जाने का फैसला किया। हालाँकि, जैसा कि आमतौर पर होता है, इसमें कोई विज्ञापन, ट्रैकिंग या विश्लेषण नहीं होता है, इंटरनेट का उपयोग केवल MMS भेजने के लिए किया जाता है।</string>
     <string name="me">मैं</string>
@@ -76,7 +68,6 @@
     <string name="members">सदस्यों</string>
     <string name="conversation_details">बातचीत का विवरण</string>
     <string name="rename_conversation">बातचीत का नाम बदलें</string>
-    <string name="rename_conversation_warning">इस वार्तालाप का नाम केवल आप ही देख सकते हैं</string>
     <string name="schedule_message">संदेश शेड्यूल करें</string>
     <string name="schedule_send">शेड्यूल भेजें</string>
     <string name="scheduled_message">शेड्यूल किया गया संदेश</string>
@@ -106,7 +97,6 @@
         <item quantity="other">%d संदेश</item>
     </plurals>
     <string name="keyword">कीवर्ड</string>
-    <string name="enable_delivery_reports">डिलीवरी रिपोर्ट सक्षम करें</string>
     <string name="invalid_short_code_desc">आप केवल \"503501\" जैसे नंबरों वाले छोटे कोड का उत्तर दे सकते हैं, लेकिन \"AB-CD0\" जैसे अक्षरों और संख्याओं वाले कोड का नहीं।</string>
     <string name="invalid_short_code">इस तरह के छोटे कोड का उत्तर नहीं दे सकते</string>
     <string name="faq_3_text">हां, आप भेजें बटन को देर तक दबाकर और वांछित दिनांक और समय चुनकर भविष्य में भेजे जाने वाले संदेशों को शेड्यूल कर सकते हैं।</string>

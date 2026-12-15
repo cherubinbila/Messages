@@ -11,7 +11,6 @@
     <string name="no_conversations_found">No stored conversations have been found</string>
     <string name="start_conversation">Start a conversation</string>
     <string name="reply">Reply</string>
-    <string name="show_character_counter">Show a character counter at writing messages</string>
     <string name="loading_messages">Loading messages…</string>
     <string name="no_reply_support">Sender doesn\'t support replies</string>
     <string name="draft">Draft</string>
@@ -36,7 +35,6 @@
     <string name="conversation_name">Conversation name</string>
     <string name="conversation_details">Conversation details</string>
     <string name="rename_conversation">Rename conversation</string>
-    <string name="rename_conversation_warning">Only you can see this conversation name</string>
     <!-- Schedule send -->
     <string name="scheduled_message">Scheduled message</string>
     <string name="schedule_message">Schedule message</string>
@@ -70,7 +68,6 @@
     <string name="no_archived_conversations">No archived conversations have been found</string>
     <string name="archive_emptied_successfully">The archive has been emptied successfully</string>
     <string name="empty_archive_confirmation">Are you sure you want to empty the archive? All archived conversations will be permanently lost.</string>
-    <string name="keep_conversations_archived">Keep conversations archived</string>
     <!-- Spam -->
     <string name="spam">Spam</string>
     <string name="no_spam_messages">No spam</string>
@@ -81,7 +78,6 @@
     <string name="spam_reason_blocked_keyword">Blocked keyword</string>
     <string name="spam_reason_blocked_number">Blocked number</string>
     <string name="spam_reason_unknown_number">Unknown number</string>
-    <string name="keep_blocked_messages_in_spam">Keep blocked messages in the spam folder</string>
     <!-- Recycle bin -->
     <string name="restore">Restore</string>
     <string name="restore_all_messages">Restore all messages</string>
@@ -108,7 +104,6 @@
     <string name="manage_blocked_keywords">Manage blocked keywords</string>
     <string name="not_blocking_keywords">You are not blocking any keywords. You may add keywords here to block all messages containing them.</string>
     <string name="add_a_blocked_keyword">Add a blocked keyword</string>
-    <string name="lock_screen_visibility">Lock screen notification visibility</string>
     <string name="sender_and_message">Sender and message</string>
     <string name="sender_only">Sender only</string>
     <string name="open_link">Open</string>
@@ -126,9 +121,6 @@
     <string name="auto_backup_done">Backup done</string>
     <string name="auto_backup_failed">Automatic backup failed</string>
     <string name="auto_backup_folder_unavailable">The backup folder can no longer be reached. Choose it again in the settings.</string>
-    <string name="show_reactions_as_emojis">Show reactions as emojis under the message</string>
-    <string name="swipe_right">Swipe a conversation to the right</string>
-    <string name="swipe_left">Swipe a conversation to the left</string>
     <string name="swipe_action_archive">Archive or unarchive</string>
     <string name="swipe_action_mark_read">Mark as read or unread</string>
     <string name="swipe_action_none">Nothing</string>
@@ -150,10 +142,8 @@
         <item>OK 👍</item>
         <item>Thanks!</item>
     </string-array>
-    <string name="use_custom_smsc">Set the SMS service center of each SIM</string>
     <string name="smsc_number_of_sim">%s (from the SIM)</string>
     <string name="suggested_replies">Suggested</string>
-    <string name="quick_replies_in_notifications">Suggest replies in notifications</string>
     <string-array name="replies_where_are_you">
         <item>On my way</item>
         <item>I\'ll be there in 10 minutes</item>
@@ -197,7 +187,6 @@
     <string name="newer_result">Newer result</string>
     <string name="search_result_position" translatable="false">%1$d/%2$d</string>
     <string name="no_search_results">No results</string>
-    <string name="auto_retry_sms">Send failed SMS again when the network is back</string>
     <string name="auto_retry_pending">It will be sent again by itself when the network is back. Touch to retry now</string>
     <string name="quoted_message_not_found">The quoted message was not found</string>
     <string name="react">React</string>
@@ -224,8 +213,6 @@
     <string name="message_starred">Added to the starred messages</string>
     <string name="message_unstarred">Removed from the starred messages</string>
     <string name="sent_by_me">Me: %s</string>
-    <string name="save_sms_characters">Save SMS: replace the few characters (’ « » œ ê ç, special spaces…) that cut an SMS from 160 to 70 characters</string>
-    <string name="undo_send_delay">Time to undo sending</string>
     <string name="undo_send_disabled">Disabled: send at once</string>
     <plurals name="undo_send_seconds">
         <item quantity="one">%d second</item>
@@ -318,8 +305,6 @@
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>
-    <string name="enable_delivery_reports">Enable delivery reports</string>
-    <string name="smsc">SMS service center</string>
     <string name="smsc_sim_default">Default of the SIM</string>
     <string name="smsc_sim_number">SIM %d</string>
     <string name="smsc_description">The service center relays your SMS to the network. Change it only if your carrier asks you to: a wrong number prevents sending. Leave empty to use the SIM\'s one.</string>
@@ -328,17 +313,11 @@
     <string name="smsc_sim_value_unknown">The number stored on the SIM cannot be read</string>
     <string name="smsc_use_sim_default">Use the SIM\'s</string>
     <string name="smsc_invalid">Invalid service center number</string>
-    <string name="use_simple_characters">Remove accents and diacritics at sending messages</string>
-    <string name="send_on_enter">Send message on pressing Enter</string>
-    <string name="mms_file_size_limit">Resize sent MMS images</string>
     <string name="mms_file_size_limit_none">No limit</string>
-    <string name="outgoing_messages">Outgoing messages</string>
-    <string name="group_message_mms">Send group messages as MMS</string>
     <string name="send_group_message">Group message format</string>
     <string name="group_message_send_description">Group MMS keeps replies in one conversation, but carrier charges may apply. Sending separately sends one message to each person. You can change this later in app settings.</string>
     <string name="group_mms">Group MMS</string>
     <string name="separate_messages">Send separately</string>
-    <string name="send_long_message_mms">Send long messages as MMS</string>
     <!-- Export / Import -->
     <string name="messages">Messages</string>
     <string name="keywords">Keywords</string>
@@ -472,4 +451,5 @@
     <string name="setting_hint_hide_recents">The preview and screenshots stay blank</string>
     <string name="setting_group_lock">Lock</string>
     <string name="setting_group_privacy">Privacy</string>
+    <string name="scroll_to_bottom">Go to the latest message</string>
 </resources>

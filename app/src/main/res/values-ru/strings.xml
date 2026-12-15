@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Нет сохранённых переписок</string>
     <string name="start_conversation">Начать переписку</string>
     <string name="reply">Ответ</string>
-    <string name="show_character_counter">Показывать счётчик символов при написании сообщений</string>
     <string name="loading_messages">Загрузка сообщений…</string>
     <string name="no_reply_support">Отправитель не поддерживает ответы</string>
     <string name="draft">Черновик</string>
@@ -32,7 +31,6 @@
     <string name="conversation_name">Название переписки</string>
     <string name="conversation_details">Подробности переписки</string>
     <string name="rename_conversation">Переименовать переписку</string>
-    <string name="rename_conversation_warning">Только вы можете видеть это название переписки</string>
     <string name="scheduled_message">Отложенная отправка</string>
     <string name="schedule_message">Отложенная отправка</string>
     <string name="schedule_send">Отложенная отправка</string>
@@ -84,17 +82,9 @@
     <string name="manage_blocked_keywords">Управление блокируемыми ключевыми словами</string>
     <string name="not_blocking_keywords">Сейчас блокировка по ключевым словам не выполняется. Здесь можно указать ключевые слова, чтобы заблокировать все содержащиие их сообщения.</string>
     <string name="add_a_blocked_keyword">Добавить блокируемое ключевое слово</string>
-    <string name="lock_screen_visibility">Отображение уведомлений на экране блокировки</string>
     <string name="sender_and_message">Отправитель и сообщение</string>
     <string name="sender_only">Только отправитель</string>
-    <string name="enable_delivery_reports">Использовать отчёты о доставке</string>
-    <string name="use_simple_characters">Удалять ударения и диакритические знаки при отправке сообщений</string>
-    <string name="send_on_enter">Отправлять сообщение при нажатии Enter</string>
-    <string name="mms_file_size_limit">Изменять размер отправляемых в MMS изображений</string>
     <string name="mms_file_size_limit_none">Нет ограничения</string>
-    <string name="outgoing_messages">Исходящие сообщения</string>
-    <string name="group_message_mms">Отправлять групповые сообщения как MMS</string>
-    <string name="send_long_message_mms">Отправлять длинные сообщения как MMS</string>
     <string name="messages">Сообщения</string>
     <string name="export_messages">Экспорт сообщений</string>
     <string name="export_sms">Экспорт SMS</string>
@@ -122,7 +112,6 @@
     <string name="import_blocked_keywords">Импорт блокируемых ключевых слов</string>
     <string name="keywords">Ключевые слова</string>
     <string name="export_blocked_keywords">Экспорт блокируемых ключевых слов</string>
-    <string name="keep_conversations_archived">Оставить переписки архивными</string>
     <string name="faq_4_title">Почему мои ответы на групповые сообщения отображаются как отдельные для каждого получателя?</string>
     <string name="faq_4_text">Включите функцию \"Отправлять групповые сообщения как MMS\" в настройках приложения. Это гарантирует, что групповые сообщения будут отправляться как MMS, позволяя всем участникам видеть ответы друг друга.</string>
     <string name="group_message_send_description">При отправке групповых MMS ответы сохраняются в одной переписке, но может взиматься плата оператора. При отправке по отдельности каждому человеку отправляется одно сообщение. Вы можете изменить это позже в настройках приложения.</string>

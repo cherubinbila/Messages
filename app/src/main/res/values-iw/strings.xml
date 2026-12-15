@@ -9,7 +9,6 @@
     <string name="no_conversations_found">לא נמצאו שיחות מאוחסנות</string>
     <string name="start_conversation">התחלת שיחה</string>
     <string name="reply">תגובה</string>
-    <string name="show_character_counter">הצגת מונה תווים בעת כתיבת הודעות</string>
     <string name="loading_messages">ההודעות נטענות…</string>
     <string name="no_reply_support">שולח זה אינו מקבל תגובות</string>
     <string name="draft">טיוטה</string>
@@ -43,16 +42,9 @@
         <item quantity="many">%d הודעות</item>
         <item quantity="other">%d הודעות</item>
     </plurals>
-    <string name="lock_screen_visibility">נראות התראות מסך נעילה</string>
     <string name="sender_and_message">שולח והודעה</string>
     <string name="sender_only">השולח בלבד</string>
-    <string name="enable_delivery_reports">אפשר דוחות מסירה</string>
-    <string name="use_simple_characters">הסר ניקוד וסימני הדגשה בעת שליחת הודעות</string>
-    <string name="mms_file_size_limit">שנה את הגודל של תמונות MMS שנשלחו</string>
     <string name="mms_file_size_limit_none">ללא הגבלה</string>
-    <string name="outgoing_messages">הודעות יוצאות</string>
-    <string name="group_message_mms">שלח הודעות קבוצתיות כ-MMS</string>
-    <string name="send_long_message_mms">שלח הודעות ארוכות כ-MMS</string>
     <string name="messages">הודעות</string>
     <string name="export_messages">ייצוא הודעות</string>
     <string name="export_sms">ייצוא SMS</string>
@@ -70,7 +62,6 @@
     <string name="conversation_name">שם שיחה</string>
     <string name="conversation_details">פרטי שיחה</string>
     <string name="rename_conversation">שינוי שם שיחה</string>
-    <string name="rename_conversation_warning">שם השיחה הזה גלוי רק לך</string>
     <string name="scheduled_message">הודעה מתוזמנת</string>
     <string name="schedule_message">תזמון הודעה</string>
     <string name="schedule_send">תזמון שליחה</string>
@@ -105,7 +96,6 @@
     <string name="blocked_keywords">מילות מפתח חסומות</string>
     <string name="manage_blocked_keywords">נהל מילות מפתח חסומות</string>
     <string name="not_blocking_keywords">לא חסמת מילות מפתח. אתה יכול להוסיף כאן מילות מפתח כדי לחסום ההודעות המכילות אותן.</string>
-    <string name="send_on_enter">שלח הודעה בלחיצה על אנטר</string>
     <string name="empty_destination_address">לא ניתן לשלוח הודעה למספר ריק</string>
     <string name="error_radio_turned_off">לא ניתן לשלוח הודעה, הרדיו כבוי</string>
     <string name="attachment_sized_exceeds_max_limit">גודל הקובץ המצורף חורג ממגבלת ה-MMS המקסימלית</string>
@@ -120,7 +110,6 @@
     <string name="message_details_sent_at">נשלחה במועד</string>
     <string name="restore_whole_conversation_confirmation">האם אתה בטוח שברצונך לשחזר את כל ההודעות של השיחה הזו?</string>
     <string name="invalid_short_code_desc">אתה יכול להשיב רק לקודים קצרים עם מספרים כמו \"503501\" אך לא לקודים המכילים אותיות ומספרים כמו \"AB-CD0\".</string>
-    <string name="keep_conversations_archived">שמירת השיחות בארכיון</string>
     <string name="faq_4_title">מדוע תשובות להודעות הקבוצתיות שלי מופיעות כהודעות טקסט אישיות לנמענים?</string>
     <string name="faq_4_text">עליך להפעיל את האפשרות \"שליחת הודעות קבוצתיות כ-MMS\" בהגדרות האפליקציה. פעולה זו תבטיח שהודעות הקבוצה יישלחו כ-MMS תקינות, כך שכל המשתתפים יוכלו לראות את תשובותיהם של אחרים.</string>
     <string name="separate_messages">שלח בנפרד</string>

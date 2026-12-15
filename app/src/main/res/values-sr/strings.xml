@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Није пронађена ниједна сачувана преписка</string>
     <string name="start_conversation">Започните разговор</string>
     <string name="reply">Одговори</string>
-    <string name="show_character_counter">Прикажи бројач знакова при писању порука</string>
     <string name="loading_messages">Учитавање порука…</string>
     <string name="no_reply_support">Пошиљалац не подржава одговоре</string>
     <string name="draft">Нацрт</string>
@@ -76,17 +75,9 @@
     <string name="manage_blocked_keywords">Управљање блокираним ријечима</string>
     <string name="not_blocking_keywords">Не блокирате ни једну ријеч. Овдје можете додати ријечи како бисте блокирали све поруке које их садрже.</string>
     <string name="add_a_blocked_keyword">Додај блокирану реч</string>
-    <string name="lock_screen_visibility">Видљивост обавештења на закључаном екрану</string>
     <string name="sender_and_message">Пошиљалац и порука</string>
     <string name="sender_only">Само пошиљалац</string>
-    <string name="enable_delivery_reports">Омогућите извештаје о испоруци</string>
-    <string name="use_simple_characters">Уклоните акценте и дијакритичке знакове при слању порука</string>
-    <string name="send_on_enter">Пошаљите поруку притиском на Ентер</string>
-    <string name="mms_file_size_limit">Промените величину посланих ММС слика</string>
     <string name="mms_file_size_limit_none">Без лимита</string>
-    <string name="outgoing_messages">Одлазне поруке</string>
-    <string name="group_message_mms">Пошаљите групне поруке као ММС</string>
-    <string name="send_long_message_mms">Шаљите дугачке поруке као ММС</string>
     <string name="messages">Поруке</string>
     <string name="export_messages">Извезите поруке</string>
     <string name="export_sms">Извези СМС</string>
@@ -106,7 +97,6 @@
     <string name="conversation_name">Име разговора</string>
     <string name="conversation_details">Детаљи разговора</string>
     <string name="rename_conversation">Преимениј разговор</string>
-    <string name="rename_conversation_warning">Само ти можеш да видиш име овог разговора</string>
     <string name="empty_destination_address">Не можеш да пошаљеш поруку празном броју</string>
     <string name="unable_to_save_message">Није могуће сачувати поруку у базу података телефоније</string>
     <string name="error_service_is_unavailable">Порука није послата, услуга је недоступна</string>
@@ -116,7 +106,6 @@
     <string name="attachment_sized_exceeds_max_limit">Величина прилога превазилази ограничење ММС-а</string>
     <string name="couldnt_download_mms">Преузимање MMS-а није успело</string>
     <string name="enable_custom_notifications">Укључи прилагођена обавештења</string>
-    <string name="keep_conversations_archived">Задржи разговоре архивиране</string>
     <string name="keywords">Кључне речи</string>
     <string name="export_blocked_keywords">Извези блокиране кључне речи</string>
     <string name="import_blocked_keywords">Увези блокиране кључне речи</string>

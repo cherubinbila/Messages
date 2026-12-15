@@ -8,15 +8,8 @@
     <string name="empty_archive_confirmation">보관함을 비우시겠습니까? 보관된 대화가 모두 영구적으로 삭제됩니다.</string>
     <string name="sender_and_message">보낸 사람 및 내용</string>
     <string name="sender_only">보낸 사람만</string>
-    <string name="enable_delivery_reports">전송 보고서 사용</string>
-    <string name="mms_file_size_limit">MMS 이미지 크기 조정</string>
-    <string name="send_on_enter">엔터 입력 시 메시지 전송</string>
-    <string name="use_simple_characters">메시지 전송 시 악센트 및 발음 부호 제거</string>
     <string name="mms_file_size_limit_none">제한 없음</string>
     <string name="messages">메시지</string>
-    <string name="send_long_message_mms">긴 메시지를 MMS로 전송</string>
-    <string name="outgoing_messages">보내는 메시지</string>
-    <string name="group_message_mms">그룹 메시지를 MMS로 전송</string>
     <string name="export_messages">메시지 내보내기</string>
     <string name="export_sms">SMS 내보내기</string>
     <string name="export_mms">MMS 내보내기</string>
@@ -44,7 +37,6 @@
         <item quantity="other">메시지 %d개</item>
     </plurals>
     <string name="not_blocking_keywords">차단한 키워드가 없습니다. 특정 키워드를 포함한 메시지를 차단하려면 여기에 단어를 추가하세요.</string>
-    <string name="lock_screen_visibility">잠금 화면 알림 표시 여부</string>
     <string name="empty_destination_address">먼저 수신자를 추가하세요</string>
     <string name="unable_to_save_message">메시지를 저장할 수 없습니다</string>
     <string name="error_service_is_unavailable">메시지 전송 실패: 서비스 없음</string>
@@ -75,7 +67,6 @@
     <string name="add_person">수신자 추가</string>
     <string name="attachment">첨부</string>
     <string name="start_conversation">대화 시작</string>
-    <string name="show_character_counter">메시지 작성 시 글자 수 표시</string>
     <string name="loading_messages">메시지 불러오는 중…</string>
     <string name="no_reply_support">보낸 사람이 답장 기능을 지원하지 않습니다</string>
     <string name="draft">임시 저장</string>
@@ -92,7 +83,6 @@
     <string name="suggestions">제안</string>
     <string name="conversation_details">대화 세부 정보</string>
     <string name="rename_conversation">대화명 편집</string>
-    <string name="rename_conversation_warning">이 대화명은 나에게만 표시됩니다</string>
     <string name="scheduled_message">예약된 메시지</string>
     <string name="schedule_message">메시지 예약</string>
     <string name="schedule_send">예약 전송</string>
@@ -110,7 +100,6 @@
     <string name="mark_as_unread">읽지 않음으로 표시</string>
     <string name="me">나</string>
     <string name="archive">보관</string>
-    <string name="keep_conversations_archived">대화 보관 상태 유지</string>
     <string name="send_group_message">그룹 메시지 형식</string>
     <string name="group_message_send_description">그룹 MMS로 보내면 답장이 하나의 대화에 모이지만 통신사 요금이 부과될 수 있습니다. 개별 전송을 선택하면 각 사람에게 메시지가 한 통씩 전송됩니다. 이 설정은 나중에 앱 설정에서 변경할 수 있습니다.</string>
     <string name="group_mms">그룹 MMS</string>

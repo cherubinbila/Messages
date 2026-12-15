@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Не са открити запазени разговори</string>
     <string name="start_conversation">Започнете разговор</string>
     <string name="reply">Отговор</string>
-    <string name="show_character_counter">Брояч на символите при въвеждане на съобщение</string>
     <string name="loading_messages">Зареждане на съобщенията…</string>
     <string name="no_reply_support">Изпращачът не поддържа отговори</string>
     <string name="draft">Чернова</string>
@@ -30,7 +29,6 @@
     <string name="conversation_name">Заглавие на разговора</string>
     <string name="conversation_details">Подробности за разговора</string>
     <string name="rename_conversation">Промяна на заглавието</string>
-    <string name="rename_conversation_warning">Само вие виждате заглавието на разговора</string>
     <string name="scheduled_message">Отложено изпращане</string>
     <string name="schedule_message">Отложено изпращане</string>
     <string name="schedule_send">Отложено изпращане</string>
@@ -75,17 +73,9 @@
     <string name="manage_blocked_keywords">Управление на забранени ключови думи</string>
     <string name="not_blocking_keywords">Липсват забранени ключови думи. Можете да добавите думи тук, за да забраните всички съобщения, които ги съдържат.</string>
     <string name="add_a_blocked_keyword">Добавяне на забранена ключова дума</string>
-    <string name="lock_screen_visibility">Съдържание на известието на заключения екран</string>
     <string name="sender_and_message">Изпращач и съобщение</string>
     <string name="sender_only">Само изпращач</string>
-    <string name="enable_delivery_reports">Изискване на обратна разписка</string>
-    <string name="use_simple_characters">Премахване на ударения и диакритични знаци при изпращане на съобщения</string>
-    <string name="send_on_enter">Изпращане на съобщенията с Enter</string>
-    <string name="mms_file_size_limit">Преоразмеряване на изображенията в MMS</string>
     <string name="mms_file_size_limit_none">Без ограничения</string>
-    <string name="outgoing_messages">Изходящи съобщения</string>
-    <string name="group_message_mms">Изпращане на групови съобщения като MMS</string>
-    <string name="send_long_message_mms">Изпращане на дългите съобщения като MMS</string>
     <string name="messages">Съобщения</string>
     <string name="export_messages">Изнасяне на съобщения</string>
     <string name="export_sms">Изнасяне на SMS</string>

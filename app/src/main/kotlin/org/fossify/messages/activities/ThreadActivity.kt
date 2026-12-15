@@ -103,9 +103,13 @@ import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
 import org.fossify.messages.ui.thread.ComposerAttachments
-import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
+import org.fossify.messages.ui.thread.ManagePeopleActions
+import org.fossify.messages.ui.thread.ManagePeoplePanel
+import org.fossify.messages.ui.thread.ManagePeopleState
+import org.fossify.messages.ui.thread.ScrollDownButton
+import org.fossify.messages.ui.thread.ScrollDownState
+import org.fossify.messages.ui.thread.ShortCodeNotice
 import org.fossify.messages.databinding.ActivityThreadBinding
-import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.GroupMessageSendDialog
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RemindLaterDialog
@@ -254,6 +258,8 @@ class ThreadActivity : SimpleActivity() {
     private var isSendButtonMic = false
     private val threadHeader by lazy { ThreadTopBarState(this) }
     private val composer by lazy { ThreadComposerState(this) }
+    private val peoplePanel = ManagePeopleState()
+    private val scrollDown = ScrollDownState()
     private val composerAttachments by lazy {
         ComposerAttachments(this, composer.attachments, ::checkSendMessageAvailability)
     }
@@ -334,11 +340,12 @@ class ThreadActivity : SimpleActivity() {
         setContentView(binding.root)
         setupTopBar()
         setupComposer()
+        setupOverlays()
         refreshMenuItems()
         setupEdgeToEdge(
             padBottomImeAndSystem = listOf(
                 binding.messageHolder.root,
-                binding.shortCodeHolder.root
+                binding.shortCodeHolder
             )
         )
         setupMessagingEdgeToEdge()
@@ -430,7 +437,7 @@ class ThreadActivity : SimpleActivity() {
 
         val bottomBarColor = getBottomBarColor()
         binding.messageHolder.root.setBackgroundColor(bottomBarColor)
-        binding.shortCodeHolder.root.setBackgroundColor(bottomBarColor)
+        binding.shortCodeHolder.setBackgroundColor(bottomBarColor)
     }
 
     override fun onPause() {
@@ -511,6 +518,41 @@ class ThreadActivity : SimpleActivity() {
                 participants.size == 1 && !firstPhoneNumber.isNullOrEmpty() && !isRecycleBin
         }
         threadHeader.menuChanged()
+    }
+
+    /** The people panel above the messages and the button down to the last one. */
+    private fun setupOverlays() {
+        val peopleActions = ManagePeopleActions(
+            onAddContact = { contact ->
+                maybeShowNumberPickerDialog(contact.phoneNumbers) { phoneNumber ->
+                    addSelectedContact(contact.copy(phoneNumbers = arrayListOf(phoneNumber)))
+                }
+            },
+            onAddNumber = ::addTypedNumber,
+            onRemove = { removeSelectedContact(it.rawId) },
+            onConfirm = ::confirmPeople,
+        )
+        binding.threadAddContacts.setContent {
+            MessagesTheme(composer.styleVersion) { ManagePeoplePanel(peoplePanel, peopleActions) }
+        }
+        binding.scrollToBottom.setContent {
+            MessagesTheme(composer.styleVersion) { ScrollDownButton(scrollDown, onClick = ::scrollToBottom) }
+        }
+    }
+
+    private fun addTypedNumber(number: String) {
+        val phoneNumber = PhoneNumber(number, 0, "", number)
+        addSelectedContact(
+            SimpleContact(
+                rawId = number.hashCode(),
+                contactId = number.hashCode(),
+                name = number,
+                photoUri = "",
+                phoneNumbers = arrayListOf(phoneNumber),
+                birthdays = ArrayList(),
+                anniversaries = ArrayList(),
+            )
+        )
     }
 
     private fun setupComposer() {
@@ -863,43 +905,7 @@ class ThreadActivity : SimpleActivity() {
 
         SimpleContactsHelper(this).getAvailableContacts(false) { contacts ->
             contacts.addAll(privateContacts)
-            runOnUiThread {
-                val adapter = AutoCompleteTextViewAdapter(this, contacts)
-                binding.addContactOrNumber.setAdapter(adapter)
-                binding.addContactOrNumber.imeOptions = EditorInfo.IME_ACTION_NEXT
-                binding.addContactOrNumber.setOnItemClickListener { _, _, position, _ ->
-                    val currContacts =
-                        (binding.addContactOrNumber.adapter as AutoCompleteTextViewAdapter).resultList
-                    val selectedContact = currContacts[position]
-                    maybeShowNumberPickerDialog(selectedContact.phoneNumbers) { phoneNumber ->
-                        val contactWithSelectedNumber = selectedContact.copy(
-                            phoneNumbers = arrayListOf(phoneNumber)
-                        )
-                        addSelectedContact(contactWithSelectedNumber)
-                    }
-                }
-
-                binding.addContactOrNumber.onTextChangeListener {
-                    binding.confirmInsertedNumber.beVisibleIf(it.length > 2)
-                }
-            }
-        }
-
-        runOnUiThread {
-            binding.confirmInsertedNumber.setOnClickListener {
-                val number = binding.addContactOrNumber.value
-                val phoneNumber = PhoneNumber(number, 0, "", number)
-                val contact = SimpleContact(
-                    rawId = number.hashCode(),
-                    contactId = number.hashCode(),
-                    name = number,
-                    photoUri = "",
-                    phoneNumbers = arrayListOf(phoneNumber),
-                    birthdays = ArrayList(),
-                    anniversaries = ArrayList()
-                )
-                addSelectedContact(contact)
-            }
+            runOnUiThread { peoplePanel.contacts = contacts.toList() }
         }
     }
 
@@ -918,21 +924,14 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun showScrollToBottomButton() {
-        binding.scrollToBottomFab.show()
-        binding.scrollToBottomBadge.apply {
-            beVisibleIf(newMessagesBelowCount > 0)
-            text = if (newMessagesBelowCount > MAX_SCROLL_BADGE_COUNT) {
-                "$MAX_SCROLL_BADGE_COUNT+"
-            } else {
-                newMessagesBelowCount.toString()
-            }
-        }
+        scrollDown.newBelow = newMessagesBelowCount
+        scrollDown.isVisible = true
     }
 
     private fun hideScrollToBottomButton() {
         newMessagesBelowCount = 0
-        binding.scrollToBottomFab.hide()
-        binding.scrollToBottomBadge.beGone()
+        scrollDown.isVisible = false
+        scrollDown.newBelow = 0
     }
 
     private fun scrollToBottom() {
@@ -1289,7 +1288,6 @@ class ThreadActivity : SimpleActivity() {
 
         binding.messageHolder.apply {
             updateSendButtonDrawable()
-            confirmManageContacts.applyColorFilter(textColor)
 
             val textSize = getTextSize()
             messageInput.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
@@ -1325,29 +1323,6 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
 
-            confirmManageContacts.setOnClickListener {
-                hideKeyboard()
-                threadAddContacts.beGone()
-
-                val numbers = HashSet<String>()
-                participants.forEach { contact ->
-                    contact.phoneNumbers.forEach {
-                        numbers.add(it.normalizedNumber)
-                    }
-                }
-
-                val newThreadId = getThreadId(numbers)
-                if (threadId != newThreadId) {
-                    hideKeyboard()
-                    Intent(this@ThreadActivity, ThreadActivity::class.java).apply {
-                        putExtra(THREAD_ID, newThreadId)
-                        putExtra(THREAD_NUMBER, Gson().toJson(numbers))
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        startActivity(this)
-                    }
-                }
-            }
-
             messageInput.setText(intent.getStringExtra(THREAD_TEXT))
 
             addRestoredAttachments()
@@ -1358,14 +1333,6 @@ class ThreadActivity : SimpleActivity() {
                     addAttachment(it)
                 }
             }
-            scrollToBottomFab.setOnClickListener {
-                scrollToBottom()
-            }
-            scrollToBottomFab.backgroundTintList = ColorStateList.valueOf(getBottomBarColor())
-            scrollToBottomFab.applyColorFilter(textColor)
-            val primaryColor = getProperPrimaryColor()
-            scrollToBottomBadge.setTextColor(primaryColor.getContrastColor())
-            scrollToBottomBadge.background?.applyColorFilter(primaryColor)
         }
 
     }
@@ -1441,18 +1408,13 @@ class ThreadActivity : SimpleActivity() {
             hideKeyboard()
             messageInput.text?.clear()
             binding.messageHolder.root.beGone()
-            binding.shortCodeHolder.root.beVisible()
-            val textColor = getProperTextColor()
-            binding.shortCodeHolder.replyDisabledText.setTextColor(textColor)
-            binding.shortCodeHolder.replyDisabledInfo.apply {
-                applyColorFilter(textColor)
-                setOnClickListener {
-                    InvalidNumberDialog(
-                        activity = this@ThreadActivity,
-                        text = getString(R.string.invalid_short_code_desc)
-                    )
+            binding.shortCodeHolder.beVisible()
+            binding.shortCodeHolder.setContent {
+                MessagesTheme(composer.styleVersion) {
+                    ShortCodeNotice(onInfo = {
+                        InvalidNumberDialog(this, getString(R.string.invalid_short_code_desc))
+                    })
                 }
-                tooltipText = getString(org.fossify.commons.R.string.more_info)
             }
         }
     }
@@ -1633,50 +1595,45 @@ class ThreadActivity : SimpleActivity() {
         copyToClipboard(phoneNumber)
     }
 
-    private fun managePeople() {
-        if (binding.threadAddContacts.isVisible()) {
+    /** Opens the conversation with the people now chosen, if they changed. */
+    private fun confirmPeople() {
+        hideKeyboard()
+        peoplePanel.isOpen = false
+
+        val numbers = HashSet<String>()
+        participants.forEach { contact ->
+            contact.phoneNumbers.forEach {
+                numbers.add(it.normalizedNumber)
+            }
+        }
+
+        val newThreadId = getThreadId(numbers)
+        if (threadId != newThreadId) {
             hideKeyboard()
-            binding.threadAddContacts.beGone()
+            Intent(this@ThreadActivity, ThreadActivity::class.java).apply {
+                putExtra(THREAD_ID, newThreadId)
+                putExtra(THREAD_NUMBER, Gson().toJson(numbers))
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                startActivity(this)
+            }
+        }
+    }
+
+    private fun managePeople() {
+        if (peoplePanel.isOpen) {
+            hideKeyboard()
+            peoplePanel.isOpen = false
         } else {
             showSelectedContacts()
-            binding.threadAddContacts.beVisible()
-            binding.addContactOrNumber.requestFocus()
-            showKeyboard(binding.addContactOrNumber)
+            peoplePanel.isOpen = true
         }
     }
 
     private fun showSelectedContacts() {
-        val properPrimaryColor = getProperPrimaryColor()
-
-        val views = ArrayList<View>()
-        participants.forEach { contact ->
-            ItemSelectedContactBinding.inflate(layoutInflater).apply {
-                val selectedContactBg =
-                    AppCompatResources.getDrawable(
-                        this@ThreadActivity,
-                        R.drawable.item_selected_contact_background
-                    )
-                (selectedContactBg as LayerDrawable).findDrawableByLayerId(R.id.selected_contact_bg)
-                    .applyColorFilter(properPrimaryColor)
-                selectedContactHolder.background = selectedContactBg
-
-                selectedContactName.text = contact.name
-                selectedContactName.setTextColor(properPrimaryColor.getContrastColor())
-                selectedContactRemove.applyColorFilter(properPrimaryColor.getContrastColor())
-
-                selectedContactRemove.setOnClickListener {
-                    if (contact.rawId != participants.first().rawId) {
-                        removeSelectedContact(contact.rawId)
-                    }
-                }
-                views.add(root)
-            }
-        }
-        showSelectedContact(views)
+        peoplePanel.participants = participants.toList()
     }
 
     private fun addSelectedContact(contact: SimpleContact) {
-        binding.addContactOrNumber.setText("")
         if (participants.map { it.rawId }.contains(contact.rawId)) {
             return
         }
@@ -2306,58 +2263,6 @@ class ThreadActivity : SimpleActivity() {
 
     // show selected contacts, properly split to new lines when appropriate
     // based on https://stackoverflow.com/a/13505029/1967672
-    private fun showSelectedContact(views: ArrayList<View>) {
-        binding.selectedContacts.removeAllViews()
-        var newLinearLayout = LinearLayout(this)
-        newLinearLayout.layoutParams =
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        newLinearLayout.orientation = LinearLayout.HORIZONTAL
-
-        val sideMargin =
-            (binding.selectedContacts.layoutParams as RelativeLayout.LayoutParams).leftMargin
-        val mediumMargin = resources.getDimension(org.fossify.commons.R.dimen.medium_margin).toInt()
-        val parentWidth = realScreenSize.x - sideMargin * 2
-        val firstRowWidth =
-            parentWidth - resources.getDimension(org.fossify.commons.R.dimen.normal_icon_size)
-                .toInt() + sideMargin / 2
-        var widthSoFar = 0
-        var isFirstRow = true
-
-        for (i in views.indices) {
-            val layout = LinearLayout(this)
-            layout.orientation = LinearLayout.HORIZONTAL
-            layout.gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
-            layout.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-            views[i].measure(0, 0)
-
-            var params = LayoutParams(views[i].measuredWidth, LayoutParams.WRAP_CONTENT)
-            params.setMargins(0, 0, mediumMargin, 0)
-            layout.addView(views[i], params)
-            layout.measure(0, 0)
-            widthSoFar += views[i].measuredWidth + mediumMargin
-
-            val checkWidth = if (isFirstRow) firstRowWidth else parentWidth
-            if (widthSoFar >= checkWidth) {
-                isFirstRow = false
-                binding.selectedContacts.addView(newLinearLayout)
-                newLinearLayout = LinearLayout(this)
-                newLinearLayout.layoutParams =
-                    LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-                newLinearLayout.orientation = LinearLayout.HORIZONTAL
-                params = LayoutParams(layout.measuredWidth, layout.measuredHeight)
-                params.topMargin = mediumMargin
-                newLinearLayout.addView(layout, params)
-                widthSoFar = layout.measuredWidth
-            } else {
-                if (!isFirstRow) {
-                    (layout.layoutParams as LayoutParams).topMargin = mediumMargin
-                }
-                newLinearLayout.addView(layout)
-            }
-        }
-        binding.selectedContacts.addView(newLinearLayout)
-    }
-
     private fun removeSelectedContact(id: Int) {
         participants =
             participants.filter { it.rawId != id }.toMutableList() as ArrayList<SimpleContact>
@@ -2779,7 +2684,6 @@ class ThreadActivity : SimpleActivity() {
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 3
         private const val SCROLL_TO_BOTTOM_TOLERANCE = 2
         private const val MAX_REPLY_EXCERPT_LENGTH = 60
-        private const val MAX_SCROLL_BADGE_COUNT = 99
         private const val PREFETCH_THRESHOLD = 45
         private const val SEARCH_HIT_OFFSET_RATIO = 4
         private const val MILLIS_PER_SECOND = 1000L

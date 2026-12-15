@@ -217,12 +217,15 @@ private fun ReorderableEntries(items: List<SettingItem>, flashing: Int?, onMove:
                         .graphicsLayer { translationY = if (isDragged) state.offset else 0f }
                         .background(tone),
                 ) {
-                    ItemRow(items[index], flashing == items[index].id, dragHandle = handle)
+                    ItemRow(items[index], flashing == items[index].id, dragHandle = DragHandle(handle))
                 }
             }
         }
     }
 }
+
+/** The gesture of a line's drag handle. */
+private class DragHandle(val gesture: Modifier)
 
 /** The lines' order while one is dragged, the dragged line and how far it is from its place. */
 private class ReorderState(count: Int) {
@@ -264,7 +267,7 @@ private class ReorderState(count: Int) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ItemRow(item: SettingItem, isFlashing: Boolean, dragHandle: Modifier? = null) {
+private fun ItemRow(item: SettingItem, isFlashing: Boolean, dragHandle: DragHandle? = null) {
     val flash by animateColorAsState(
         if (isFlashing) MaterialTheme.colorScheme.primary.copy(alpha = HIGHLIGHT_ALPHA) else Color.Transparent
     )
@@ -320,13 +323,13 @@ private fun ItemRow(item: SettingItem, isFlashing: Boolean, dragHandle: Modifier
                 },
             )
         }
-        dragHandle?.let {
+        dragHandle?.let { handle ->
             Spacer(Modifier.width(8.dp))
             Icon(
                 Icons.Filled.DragHandle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = it.size(32.dp).padding(4.dp),
+                modifier = handle.gesture.size(32.dp).padding(4.dp),
             )
         }
     }

@@ -22,7 +22,6 @@
     <string name="new_conversation">নতুন কথোপকথন</string>
     <string name="add_contact_or_number">কন্টাক্ট বা নম্বর যোগ করুন…</string>
     <string name="suggestions">পরামর্শ</string>
-    <string name="rename_conversation_warning">শুধুমাত্র আপনি এই কথোপকথন নাম দেখতে পারবেন</string>
     <string name="rename_conversation">কথোপকথনের নাম পরিবর্তন করুন</string>
     <string name="scheduled_message">সময় নির্ধারিত বার্তা</string>
     <string name="schedule_message">বার্তা পাঠানোর জন্য সময় নির্ধারণ করুন</string>
@@ -49,12 +48,8 @@
     <string name="blocked_keywords">ব্লক করা কীওয়ার্ড</string>
     <string name="manage_blocked_keywords">ব্লক করা কীওয়ার্ড পরিচালনা করুন</string>
     <string name="not_blocking_keywords">আপনি কোন কীওয়ার্ড ব্লক করছেন না. আপনি এখানে কীওয়ার্ড যুক্ত করতে পারেন যাতে সেগুলি ধারণকারী সমস্ত বার্তা ব্লক করা যায়।</string>
-    <string name="mms_file_size_limit">পাঠানো এমএমএস চিত্রের আকার পরিবর্তন করুন</string>
     <string name="mms_file_size_limit_none">কোন সীমা নেই</string>
     <string name="messages">বার্তাসমূহ</string>
-    <string name="outgoing_messages">বহির্গামী বার্তা</string>
-    <string name="group_message_mms">এমএমএস হিসাবে গ্রুপ বার্তা পাঠান</string>
-    <string name="send_long_message_mms">এমএমএস হিসাবে দীর্ঘ বার্তা পাঠান</string>
     <string name="export_messages">বার্তা এক্সপোর্ট করুন</string>
     <string name="import_messages">বার্তা ইমপোর্ট করুন</string>
     <string name="import_sms">এসএমএস ইমপোর্ট করুন</string>
@@ -71,7 +66,6 @@
     <string name="archive_emptied_successfully">আর্কাইভ সফলভাবে খালি করা হয়েছে</string>
     <string name="add_a_blocked_keyword">একটি ব্লকড কীওয়ার্ড যোগ করুন</string>
     <string name="unarchive">আর্কাইভ মুক্ত করুন</string>
-    <string name="lock_screen_visibility">লক স্ক্রীন বিজ্ঞপ্তি দৃশ্যমানতা</string>
     <plurals name="and_other_contacts">
         <item quantity="one">এবং আরও %d জন</item>
         <item quantity="other">এবং আরও %d জনকে</item>
@@ -82,7 +76,6 @@
     <string name="no_conversations_found">কোন সংরক্ষিত কথোপকথন পাওয়া যায়নি</string>
     <string name="start_conversation">একটি কথোপকথন শুরু করুন</string>
     <string name="reply">উত্তর দিন</string>
-    <string name="show_character_counter">বার্তা লেখার সময় একটি অক্ষর কাউন্টার দেখান</string>
     <string name="loading_messages">বার্তা লোড হচ্ছে…</string>
     <string name="no_reply_support">প্রেরক উত্তর সমর্থন করে না</string>
     <string name="conversation_details">কথোপকথনের বিবরণ</string>
@@ -96,9 +89,6 @@
         <item quantity="other">%d গুলো বার্তা</item>
     </plurals>
     <string name="sender_only">শুধুমাত্র প্রেরক</string>
-    <string name="enable_delivery_reports">ডেলিভারি রিপোর্ট সক্রিয় করুন</string>
-    <string name="use_simple_characters">বার্তা পাঠানোর সময় উচ্চারণ এবং ডায়াক্রিটিকগুলি সরান</string>
-    <string name="send_on_enter">এন্টার চাপলে বার্তা পাঠান</string>
     <string name="type_a_message">একটি বার্তা লিখুন…</string>
     <string name="message_not_sent_short">বার্তা পাঠানো হয়নি</string>
     <string name="message_not_sent_touch_retry">পাঠানো হয় নি। পুনরায় চেষ্টা করতে স্পর্শ করুন।</string>

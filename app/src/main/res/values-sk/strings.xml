@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Nenašli sa žiadne uložené konverzácie</string>
     <string name="start_conversation">Začať konverzáciu</string>
     <string name="reply">Odpovedať</string>
-    <string name="show_character_counter">Zobraziť počítadlo znakov pri písaní správ</string>
     <string name="loading_messages">Načítanie správ…</string>
     <string name="no_reply_support">Odosielateľ nepodporuje odpovede</string>
     <string name="draft">Koncept</string>
@@ -31,7 +30,6 @@
     <string name="conversation_name">Názov konverzácie</string>
     <string name="conversation_details">Detaily konverzácie</string>
     <string name="rename_conversation">Premenovať konverzáciu</string>
-    <string name="rename_conversation_warning">Tento názov konverzácie sa zobrazí iba vám</string>
     <string name="scheduled_message">Naplánovaná správa</string>
     <string name="schedule_message">Naplánovať správu</string>
     <string name="schedule_send">Naplánovať odoslanie</string>
@@ -81,17 +79,9 @@
     <string name="manage_blocked_keywords">Spravovať blokované kľúčové slová</string>
     <string name="not_blocking_keywords">Nie sú blokované žiadne kľúčové slová. Môžete nejaké pridať, tým zablokujete všetky správy, ktoré tieto slova budú obsahovať.</string>
     <string name="add_a_blocked_keyword">Pridať blokované kľúčové slovo</string>
-    <string name="lock_screen_visibility">Viditeľnosť pripomienky na uzavretej obrazovke</string>
     <string name="sender_and_message">Odosielateľ a správa</string>
     <string name="sender_only">Iba odosielateľ</string>
-    <string name="enable_delivery_reports">Povoliť správy o doručení</string>
-    <string name="use_simple_characters">Odstrániť diakritiku pri odosielaní správ</string>
-    <string name="send_on_enter">Odoslať správu po stlačení Enter</string>
-    <string name="mms_file_size_limit">Zmenšiť MMS obrázky pri odosielaní</string>
     <string name="mms_file_size_limit_none">Žiadny limit</string>
-    <string name="outgoing_messages">Odchádzajúce správy</string>
-    <string name="group_message_mms">Odosielať skupinové správy ako MMS</string>
-    <string name="send_long_message_mms">Odosielať dlhé správy ako MMS</string>
     <string name="messages">Správy</string>
     <string name="export_messages">Exportovať správy</string>
     <string name="export_sms">Exportovať SMS</string>
@@ -119,7 +109,6 @@
     <string name="keywords">Kľúčové slová</string>
     <string name="export_blocked_keywords">Exportovať zablokované kľúčové slová</string>
     <string name="import_blocked_keywords">Importovať zablokované kľúčové slová</string>
-    <string name="keep_conversations_archived">Nechať konverzácie archivované</string>
     <string name="faq_4_title">Prečo sa moje odpovede na skupinové správy zobrazujú príjemcom ako samostatné správy?</string>
     <string name="faq_4_text">V nastaveniach aplikácie musíte zapnúť možnosť „Odosielať skupinové správy ako MMS“. Tým sa zabezpečí, že skupinové správy sa budú odosielať ako správne MMS, takže všetci účastníci uvidia odpovede ostatných.</string>
 </resources>

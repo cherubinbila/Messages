@@ -6,7 +6,6 @@
     <string name="message_sending_error">Níl do theachtaireacht chuig \'%s\' seolta</string>
     <string name="add_person">Cuir Duine leis</string>
     <string name="attachment">Ceangaltán</string>
-    <string name="show_character_counter">Taispeáin cuntar carachtair agus teachtaireachtaí á scríobh</string>
     <string name="no_reply_support">Ní thacaíonn an seoltóir le freagraí</string>
     <plurals name="and_other_contacts">
         <item quantity="one">agus %d eile</item>
@@ -49,9 +48,6 @@
     </plurals>
     <string name="keyword">Eochairfhocal</string>
     <string name="manage_blocked_keywords">Bainistigh eochairfhocail blocáilte</string>
-    <string name="mms_file_size_limit">Athraigh méid na n-íomhánna MMS seolta</string>
-    <string name="group_message_mms">Seol teachtaireachtaí grúpa mar MMS</string>
-    <string name="send_long_message_mms">Seol teachtaireachtaí fada mar MMS</string>
     <string name="messages">Teachtaireachtaí</string>
     <string name="import_messages">Iompórtáil teachtaireachtaí</string>
     <string name="import_sms">Íosluchtaigh SMS a allmhairiú</string>
@@ -80,7 +76,6 @@
     <string name="add_contact_or_number">Cuir Teagmháil nó Uimhir leis…</string>
     <string name="unpin_conversation">Díphionnáil</string>
     <string name="new_conversation">Comhrá nua</string>
-    <string name="rename_conversation_warning">Ní féidir ach leatsa an t-ainm comhrá seo a fheiceáil</string>
     <string name="pin_conversation">Bioráin go dtí an barr</string>
     <string name="scheduled_message">Teachtaireacht sceidealta</string>
     <string name="message_details">Sonraí na teachtaireachta</string>
@@ -109,13 +104,8 @@
     <string name="sender_and_message">Seoltóir agus teachtaireacht</string>
     <string name="restore_confirmation">An bhfuil tú cinnte gur mhaith leat %s a chur ar ais?</string>
     <string name="blocked_keywords">Eochairfhocail blocáilte</string>
-    <string name="lock_screen_visibility">Infheictheacht fógra scáileáin faoi ghlas</string>
     <string name="not_blocking_keywords">Níl tú ag cur bac ar eochairfhocail ar bith. Is féidir leat eochairfhocail a chur leis anseo chun bac a chur ar gach teachtaireacht ina bhfuil siad.</string>
-    <string name="send_on_enter">Seol teachtaireacht nuair a bhrúnn tú Enter</string>
-    <string name="enable_delivery_reports">Cumasaigh tuairiscí seachadta</string>
-    <string name="outgoing_messages">Teachtaireachtaí amach</string>
     <string name="export_mms">Easpórtáil MMS</string>
-    <string name="use_simple_characters">Bain variant agus diacritics agus teachtaireachtaí á seoladh</string>
     <string name="mms_file_size_limit_none">Gan teorainn</string>
     <string name="export_sms">Easpórtáil SMS</string>
     <string name="faq_1_title">Cén fáth a dteastaíonn rochtain ar an Idirlíon ón aip?</string>
@@ -125,7 +115,6 @@
     <string name="export_blocked_keywords">Easpórtáil eochairfhocail blocáilte</string>
     <string name="import_blocked_keywords">Iompórtáil eochairfhocail blocáilte</string>
     <string name="keywords">Eochairfhocail</string>
-    <string name="keep_conversations_archived">Coinnigh comhráite cartlannaithe</string>
     <string name="faq_4_title">Cén fáth a bhfuil freagraí mo theachtaireachtaí grúpa le feiceáil mar théacsanna aonair chuig faighteoirí?</string>
     <string name="faq_4_text">Ní mór duit \"Seol teachtaireachtaí grúpa mar MMS\" a chumasú i socruithe an aip. Cinnteoidh sé seo go seolfar teachtaireachtaí grúpa mar MMS ceart, rud a ligfidh do na rannpháirtithe go léir freagraí a chéile a fheiceáil.</string>
     <string name="send_group_message">Formáid teachtaireachta grúpa</string>

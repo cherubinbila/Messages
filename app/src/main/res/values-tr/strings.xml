@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Kaydedilmiş görüşme bulunamadı</string>
     <string name="start_conversation">Bir görüşme başlat</string>
     <string name="reply">Yanıtla</string>
-    <string name="show_character_counter">Mesaj yazarken karakter sayacı göster</string>
     <string name="loading_messages">Mesajlar yükleniyor…</string>
     <string name="no_reply_support">Gönderici, yanıtları desteklemiyor</string>
     <string name="draft">Taslak</string>
@@ -30,7 +29,6 @@
     <string name="conversation_name">Görüşme adı</string>
     <string name="conversation_details">Görüşme ayrıntıları</string>
     <string name="rename_conversation">Görüşmeyi yeniden adlandır</string>
-    <string name="rename_conversation_warning">Bu görüşme adını yalnızca siz görebilirsiniz</string>
     <string name="scheduled_message">Planlanmış mesaj</string>
     <string name="schedule_message">Mesaj planla</string>
     <string name="schedule_send">Göndermeyi planla</string>
@@ -78,17 +76,9 @@
     <string name="manage_blocked_keywords">Engellenen anahtar sözcükleri yönet</string>
     <string name="not_blocking_keywords">Engellenen anahtar sözcük yok. Bunları içeren tüm mesajları engellemek için buraya anahtar sözcükler ekleyebilirsiniz.</string>
     <string name="add_a_blocked_keyword">Engellenen anahtar sözcük ekle</string>
-    <string name="lock_screen_visibility">Kilit ekranı bildirim görünürlüğü</string>
     <string name="sender_and_message">Gönderici ve mesaj</string>
     <string name="sender_only">Yalnızca gönderici</string>
-    <string name="enable_delivery_reports">Gönderme raporlarını etkinleştir</string>
-    <string name="use_simple_characters">Mesaj gönderirken aksan ve vurguları kaldır</string>
-    <string name="send_on_enter">Enter tuşuna basarak mesaj gönder</string>
-    <string name="mms_file_size_limit">Gönderilen MMS resimlerini yeniden boyutlandır</string>
     <string name="mms_file_size_limit_none">Sınır yok</string>
-    <string name="outgoing_messages">Giden mesajlar</string>
-    <string name="group_message_mms">Grup mesajlarını MMS olarak gönder</string>
-    <string name="send_long_message_mms">Uzun mesajarı MMS olarak gönder</string>
     <string name="messages">Mesajlar</string>
     <string name="export_messages">Mesajları dışarı aktar</string>
     <string name="export_sms">SMS\'i dışarı aktar</string>
@@ -116,7 +106,6 @@
     <string name="keywords">Anahtar sözcükler</string>
     <string name="import_blocked_keywords">Engellenen anahtar sözcükleri içeri aktar</string>
     <string name="export_blocked_keywords">Engellenen anahtar sözcükleri dışarı aktar</string>
-    <string name="keep_conversations_archived">Görüşmeleri arşivde tut</string>
     <string name="faq_4_text">Uygulama ayarlarında \"Grup mesajlarını MMS olarak gönder\" seçeneğini açmanız gerekiyor. Bu, mesajların düzgün bir şekilde MMS olarak gönderildiğinden emin olarak tüm katılımcıların diğerlerinin cevaplarını görmelerine olanak sağlar.</string>
     <string name="faq_4_title">Grup mesajı yanıtlarım neden alıcılara ayrı ayrı metinler olarak görünüyor?</string>
     <string name="send_group_message">Grup mesajı şekli</string>

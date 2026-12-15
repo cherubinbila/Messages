@@ -9,7 +9,6 @@
     <string name="no_conversations_found">未找到已儲存的對話</string>
     <string name="start_conversation">開始對話</string>
     <string name="reply">回覆</string>
-    <string name="show_character_counter">撰寫訊息時顯示字元數統計</string>
     <string name="loading_messages">正在載入訊息……</string>
     <string name="no_reply_support">寄件者不支援回覆</string>
     <string name="draft">草稿</string>
@@ -29,7 +28,6 @@
     <string name="conversation_name">對話名稱</string>
     <string name="conversation_details">對話詳細資訊</string>
     <string name="rename_conversation">重新命名對話</string>
-    <string name="rename_conversation_warning">只有您能看到此對話名稱</string>
     <string name="scheduled_message">已排程的訊息</string>
     <string name="schedule_message">排程訊息</string>
     <string name="schedule_send">排程送出</string>
@@ -75,17 +73,9 @@
     <string name="manage_blocked_keywords">管理已封鎖的關鍵字</string>
     <string name="not_blocking_keywords">您並未封鎖任何關鍵字。您可以在此新增關鍵字以封鎖所有包含它們的訊息。</string>
     <string name="add_a_blocked_keyword">新增一個已封鎖的關鍵字</string>
-    <string name="lock_screen_visibility">鎖定畫面通知顯示</string>
     <string name="sender_and_message">寄件者和訊息</string>
     <string name="sender_only">僅寄件者</string>
-    <string name="enable_delivery_reports">啟用送達報告</string>
-    <string name="use_simple_characters">送出訊息時移除重音符號和變音符號</string>
-    <string name="send_on_enter">按下 Enter 送出訊息</string>
-    <string name="mms_file_size_limit">調整已送出的 MMS 圖片大小</string>
     <string name="mms_file_size_limit_none">無限制</string>
-    <string name="outgoing_messages">送出的訊息</string>
-    <string name="group_message_mms">以 MMS 送出群組訊息</string>
-    <string name="send_long_message_mms">以 MMS 送出長訊息</string>
     <string name="messages">訊息</string>
     <string name="export_messages">匯出訊息</string>
     <string name="export_sms">匯出簡訊</string>
@@ -113,7 +103,6 @@
     <string name="keywords">關鍵字</string>
     <string name="export_blocked_keywords">匯出被封鎖的關鍵字</string>
     <string name="import_blocked_keywords">匯入被封鎖的關鍵字</string>
-    <string name="keep_conversations_archived">保留對話封存</string>
     <string name="faq_4_title">為何我的群組訊息回覆會顯示為收件者的個別簡訊？</string>
     <string name="faq_4_text">您需要在應用程式設定中啟用「將群組訊息以多媒體簡訊形式傳送」功能。此設定可確保群組訊息以正確的多媒體簡訊格式傳送，讓所有參與者都能看見彼此的回覆內容。</string>
     <string name="send_group_message">群組訊息格式</string>

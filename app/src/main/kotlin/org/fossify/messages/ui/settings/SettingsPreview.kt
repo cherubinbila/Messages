@@ -1,5 +1,7 @@
 package org.fossify.messages.ui.settings
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
@@ -33,7 +34,8 @@ private const val PILL_SCALE = 0.72f
 @Composable
 fun SettingsPreview(textSize: TextUnit, time: String, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
-    val maxBubble = (LocalConfiguration.current.screenWidthDp * BUBBLE_WIDTH_RATIO).dp
+    val screenWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val maxBubble = screenWidth * BUBBLE_WIDTH_RATIO
     Column(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = modifier

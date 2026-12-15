@@ -1,5 +1,6 @@
 package org.fossify.messages.ui.thread
 
+import androidx.compose.ui.platform.LocalWindowInfo
 import android.content.Intent
 import android.view.LayoutInflater
 import android.widget.ImageView
@@ -42,7 +43,6 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -129,7 +129,7 @@ fun MessageItem(
         if (controller.isSelecting()) controller.toggleSelection(message) else controller.onItemClick(message)
     }
     val onLongClick = { controller.toggleSelection(message) }
-    val maxWidth = (LocalConfiguration.current.screenWidthDp * MAX_BUBBLE_WIDTH).dp
+    val maxWidth = maxBubbleWidth()
 
     val swipe = rememberReplySwipe(enabled = message.body.isNotBlank() && !controller.isSelecting()) {
         controller.onReply(message)
@@ -181,6 +181,13 @@ fun MessageItem(
             }
         }
     }
+}
+
+/** The widest a bubble may be: a share of the window's width. */
+@Composable
+private fun maxBubbleWidth(): Dp {
+    val windowWidth = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    return windowWidth * MAX_BUBBLE_WIDTH
 }
 
 @Composable
