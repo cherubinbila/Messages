@@ -4,12 +4,18 @@ import android.content.Intent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import org.fossify.commons.helpers.isTiramisuPlus
+import org.fossify.messages.R
+import org.fossify.messages.extensions.config
+import org.fossify.messages.extensions.getActiveSims
+import org.fossify.messages.extensions.isCustomSmscEnabled
 import org.fossify.messages.helpers.SETTING_TEXTS
 import org.fossify.messages.helpers.SearchTextMatcher
 import org.fossify.messages.helpers.SettingsCategory
 import org.fossify.messages.ui.setMessagesContent
 import org.fossify.messages.ui.settings.SettingsHomeScreen
 import org.fossify.messages.ui.settings.SettingsSearchResult
+import java.util.Locale
 
 /**
  * The settings home, drawn with Compose: the categories as cards, each opening the settings
@@ -42,8 +48,34 @@ class SettingsHomeActivity : SimpleActivity() {
         if (normalized.isEmpty()) {
             return emptyList()
         }
-        return searchIndex.filter { SearchTextMatcher.contains(it.text, normalized) }.map { it.result }
+        return searchIndex.filter { SearchTextMatcher.contains(it.text, normalized) }.mapNotNull { entry ->
+            val result = entry.result
+            shownRow(result.row)?.let { SettingsSearchResult(result.title, result.category, it) }
+        }
     }
+
+    /**
+     * The line a result points to: the setting itself when this device shows it, the switch it
+     * depends on while that one is off, or null when this device never shows it.
+     */
+    private fun shownRow(row: Int): Int? = when (row) {
+        R.id.settings_language_holder -> row.takeIf { isTiramisuPlus() }
+        R.id.settings_use_english_holder -> row.takeIf { isUseEnglishShown() }
+        R.id.settings_custom_smsc_holder -> row.takeIf { getActiveSims().isNotEmpty() }
+        R.id.settings_smsc_sims -> when {
+            getActiveSims().isEmpty() -> null
+            isCustomSmscEnabled() -> row
+            else -> R.id.settings_custom_smsc_holder
+        }
+        R.id.settings_empty_recycle_bin_holder ->
+            if (config.useRecycleBin) row else R.id.settings_use_recycle_bin_holder
+        in AUTO_BACKUP_ROWS ->
+            if (config.autoBackup && config.autoBackupTreeUri.isNotEmpty()) row else R.id.settings_auto_backup_holder
+        else -> row
+    }
+
+    private fun isUseEnglishShown() =
+        (config.wasUseEnglishToggled || Locale.getDefault().language != "en") && !isTiramisuPlus()
 
     private fun openCategory(category: SettingsCategory, row: Int?) {
         Intent(this, SettingsActivity::class.java).apply {
@@ -64,6 +96,10 @@ class SettingsHomeActivity : SimpleActivity() {
     }
 
     companion object {
+        private val AUTO_BACKUP_ROWS = setOf(
+            R.id.settings_auto_backup_folder_holder, R.id.settings_auto_backup_frequency_holder,
+            R.id.settings_auto_backup_keep_holder, R.id.settings_auto_backup_now_holder,
+        )
         private val GROUPS = listOf(
             listOf(
                 SettingsCategory.APPEARANCE, SettingsCategory.CONVERSATIONS,

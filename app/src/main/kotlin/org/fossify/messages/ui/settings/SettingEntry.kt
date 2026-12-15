@@ -22,8 +22,8 @@ class SettingItem(
     var onLongClick: (() -> Unit)? = null
 }
 
-/** The round photo, or initials, shown before a setting about a person. */
-class SettingAvatar(val name: String, val photoUri: String?)
+/** The round photo, or initials, shown before a setting about a person; [photoData] for a card's own photo. */
+class SettingAvatar(val name: String, val photoUri: String?, val photoData: ByteArray? = null)
 
 /** A setting picked among a few [options] shown side by side, like the text size. */
 class SettingSegments(

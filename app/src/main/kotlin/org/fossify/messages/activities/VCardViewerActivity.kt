@@ -28,7 +28,7 @@ import org.fossify.messages.ui.settings.SettingsSection
 
 /**
  * A contact card received in a message, drawn with Compose: each contact with its numbers and
- * addresses, a tap calling or writing; the + adds it to the contacts.
+ * addresses and its photo, a tap calling or writing; the + adds it to the contacts.
  */
 class VCardViewerActivity : SimpleActivity() {
     private var vCardUri: Uri? = null
@@ -66,10 +66,11 @@ class VCardViewerActivity : SimpleActivity() {
 
     private fun buildSection(index: Int, card: VCardWrapper): SettingsSection {
         val name = card.fullName.orEmpty()
+        val photo = card.vCard.photos.firstOrNull()
         val nameRow = SettingItem(
             id = index * ROWS_PER_CARD,
             title = name,
-            avatar = SettingAvatar(name, null),
+            avatar = SettingAvatar(name, photo?.url, photo?.data),
             onClick = {},
         )
         val properties = card.properties.mapIndexed { position, property ->

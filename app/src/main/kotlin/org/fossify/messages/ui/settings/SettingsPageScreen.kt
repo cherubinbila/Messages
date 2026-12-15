@@ -185,7 +185,7 @@ private fun ItemRow(item: SettingItem, isFlashing: Boolean) {
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         item.avatar?.let {
-            Avatar(it.name, it.photoUri, isGroup = false, size = 40.dp)
+            Avatar(it.name, it.photoUri, isGroup = false, size = 40.dp, photoData = it.photoData)
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {

@@ -36,7 +36,8 @@ import org.fossify.messages.helpers.getLetterAvatar
 /**
  * A contact's round photo, or while it loads and when there is none, their initials on a soft
  * tone (a group icon for a group). Both are kept in [AvatarCache], so scrolling back to a row
- * draws it at once without loading or drawing it again.
+ * draws it at once without loading or drawing it again. A photo carried in a contact card comes
+ * as [photoData] instead of an address.
  */
 @Composable
 fun Avatar(
@@ -45,15 +46,21 @@ fun Avatar(
     isGroup: Boolean,
     modifier: Modifier = Modifier,
     size: Dp = 52.dp,
+    photoData: ByteArray? = null,
 ) {
     val context = LocalContext.current
     val sizePx = with(LocalDensity.current) { size.roundToPx() }
     val placeholder = remember(name, isGroup, sizePx) { AvatarCache.placeholder(context, name, isGroup, sizePx) }
-    val photoKey = photoUri?.takeIf { it.isNotEmpty() }?.let { "photo|$it|$sizePx" }
+    val model: Any? = photoData ?: photoUri?.takeIf { it.isNotEmpty() }
+    val photoKey = when (model) {
+        is ByteArray -> "data|${model.contentHashCode()}|$sizePx"
+        null -> null
+        else -> "photo|$model|$sizePx"
+    }
     var photo by remember(photoKey) { mutableStateOf(photoKey?.let(AvatarCache::get)) }
     LaunchedEffect(photoKey) {
         if (photoKey != null && photo == null) {
-            photo = withContext(Dispatchers.IO) { AvatarCache.loadPhoto(context, photoUri, sizePx, photoKey) }
+            photo = withContext(Dispatchers.IO) { AvatarCache.loadPhoto(context, model, sizePx, photoKey) }
         }
     }
     Image(
@@ -87,13 +94,13 @@ object AvatarCache {
     }
 
     /**
-     * Loads the photo at [uri], round. Glide's own bitmap goes back to Glide right away: only a
-     * copy is kept, so no load stays open.
+     * Loads the photo at [model] (an address or the picture's bytes), round. Glide's own bitmap
+     * goes back to Glide right away: only a copy is kept, so no load stays open.
      */
-    fun loadPhoto(context: Context, uri: String, sizePx: Int, key: String): ImageBitmap? {
+    fun loadPhoto(context: Context, model: Any?, sizePx: Int, key: String): ImageBitmap? {
         val glide = Glide.with(context.applicationContext)
         val target = glide.asBitmap()
-            .load(uri)
+            .load(model)
             .apply(RequestOptions().diskCacheStrategy(DiskCacheStrategy.RESOURCE).circleCrop())
             .submit(sizePx, sizePx)
         return try {
