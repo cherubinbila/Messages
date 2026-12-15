@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -202,7 +203,13 @@ private fun ReorderableEntries(items: List<SettingItem>, flashing: Int?, onMove:
                         state.drag(amount.y)
                     }
                 }
-                val tone = if (isDragged) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+                // Opaque, so the lines it passes over do not show through
+                val tone = if (isDragged) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = HIGHLIGHT_ALPHA)
+                        .compositeOver(MaterialTheme.colorScheme.surfaceVariant)
+                } else {
+                    Color.Transparent
+                }
                 Box(
                     Modifier
                         .onSizeChanged { state.heights[index] = it.height }
@@ -348,7 +355,7 @@ private fun SegmentsRow(segments: SettingSegments) {
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .weight(1f)
-                        .height(40.dp)
+                        .heightIn(min = 40.dp)
                         .background(
                             if (isSelected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
                             CircleShape,
@@ -360,17 +367,29 @@ private fun SegmentsRow(segments: SettingSegments) {
                         )
                         .semantics { contentDescription = option.label },
                 ) {
-                    Text(
-                        text = "A",
-                        modifier = Modifier.clearAndSetSemantics {},
-                        fontSize = option.sampleSizeSp.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                    )
+                    val tint = if (isSelected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    val sample = option.sampleSizeSp
+                    if (sample != null) {
+                        Text(
+                            text = "A",
+                            modifier = Modifier.clearAndSetSemantics {},
+                            fontSize = sample.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = tint,
+                        )
+                    } else {
+                        Text(
+                            text = option.label,
+                            modifier = Modifier.clearAndSetSemantics {}.padding(horizontal = 6.dp),
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.Center,
+                            color = tint,
+                        )
+                    }
                 }
             }
         }

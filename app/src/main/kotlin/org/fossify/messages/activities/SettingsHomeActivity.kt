@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.messages.R
+import org.fossify.messages.applock.LockStore
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getActiveSims
 import org.fossify.messages.extensions.isCustomSmscEnabled
@@ -61,17 +62,28 @@ class SettingsHomeActivity : SimpleActivity() {
     private fun shownRow(row: Int): Int? = when (row) {
         R.id.settings_language_holder -> row.takeIf { isTiramisuPlus() }
         R.id.settings_use_english_holder -> row.takeIf { isUseEnglishShown() }
-        R.id.settings_custom_smsc_holder -> row.takeIf { getActiveSims().isNotEmpty() }
-        R.id.settings_smsc_sims -> when {
-            getActiveSims().isEmpty() -> null
-            isCustomSmscEnabled() -> row
-            else -> R.id.settings_custom_smsc_holder
-        }
+        R.id.settings_custom_smsc_holder, R.id.settings_smsc_sims -> smscRow(row)
         R.id.settings_empty_recycle_bin_holder ->
             if (config.useRecycleBin) row else R.id.settings_use_recycle_bin_holder
+        in LOCK_ROWS -> lockRow(row)
         in AUTO_BACKUP_ROWS ->
             if (config.autoBackup && config.autoBackupTreeUri.isNotEmpty()) row else R.id.settings_auto_backup_holder
         else -> row
+    }
+
+    /** The service center lines, shown only with a SIM, the numbers only with custom ones on. */
+    private fun smscRow(row: Int): Int? = when {
+        getActiveSims().isEmpty() -> null
+        row == R.id.settings_custom_smsc_holder || isCustomSmscEnabled() -> row
+        else -> R.id.settings_custom_smsc_holder
+    }
+
+    /** A line of the lock, shown only while the lock is on, some only with the app's code. */
+    private fun lockRow(row: Int): Int {
+        val store = LockStore(this)
+        val needsPin = row == R.id.settings_lock_change_code_holder || row == R.id.settings_lock_biometrics_holder
+        val isShown = store.isEnabled && (!needsPin || store.method == LockStore.METHOD_PIN)
+        return if (isShown) row else R.id.settings_app_password_protection_holder
     }
 
     private fun isUseEnglishShown() =
@@ -96,6 +108,10 @@ class SettingsHomeActivity : SimpleActivity() {
     }
 
     companion object {
+        private val LOCK_ROWS = setOf(
+            R.id.settings_lock_method_holder, R.id.settings_lock_change_code_holder,
+            R.id.settings_lock_biometrics_holder, R.id.settings_lock_relock_after_holder,
+        )
         private val AUTO_BACKUP_ROWS = setOf(
             R.id.settings_auto_backup_folder_holder, R.id.settings_auto_backup_frequency_holder,
             R.id.settings_auto_backup_keep_holder, R.id.settings_auto_backup_now_holder,

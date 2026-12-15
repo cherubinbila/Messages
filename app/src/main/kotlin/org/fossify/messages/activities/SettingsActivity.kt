@@ -15,7 +15,6 @@ import org.fossify.commons.activities.ManageBlockedNumbersActivity
 import org.fossify.messages.dialogs.ChangeDateTimeFormatDialog
 import org.fossify.messages.dialogs.ConfirmationDialog
 import org.fossify.messages.dialogs.RadioGroupDialog
-import org.fossify.commons.dialogs.SecurityDialog
 import org.fossify.commons.extensions.formatDate
 import org.fossify.commons.extensions.formatTime
 import org.fossify.commons.extensions.getBlockedNumbers
@@ -25,13 +24,12 @@ import org.fossify.commons.helpers.FONT_SIZE_EXTRA_LARGE
 import org.fossify.commons.helpers.FONT_SIZE_LARGE
 import org.fossify.commons.helpers.FONT_SIZE_MEDIUM
 import org.fossify.commons.helpers.FONT_SIZE_SMALL
-import org.fossify.commons.helpers.PROTECTION_FINGERPRINT
-import org.fossify.commons.helpers.SHOW_ALL_TABS
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.helpers.isQPlus
 import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R
+import org.fossify.messages.applock.LockSettings
 import org.fossify.messages.dialogs.ExportMessagesDialog
 import org.fossify.messages.dialogs.SmscDialog
 import org.fossify.messages.extensions.config
@@ -125,6 +123,7 @@ class SettingsActivity : SimpleActivity() {
             }
         }
 
+    private val lockSettings = LockSettings(this) { refresh() }
     private var exportMessagesDialog: ExportMessagesDialog? = null
 
     private val saveDocument =
@@ -180,7 +179,7 @@ class SettingsActivity : SimpleActivity() {
                     startActivity(Intent(this, ManageQuickRepliesActivity::class.java))
                 }
             },
-        ) + sendingBuilders() + notificationBuilders() + backupBuilders() + archiveBuilders()
+        ) + sendingBuilders() + notificationBuilders() + backupBuilders() + archiveBuilders() + lockSettings.builders()
     }
 
     private fun sendingBuilders(): Map<Int, () -> List<SettingEntry>> = mapOf(
@@ -264,11 +263,6 @@ class SettingsActivity : SimpleActivity() {
         R.id.settings_keep_blocked_messages_in_spam_holder to {
             switch(R.id.settings_keep_blocked_messages_in_spam_holder, config.keepBlockedMessagesInSpam) {
                 config.keepBlockedMessagesInSpam = it
-            }
-        },
-        R.id.settings_app_password_protection_holder to {
-            switch(R.id.settings_app_password_protection_holder, config.isAppPasswordProtectionOn) {
-                toggleAppPasswordProtection()
             }
         },
     )
@@ -681,39 +675,6 @@ class SettingsActivity : SimpleActivity() {
             recycleBinMessages = 0
             callback()
             refresh()
-        }
-    }
-
-    private fun toggleAppPasswordProtection() {
-        val tabToShow = if (config.isAppPasswordProtectionOn) config.appProtectionType else SHOW_ALL_TABS
-        SecurityDialog(
-            activity = this,
-            requiredHash = config.appPasswordHash,
-            showTabIndex = tabToShow
-        ) { hash, type, success ->
-            if (!success) {
-                return@SecurityDialog
-            }
-            val hadProtection = config.isAppPasswordProtectionOn
-            config.isAppPasswordProtectionOn = !hadProtection
-            config.appPasswordHash = if (hadProtection) "" else hash
-            config.appProtectionType = type
-            refresh()
-
-            if (config.isAppPasswordProtectionOn) {
-                val confirmationTextId = if (config.appProtectionType == PROTECTION_FINGERPRINT) {
-                    org.fossify.commons.R.string.fingerprint_setup_successfully
-                } else {
-                    org.fossify.commons.R.string.protection_setup_successfully
-                }
-                ConfirmationDialog(
-                    activity = this,
-                    message = "",
-                    messageId = confirmationTextId,
-                    positive = org.fossify.commons.R.string.ok,
-                    negative = 0
-                ) { }
-            }
         }
     }
 }

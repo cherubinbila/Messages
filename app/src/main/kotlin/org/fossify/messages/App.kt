@@ -9,15 +9,18 @@ import org.fossify.commons.FossifyApp
 import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.messages.applock.AppLock
 import org.fossify.messages.extensions.rescheduleAllScheduledMessages
 import org.fossify.messages.helpers.MessagingCache
 import org.fossify.messages.ui.AvatarCache
 
 class App : FossifyApp() {
-    override val isAppLockFeatureAvailable = true
+    // The app has its own lock (applock/AppLock.kt), not Fossify's
+    override val isAppLockFeatureAvailable = false
 
     override fun onCreate() {
         super.onCreate()
+        AppLock.init(this)
         if (hasPermission(PERMISSION_READ_CONTACTS)) {
             listOf(
                 ContactsContract.Contacts.CONTENT_URI,

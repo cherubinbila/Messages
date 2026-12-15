@@ -58,6 +58,15 @@ val SETTING_TEXTS: Map<Int, SettingText> = mapOf(
         SettingText(R.string.setting_title_recycle_bin, R.string.setting_hint_recycle_bin),
     R.id.settings_app_password_protection_holder to
         SettingText(R.string.setting_title_lock_app, R.string.setting_hint_lock_app),
+    R.id.settings_lock_method_holder to
+        SettingText(R.string.setting_title_lock_method, R.string.setting_hint_lock_device),
+    R.id.settings_lock_change_code_holder to SettingText(R.string.setting_title_change_code, null),
+    R.id.settings_lock_biometrics_holder to
+        SettingText(R.string.setting_title_lock_biometrics, R.string.setting_hint_lock_biometrics),
+    R.id.settings_lock_relock_after_holder to
+        SettingText(R.string.setting_title_relock_after, R.string.setting_hint_relock_after),
+    R.id.settings_lock_hide_recents_holder to
+        SettingText(R.string.setting_title_hide_recents, R.string.setting_hint_hide_recents),
     R.id.settings_language_holder to SettingText(org.fossify.commons.R.string.language, R.string.setting_hint_language),
     R.id.settings_use_english_holder to
         SettingText(org.fossify.commons.R.string.use_english_language, R.string.setting_hint_use_english),

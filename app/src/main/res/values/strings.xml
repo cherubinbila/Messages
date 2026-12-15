@@ -303,8 +303,8 @@
     <string name="setting_hint_keep_archived">They stay archived when a new message arrives</string>
     <string name="setting_title_recycle_bin">Recycle bin</string>
     <string name="setting_hint_recycle_bin">Deleted messages wait there before being erased</string>
-    <string name="setting_title_lock_app">Lock the app</string>
-    <string name="setting_hint_lock_app">Fingerprint, pattern or PIN when opening</string>
+    <string name="setting_title_lock_app">Lock Messages</string>
+    <string name="setting_hint_lock_app">Ask to unlock when opening the app</string>
     <string name="send_message">Send</string>
     <string name="search_in_messages">Search messages</string>
     <string name="pinned_conversations">Pinned</string>
@@ -431,4 +431,45 @@
     <string name="setting_hint_use_english">Restarts the app</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+
+    <!-- App lock -->
+    <string name="lock_title_locked">Messages is locked</string>
+    <string name="lock_confirm_identity">Confirm it’s you</string>
+    <string name="lock_hint_device">Unlock with your fingerprint, your face or your phone’s code</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_hint_pin">Enter your code</string>
+    <string name="lock_hint_pin_biometric">Enter your code, or use your fingerprint</string>
+    <string name="lock_wrong_code">Wrong code</string>
+    <plurals name="lock_attempts_left">
+        <item quantity="one">%d more attempt before a pause</item>
+        <item quantity="other">%d more attempts before a pause</item>
+    </plurals>
+    <string name="lock_too_many">Too many attempts</string>
+    <string name="lock_wait">Try again in %s. The pause doubles with each new series of mistakes.</string>
+    <string name="lock_prompt_title">Unlock Messages</string>
+    <string name="lock_prompt_use_code">Use the code</string>
+    <string name="lock_choose_code">Choose a code</string>
+    <string name="lock_choose_code_hint">4 to 8 digits</string>
+    <string name="lock_confirm_code">Type the code again</string>
+    <string name="lock_codes_differ">The two codes differ, start again</string>
+    <string name="lock_use_fingerprint">Use fingerprint</string>
+    <string name="lock_erase">Erase</string>
+    <string name="lock_no_device_lock">This phone no longer has a screen lock, so the app lock was turned off</string>
+    <string name="lock_pattern_dropped">Unlocking with a pattern no longer exists. Turn the lock back on in Settings › Security.</string>
+    <string name="lock_needs_device_lock">Set up a screen lock on the phone first, or use an app code</string>
+    <string name="setting_title_lock_method">Method</string>
+    <string name="lock_method_device">Phone lock</string>
+    <string name="lock_method_pin">App code</string>
+    <string name="setting_hint_lock_device">Fingerprint, face or your phone’s code: nothing more to remember</string>
+    <string name="setting_title_change_code">Change the code</string>
+    <string name="setting_title_lock_biometrics">Unlock with fingerprint</string>
+    <string name="setting_hint_lock_biometrics">Instead of typing the code</string>
+    <string name="setting_title_relock_after">Lock again after</string>
+    <string name="setting_hint_relock_after">Time spent outside the app</string>
+    <string name="relock_immediately">Immediately</string>
+    <string name="relock_minutes">%d min</string>
+    <string name="setting_title_hide_recents">Hide in recent apps</string>
+    <string name="setting_hint_hide_recents">The preview and screenshots stay blank</string>
+    <string name="setting_group_lock">Lock</string>
+    <string name="setting_group_privacy">Privacy</string>
 </resources>

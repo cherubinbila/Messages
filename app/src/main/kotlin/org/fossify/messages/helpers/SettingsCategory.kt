@@ -129,7 +129,21 @@ enum class SettingsCategory(
         org.fossify.commons.R.string.security, R.string.settings_security_summary,
         org.fossify.commons.R.drawable.ic_lock_vector,
         intArrayOf(0xFFFBEFD0.toInt(), 0xFF86520A.toInt(), 0xFF433722.toInt(), 0xFFEBCB83.toInt()),
-        listOf(SettingsGroup(null, listOf(R.id.settings_app_password_protection_holder)))
+        listOf(
+            SettingsGroup(
+                null,
+                listOf(R.id.settings_app_password_protection_holder, R.id.settings_lock_method_holder),
+            ),
+            SettingsGroup(
+                R.string.setting_group_lock,
+                listOf(
+                    R.id.settings_lock_change_code_holder,
+                    R.id.settings_lock_biometrics_holder,
+                    R.id.settings_lock_relock_after_holder,
+                ),
+            ),
+            SettingsGroup(R.string.setting_group_privacy, listOf(R.id.settings_lock_hide_recents_holder)),
+        )
     );
 
     /** Every setting of the category, in order. */

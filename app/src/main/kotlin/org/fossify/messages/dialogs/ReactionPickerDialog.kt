@@ -61,7 +61,7 @@ class ReactionPickerDialog(
                     Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
                         emojis.forEach { emoji ->
                             val tint = if (emoji == current) {
-                                MaterialTheme.colorScheme.primaryContainer
+                                MaterialTheme.colorScheme.primary.copy(alpha = HIGHLIGHT_ALPHA)
                             } else {
                                 Color.Transparent
                             }
@@ -87,5 +87,6 @@ class ReactionPickerDialog(
     companion object {
         private const val EMOJI_SIZE_SP = 26
         private const val EMOJI_BOX = 44
+        private const val HIGHLIGHT_ALPHA = 0.16f
     }
 }

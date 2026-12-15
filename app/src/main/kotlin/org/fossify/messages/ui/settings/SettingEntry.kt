@@ -34,8 +34,11 @@ class SettingSegments(
     val onSelect: (Int) -> Unit,
 ) : SettingEntry
 
-/** One choice of a [SettingSegments]: its [value], a spoken [label], and the size its "A" is drawn at. */
-class SegmentOption(val value: Int, val label: String, val sampleSizeSp: Float)
+/**
+ * One choice of a [SettingSegments]: its [value] and [label]. With [sampleSizeSp] it is drawn as an
+ * "A" of that size, [label] being only spoken; without, as its [label].
+ */
+class SegmentOption(val value: Int, val label: String, val sampleSizeSp: Float? = null)
 
 /**
  * A group of settings shown as one rounded card, under its [label] when it has one. With

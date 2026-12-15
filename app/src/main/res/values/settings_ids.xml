@@ -2,6 +2,11 @@
 <!-- One id per setting: the settings search points to a setting with it -->
 <resources>
     <item name="settings_app_password_protection_holder" type="id" />
+    <item name="settings_lock_method_holder" type="id" />
+    <item name="settings_lock_change_code_holder" type="id" />
+    <item name="settings_lock_biometrics_holder" type="id" />
+    <item name="settings_lock_relock_after_holder" type="id" />
+    <item name="settings_lock_hide_recents_holder" type="id" />
     <item name="settings_auto_backup_folder_holder" type="id" />
     <item name="settings_auto_backup_frequency_holder" type="id" />
     <item name="settings_auto_backup_holder" type="id" />

@@ -2,6 +2,8 @@ package org.fossify.messages.activities
 
 import org.fossify.commons.activities.BaseSimpleActivity
 import org.fossify.messages.R
+import org.fossify.messages.applock.AppLock
+import org.fossify.messages.dialogs.ConfirmationDialog
 
 open class SimpleActivity : BaseSimpleActivity() {
     override fun getAppIconIDs() = arrayListOf(
@@ -29,4 +31,17 @@ open class SimpleActivity : BaseSimpleActivity() {
     override fun getAppLauncherName() = getString(R.string.app_launcher_name)
 
     override fun getRepositoryName() = "Messages"
+
+    override fun onResume() {
+        super.onResume()
+        AppLock.guard(this)
+        if (!AppLock.isLocked() && AppLock.takePatternNotice()) {
+            ConfirmationDialog(
+                this,
+                getString(R.string.lock_pattern_dropped),
+                positive = org.fossify.commons.R.string.ok,
+                negative = 0,
+            ) {}
+        }
+    }
 }

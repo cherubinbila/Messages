@@ -276,8 +276,8 @@
     <string name="setting_hint_keep_archived">Elles restent archivées quand un message arrive</string>
     <string name="setting_title_recycle_bin">Corbeille</string>
     <string name="setting_hint_recycle_bin">Les messages supprimés y attendent avant d’être effacés</string>
-    <string name="setting_title_lock_app">Verrouiller l’application</string>
-    <string name="setting_hint_lock_app">Empreinte, schéma ou code à l’ouverture</string>
+    <string name="setting_title_lock_app">Verrouiller Messages</string>
+    <string name="setting_hint_lock_app">Demander de déverrouiller en ouvrant l’app</string>
     <string name="send_message">Envoyer</string>
     <string name="search_in_messages">Rechercher dans les messages</string>
     <string name="pinned_conversations">Épinglées</string>
@@ -412,4 +412,46 @@
     <string name="setting_hint_use_english">Redémarre l’app</string>
     <string name="move_up">Monter</string>
     <string name="move_down">Descendre</string>
+
+    <!-- Verrouillage de l'app -->
+    <string name="lock_title_locked">Messages est verrouillé</string>
+    <string name="lock_confirm_identity">Confirme que c’est toi</string>
+    <string name="lock_hint_device">Déverrouille avec ton empreinte, ton visage ou le code de ton téléphone</string>
+    <string name="lock_unlock">Déverrouiller</string>
+    <string name="lock_hint_pin">Saisis ton code</string>
+    <string name="lock_hint_pin_biometric">Saisis ton code, ou utilise ton empreinte</string>
+    <string name="lock_wrong_code">Code incorrect</string>
+    <plurals name="lock_attempts_left">
+        <item quantity="one">Encore %d essai avant une pause</item>
+        <item quantity="many">Encore %d essais avant une pause</item>
+        <item quantity="other">Encore %d essais avant une pause</item>
+    </plurals>
+    <string name="lock_too_many">Trop d’essais</string>
+    <string name="lock_wait">Réessaie dans %s. La pause double à chaque nouvelle série d’erreurs.</string>
+    <string name="lock_prompt_title">Déverrouiller Messages</string>
+    <string name="lock_prompt_use_code">Utiliser le code</string>
+    <string name="lock_choose_code">Choisis un code</string>
+    <string name="lock_choose_code_hint">4 à 8 chiffres</string>
+    <string name="lock_confirm_code">Saisis le code une seconde fois</string>
+    <string name="lock_codes_differ">Les deux codes sont différents, recommence</string>
+    <string name="lock_use_fingerprint">Utiliser l’empreinte</string>
+    <string name="lock_erase">Effacer</string>
+    <string name="lock_no_device_lock">Ce téléphone n’a plus de verrouillage d’écran : le verrouillage de l’app a été désactivé</string>
+    <string name="lock_pattern_dropped">Le déverrouillage par schéma n’existe plus. Réactive le verrouillage dans Paramètres › Sécurité.</string>
+    <string name="lock_needs_device_lock">Configure d’abord un verrouillage d’écran sur le téléphone, ou utilise un code de l’app</string>
+    <string name="setting_title_lock_method">Méthode</string>
+    <string name="lock_method_device">Verrou du téléphone</string>
+    <string name="lock_method_pin">Code de l’app</string>
+    <string name="setting_hint_lock_device">Empreinte, visage, ou le code de ton téléphone : rien de plus à retenir</string>
+    <string name="setting_title_change_code">Changer le code</string>
+    <string name="setting_title_lock_biometrics">Déverrouiller avec l’empreinte</string>
+    <string name="setting_hint_lock_biometrics">Au lieu de taper le code</string>
+    <string name="setting_title_relock_after">Reverrouiller après</string>
+    <string name="setting_hint_relock_after">Le temps passé hors de l’app</string>
+    <string name="relock_immediately">Immédiatement</string>
+    <string name="relock_minutes">%d min</string>
+    <string name="setting_title_hide_recents">Masquer dans les apps récentes</string>
+    <string name="setting_hint_hide_recents">L’aperçu et les captures d’écran restent vides</string>
+    <string name="setting_group_lock">Verrouillage</string>
+    <string name="setting_group_privacy">Confidentialité</string>
 </resources>
