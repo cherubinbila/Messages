@@ -6,21 +6,42 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.view.WindowManager
-import androidx.appcompat.app.AlertDialog
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import org.fossify.commons.activities.BaseSimpleActivity
-import org.fossify.commons.extensions.applyColorFilter
-import org.fossify.commons.extensions.getAlertDialogBuilder
-import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getMyFileUri
-import org.fossify.commons.extensions.getProperPrimaryColor
-import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
 import org.fossify.messages.R
-import org.fossify.messages.databinding.DialogVoiceRecorderBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.FILE_SIZE_NONE
+import org.fossify.messages.ui.dialogs.DialogButton
+import org.fossify.messages.ui.dialogs.showComposeDialog
 import java.io.File
 import java.util.Locale
 
@@ -33,13 +54,14 @@ class VoiceRecorderDialog(
     outputDir: File,
     private val callback: (uri: Uri, mimeType: String) -> Unit,
 ) {
-    private val binding = DialogVoiceRecorderBinding.inflate(activity.layoutInflater)
     private val handler = Handler(Looper.getMainLooper())
     private val outputFile = File(outputDir, "voice_${System.currentTimeMillis()}.m4a")
     private var recorder: MediaRecorder? = null
     private var startedAt = 0L
-    private var dialog: AlertDialog? = null
     private var isDone = false
+    private var close: () -> Unit = {}
+    private var timeText by mutableStateOf(formatTime(0))
+    private var level by mutableFloatStateOf(0f)
 
     private val ticker = object : Runnable {
         override fun run() {
@@ -49,22 +71,70 @@ class VoiceRecorderDialog(
     }
 
     init {
-        val primaryColor = activity.getProperPrimaryColor()
-        binding.voiceRecorderMic.background.applyColorFilter(primaryColor)
-        binding.voiceRecorderMic.applyColorFilter(primaryColor.getContrastColor())
-
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ -> finish() }
-            .setNegativeButton(org.fossify.commons.R.string.cancel, null)
-            .apply {
-                activity.setupDialogStuff(binding.root, this, R.string.voice_message) { alertDialog ->
-                    dialog = alertDialog
-                    alertDialog.setCanceledOnTouchOutside(false)
-                    alertDialog.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-                    alertDialog.setOnDismissListener { discardIfNotDone() }
-                    start()
-                }
+        activity.showComposeDialog { dismiss ->
+            close = dismiss
+            val view = LocalView.current
+            DisposableEffect(Unit) {
+                view.keepScreenOn = true
+                start()
+                onDispose { view.keepScreenOn = false }
             }
+            AlertDialog(
+                onDismissRequest = {
+                    discardIfNotDone()
+                    dismiss()
+                },
+                properties = DialogProperties(dismissOnClickOutside = false),
+                confirmButton = {
+                    DialogButton(activity.getString(org.fossify.commons.R.string.ok), {
+                        finish()
+                        dismiss()
+                    })
+                },
+                dismissButton = {
+                    DialogButton(activity.getString(org.fossify.commons.R.string.cancel), {
+                        discardIfNotDone()
+                        dismiss()
+                    })
+                },
+                title = { Text(activity.getString(R.string.voice_message)) },
+                text = { RecorderContent() },
+            )
+        }
+    }
+
+    @Composable
+    private fun RecorderContent() {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            // The microphone pulses with the voice
+            val pulse by animateFloatAsState(level, label = "voice level")
+            val tone = MaterialTheme.colorScheme.primary.copy(alpha = QUIET_ALPHA + (1f - QUIET_ALPHA) * pulse)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(MIC_SIZE.dp)
+                    .scale(1f + PULSE_SCALE * pulse)
+                    .clip(CircleShape)
+                    .background(tone),
+            ) {
+                Icon(
+                    Icons.Filled.Mic,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+            Text(
+                text = timeText,
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(top = 20.dp),
+            )
+            Text(
+                text = activity.getString(R.string.voice_message_recording),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
     @Suppress("TooGenericExceptionCaught") // MediaRecorder throws bare RuntimeExceptions, e.g. when the mic is busy
@@ -90,7 +160,7 @@ class VoiceRecorderDialog(
                     ) {
                         activity.toast(R.string.voice_message_limit_reached)
                         finish()
-                        dialog?.dismiss()
+                        close()
                     }
                 }
                 setOutputFile(outputFile.absolutePath)
@@ -104,7 +174,7 @@ class VoiceRecorderDialog(
             release()
             outputFile.delete()
             isDone = true
-            dialog?.dismiss()
+            close()
         }
     }
 
@@ -118,19 +188,17 @@ class VoiceRecorderDialog(
     }
 
     private fun updateProgress() {
-        val seconds = (SystemClock.elapsedRealtime() - startedAt) / MILLIS_PER_SECOND
-        binding.voiceRecorderTime.text =
-            String.format(Locale.ROOT, "%d:%02d", seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
-
-        // The microphone pulses with the voice
+        timeText = formatTime((SystemClock.elapsedRealtime() - startedAt) / MILLIS_PER_SECOND)
         val amplitude = try {
             recorder?.maxAmplitude ?: 0
         } catch (_: IllegalStateException) {
             0
         }
-        val level = (amplitude.toFloat() / LOUD_AMPLITUDE).coerceIn(0f, 1f)
-        binding.voiceRecorderMic.alpha = QUIET_ALPHA + (1f - QUIET_ALPHA) * level
+        level = (amplitude.toFloat() / LOUD_AMPLITUDE).coerceIn(0f, 1f)
     }
+
+    private fun formatTime(seconds: Long) =
+        String.format(Locale.ROOT, "%d:%02d", seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE)
 
     private fun finish() {
         if (isDone) {
@@ -188,5 +256,7 @@ class VoiceRecorderDialog(
         private const val SECONDS_PER_MINUTE = 60L
         private const val LOUD_AMPLITUDE = 12000
         private const val QUIET_ALPHA = 0.45f
+        private const val PULSE_SCALE = 0.15f
+        private const val MIC_SIZE = 76
     }
 }
