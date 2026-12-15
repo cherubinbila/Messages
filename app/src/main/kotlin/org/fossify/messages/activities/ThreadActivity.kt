@@ -102,7 +102,7 @@ import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
-import org.fossify.messages.adapters.AttachmentsAdapter
+import org.fossify.messages.ui.thread.ComposerAttachments
 import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
 import org.fossify.messages.databinding.ActivityThreadBinding
 import org.fossify.messages.databinding.ItemSelectedContactBinding
@@ -254,6 +254,9 @@ class ThreadActivity : SimpleActivity() {
     private var isSendButtonMic = false
     private val threadHeader by lazy { ThreadTopBarState(this) }
     private val composer by lazy { ThreadComposerState(this) }
+    private val composerAttachments by lazy {
+        ComposerAttachments(this, composer.attachments, ::checkSendMessageAvailability)
+    }
     private val messageInput get() = composer.input
 
     // The operator of each SIM of availableSIMCards, shown under the contact's name
@@ -511,6 +514,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun setupComposer() {
+        composer.attachmentActions = composerAttachments.actions
         val actions = ThreadComposerActions(
             onAddAttachment = ::toggleAttachmentPicker,
             onQuickReplies = ::showQuickReplies,
@@ -1915,12 +1919,7 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun getAttachmentsAdapter(): AttachmentsAdapter? {
-        val adapter = composer.attachmentsList.adapter
-        return adapter as? AttachmentsAdapter
-    }
-
-    private fun getAttachmentSelections() = getAttachmentsAdapter()?.attachments ?: emptyList()
+    private fun getAttachmentSelections() = composerAttachments.selections
 
     private fun addAttachment(uri: Uri, knownMimeType: String? = null) {
         val id = uri.toString()
@@ -1946,21 +1945,6 @@ class ThreadActivity : SimpleActivity() {
             }
         }
 
-        var adapter = getAttachmentsAdapter()
-        if (adapter == null) {
-            adapter = AttachmentsAdapter(
-                activity = this,
-                recyclerView = composer.attachmentsList,
-                onAttachmentsRemoved = {
-                    composer.showAttachments = false
-                    checkSendMessageAvailability()
-                },
-                onReady = { checkSendMessageAvailability() }
-            )
-            composer.attachmentsList.adapter = adapter
-        }
-
-        composer.showAttachments = true
         val attachment = AttachmentSelection(
             id = id,
             uri = uri,
@@ -1968,8 +1952,7 @@ class ThreadActivity : SimpleActivity() {
             filename = getFilenameFromUri(uri),
             isPending = isImage && !isGif
         )
-        adapter.addAttachment(attachment)
-        checkSendMessageAvailability()
+        composerAttachments.add(attachment)
     }
 
     private fun saveAttachments(resultData: Intent) {
@@ -2290,8 +2273,7 @@ class ThreadActivity : SimpleActivity() {
     private fun clearCurrentMessage() {
         messageInput.setText("")
         cancelReply()
-        getAttachmentsAdapter()?.clear()
-        checkSendMessageAvailability()
+        composerAttachments.clear()
     }
 
     private fun insertOrUpdateMessage(message: Message) {

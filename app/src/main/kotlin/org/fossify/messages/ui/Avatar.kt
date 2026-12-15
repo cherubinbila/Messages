@@ -94,14 +94,16 @@ object AvatarCache {
     }
 
     /**
-     * Loads the photo at [model] (an address or the picture's bytes), round. Glide's own bitmap
+     * Loads the photo at [model] (an address or the picture's bytes), round unless not [round],
+     * then cut square. Glide's own bitmap
      * goes back to Glide right away: only a copy is kept, so no load stays open.
      */
-    fun loadPhoto(context: Context, model: Any?, sizePx: Int, key: String): ImageBitmap? {
+    fun loadPhoto(context: Context, model: Any?, sizePx: Int, key: String, round: Boolean = true): ImageBitmap? {
         val glide = Glide.with(context.applicationContext)
+        val options = RequestOptions().diskCacheStrategy(DiskCacheStrategy.RESOURCE)
         val target = glide.asBitmap()
             .load(model)
-            .apply(RequestOptions().diskCacheStrategy(DiskCacheStrategy.RESOURCE).circleCrop())
+            .apply(if (round) options.circleCrop() else options.centerCrop())
             .submit(sizePx, sizePx)
         return try {
             val bitmap = target.get()

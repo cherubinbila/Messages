@@ -51,6 +51,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import org.fossify.messages.ui.attachments.AttachmentClicks
+import org.fossify.messages.ui.attachments.AudioCard
+import org.fossify.messages.ui.attachments.ContactCard
+import org.fossify.messages.ui.attachments.DocumentCard
 import org.fossify.messages.helpers.getSentStatusIcon
 import org.fossify.messages.helpers.getMessageInfoText
 import androidx.compose.material3.Text
@@ -71,9 +75,6 @@ import com.bumptech.glide.request.RequestOptions
 import kotlinx.coroutines.launch
 import org.fossify.messages.activities.VCardViewerActivity
 import org.fossify.messages.adapters.BubblePosition
-import org.fossify.messages.databinding.ItemAttachmentAudioBinding
-import org.fossify.messages.databinding.ItemAttachmentDocumentBinding
-import org.fossify.messages.databinding.ItemAttachmentVcardBinding
 import org.fossify.messages.databinding.ItemMessageTextBinding
 import org.fossify.messages.extensions.getContactFromAddress
 import org.fossify.messages.extensions.isImageMimeType
@@ -85,9 +86,6 @@ import org.fossify.messages.extensions.startContactDetailsIntent
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
 import org.fossify.messages.helpers.EmojiDetector
 import org.fossify.messages.helpers.MessageLinkActions
-import org.fossify.messages.helpers.setupAudio
-import org.fossify.messages.helpers.setupDocumentPreview
-import org.fossify.messages.helpers.setupVCardPreview
 import org.fossify.messages.models.Attachment
 import org.fossify.messages.models.Message
 import org.fossify.messages.ui.Avatar
@@ -275,7 +273,7 @@ private fun SenderPhoto(message: Message, visible: Boolean) {
     )
 }
 
-/** An attachment of a message, drawn by the same views as before, opened or selected on tap. */
+/** An attachment of a message: a picture, or a card for a sound, a contact or a file; opened or selected on tap. */
 @Composable
 private fun Attachment(
     attachment: Attachment,
@@ -354,51 +352,37 @@ private fun Attachment(
                 }
             }
 
-            mimetype.isPlayableAudioMimeType() -> AndroidView(
-                factory = { ItemAttachmentAudioBinding.inflate(LayoutInflater.from(it)).root },
-                update = { view ->
-                    ItemAttachmentAudioBinding.bind(view).setupAudio(
-                        uri = uri,
-                        onOpenWith = { activity.launchViewIntent(uri, mimetype, attachment.filename) },
-                        onSelect = onSelect,
-                        onLongClick = onLongClick,
-                        isSelecting = { controller.isSelecting() },
-                    )
-                },
+            mimetype.isPlayableAudioMimeType() -> AudioCard(
+                uri = uri,
+                clicks = AttachmentClicks(onSelect, onLongClick),
+                onOpenWith = { activity.launchViewIntent(uri, mimetype, attachment.filename) },
+                isSelecting = { controller.isSelecting() },
+                modifier = Modifier.widthIn(max = maxWidth),
             )
 
-            mimetype.isVCardMimeType() -> AndroidView(
-                factory = { ItemAttachmentVcardBinding.inflate(LayoutInflater.from(it)).root },
-                update = { view ->
-                    ItemAttachmentVcardBinding.bind(view).setupVCardPreview(
-                        activity = activity,
-                        uri = uri,
-                        onClick = {
-                            if (controller.isSelecting()) {
-                                onSelect()
-                            } else {
-                                activity.startActivity(
-                                    Intent(activity, VCardViewerActivity::class.java).putExtra(EXTRA_VCARD_URI, uri)
-                                )
-                            }
-                        },
-                        onLongClick = onLongClick,
-                    )
-                },
+            mimetype.isVCardMimeType() -> ContactCard(
+                uri = uri,
+                clicks = AttachmentClicks(
+                    onClick = {
+                        if (controller.isSelecting()) {
+                            onSelect()
+                        } else {
+                            activity.startActivity(
+                                Intent(activity, VCardViewerActivity::class.java).putExtra(EXTRA_VCARD_URI, uri)
+                            )
+                        }
+                    },
+                    onLongClick = onLongClick,
+                ),
+                modifier = Modifier.widthIn(max = maxWidth),
             )
 
-            else -> AndroidView(
-                factory = { ItemAttachmentDocumentBinding.inflate(LayoutInflater.from(it)).root },
-                onReset = {},
-                update = { view ->
-                    ItemAttachmentDocumentBinding.bind(view).setupDocumentPreview(
-                        uri = uri,
-                        title = attachment.filename,
-                        mimeType = mimetype,
-                        onClick = open,
-                        onLongClick = onLongClick,
-                    )
-                },
+            else -> DocumentCard(
+                uri = uri,
+                title = attachment.filename,
+                mimeType = mimetype,
+                clicks = AttachmentClicks(open, onLongClick),
+                modifier = Modifier.widthIn(max = maxWidth),
             )
         }
     }

@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.fossify.messages.R
+import org.fossify.messages.ui.attachments.ComposerAttachmentsRow
 import org.fossify.messages.ui.SimBadge
 
 private const val PICKER_OPEN_ROTATION = -135f
@@ -91,13 +92,10 @@ fun ThreadComposer(state: ThreadComposerState, actions: ThreadComposerActions, m
                 }
             }
         }
-        // Always composed: the list view can't move to a new host once its first one is gone
-        AndroidView(
-            factory = { state.attachmentsList },
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(if (state.showAttachments) Modifier.padding(bottom = 6.dp) else Modifier.height(0.dp)),
-        )
+        val attachmentActions = state.attachmentActions
+        if (state.attachments.isNotEmpty() && attachmentActions != null) {
+            ComposerAttachmentsRow(state.attachments, attachmentActions, Modifier.padding(bottom = 6.dp))
+        }
         InputRow(state, actions)
     }
 }
