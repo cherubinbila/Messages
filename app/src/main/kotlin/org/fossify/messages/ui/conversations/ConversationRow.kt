@@ -310,10 +310,18 @@ private fun SwipeBackground(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (isToRight) Arrangement.Start else Arrangement.End,
     ) {
-        // The icon grows as the swipe nears the point where it acts
+        // The icon grows as the swipe nears the point where it acts. It sits on the outer edge, the
+        // side the row uncovers first, so it shows whole before the name does
         val iconSize = (20 + 8 * state.progress.coerceIn(0f, 1f)).dp
-        Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize))
+        val iconView: @Composable () -> Unit = {
+            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize))
+        }
+        val labelView: @Composable () -> Unit = {
+            Text(label, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1)
+        }
+        val (outer, inner) = if (isToRight) iconView to labelView else labelView to iconView
+        outer()
         Spacer(Modifier.width(8.dp))
-        Text(label, color = Color.White, fontWeight = FontWeight.Bold)
+        inner()
     }
 }

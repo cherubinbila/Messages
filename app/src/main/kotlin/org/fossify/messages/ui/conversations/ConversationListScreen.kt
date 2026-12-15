@@ -147,6 +147,16 @@ private fun ConversationList(
     val conversations = state.shownConversations
     val pinned = conversations.filter { it.threadId in state.pinnedIds }
     val others = conversations.filter { it.threadId !in state.pinnedIds }
+    // A list shown from its very top stays there when rows come above its first one (a pin, a new
+    // conversation): the list would otherwise keep its first row in place and hide them above
+    val isAtTop by remember {
+        derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 }
+    }
+    val wasAtTop = isAtTop
+    val topKey = pinned.firstOrNull()?.threadId ?: others.firstOrNull()?.threadId
+    LaunchedEffect(topKey, pinned.size) {
+        if (wasAtTop) listState.scrollToItem(0)
+    }
     LazyColumn(
         state = listState,
         // Room under the last conversation, so the button never hides it
