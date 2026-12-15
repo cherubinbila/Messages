@@ -1,21 +1,27 @@
 package org.fossify.messages.dialogs
 
-import org.fossify.commons.activities.BaseSimpleActivity
-import org.fossify.commons.extensions.getAlertDialogBuilder
-import org.fossify.commons.extensions.setupDialogStuff
-import org.fossify.messages.databinding.DialogSelectTextBinding
+import android.app.Activity
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import org.fossify.messages.ui.dialogs.DialogButton
+import org.fossify.messages.ui.dialogs.showComposeDialog
 
-// helper dialog for selecting just a part of a message, not copying the whole into clipboard
-class SelectTextDialog(val activity: BaseSimpleActivity, val text: String) {
+/** Shows a message's text to select and copy just a part of it. */
+class SelectTextDialog(activity: Activity, private val text: String) {
     init {
-        val binding = DialogSelectTextBinding.inflate(activity.layoutInflater).apply {
-            dialogSelectTextValue.text = text
+        activity.showComposeDialog { dismiss ->
+            AlertDialog(
+                onDismissRequest = dismiss,
+                confirmButton = { DialogButton(stringResource(org.fossify.commons.R.string.ok), dismiss) },
+                text = {
+                    SelectionContainer(Modifier.verticalScroll(rememberScrollState())) { Text(text) }
+                },
+            )
         }
-
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ -> { } }
-            .apply {
-                activity.setupDialogStuff(binding.root, this)
-            }
     }
 }

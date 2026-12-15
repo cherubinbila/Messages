@@ -2,7 +2,7 @@ package org.fossify.messages.helpers
 
 import android.app.Activity
 import android.content.Context
-import org.fossify.commons.dialogs.RadioGroupDialog
+import org.fossify.messages.dialogs.RadioGroupDialog
 import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R
 import org.fossify.messages.extensions.config

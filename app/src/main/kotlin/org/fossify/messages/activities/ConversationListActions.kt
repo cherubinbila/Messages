@@ -2,7 +2,7 @@ package org.fossify.messages.activities
 
 import android.content.Intent
 import android.text.TextUtils
-import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.messages.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.addBlockedNumber
 import org.fossify.commons.extensions.copyToClipboard
 import org.fossify.commons.extensions.launchActivityIntent

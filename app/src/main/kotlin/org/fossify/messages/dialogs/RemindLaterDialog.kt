@@ -1,7 +1,6 @@
 package org.fossify.messages.dialogs
 
 import android.app.Activity
-import org.fossify.commons.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.getTimeFormat
 import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R

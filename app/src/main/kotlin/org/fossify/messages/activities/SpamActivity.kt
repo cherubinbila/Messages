@@ -4,8 +4,8 @@ import android.os.Bundle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.fossify.commons.dialogs.ConfirmationDialog
-import org.fossify.commons.dialogs.RadioGroupDialog
+import org.fossify.messages.dialogs.ConfirmationDialog
+import org.fossify.messages.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.getMyContactsCursor
 import org.fossify.commons.extensions.getTimeFormat
 import org.fossify.commons.extensions.toast

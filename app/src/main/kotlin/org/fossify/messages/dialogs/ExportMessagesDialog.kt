@@ -1,88 +1,80 @@
 package org.fossify.messages.dialogs
 
-import android.annotation.SuppressLint
 import android.net.Uri
 import android.provider.DocumentsContract
-import androidx.appcompat.app.AlertDialog
-import org.fossify.commons.extensions.getAlertDialogBuilder
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import org.fossify.commons.extensions.getCurrentFormattedDateTime
-import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.isAValidFilename
-import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
-import org.fossify.commons.extensions.value
-import org.fossify.commons.helpers.MEDIUM_ALPHA
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
-import org.fossify.messages.databinding.DialogExportMessagesBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.writeMessagesBackup
+import org.fossify.messages.ui.dialogs.BackupDialog
+import org.fossify.messages.ui.dialogs.BackupDialogState
+import org.fossify.messages.ui.dialogs.showComposeDialog
 
+/**
+ * Asks what to export and the file's name, which [callback] gets to pick where to save it; the
+ * file picked comes back to [exportMessages], which writes it under a progress bar.
+ */
 class ExportMessagesDialog(
     private val activity: SimpleActivity,
     private val callback: (fileName: String) -> Unit,
 ) {
     private val config = activity.config
-    private var dialog: AlertDialog? = null
-
-    @SuppressLint("SetTextI18n")
-    private val binding = DialogExportMessagesBinding.inflate(activity.layoutInflater).apply {
-        exportSmsCheckbox.isChecked = config.exportSms
-        exportMmsCheckbox.isChecked = config.exportMms
-        exportMessagesFilename.setText(
-            "${activity.getString(R.string.messages)}_${activity.getCurrentFormattedDateTime()}"
-        )
-    }
+    private val state = BackupDialogState(
+        title = activity.getString(R.string.export_messages),
+        smsLabel = activity.getString(R.string.export_sms),
+        mmsLabel = activity.getString(R.string.export_mms),
+        sms = config.exportSms,
+        mms = config.exportMms,
+    )
+    private var fileName by mutableStateOf(
+        "${activity.getString(R.string.messages)}_${activity.getCurrentFormattedDateTime()}"
+    )
+    private var dismiss: () -> Unit = {}
 
     init {
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(org.fossify.commons.R.string.ok, null)
-            .setNegativeButton(org.fossify.commons.R.string.cancel, null)
-            .apply {
-                activity.setupDialogStuff(
-                    view = binding.root,
-                    dialog = this,
-                    titleId = R.string.export_messages
-                ) { alertDialog ->
-                    dialog = alertDialog
-                    alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                        config.exportSms = binding.exportSmsCheckbox.isChecked
-                        config.exportMms = binding.exportMmsCheckbox.isChecked
-                        val filename = binding.exportMessagesFilename.value
-                        when {
-                            filename.isEmpty() -> activity.toast(org.fossify.commons.R.string.empty_name)
-                            filename.isAValidFilename() -> callback(filename)
-                            else -> activity.toast(org.fossify.commons.R.string.invalid_name)
-                        }
-                    }
-                }
+        activity.showComposeDialog { close ->
+            dismiss = close
+            BackupDialog(
+                state = state,
+                onConfirm = ::confirm,
+                onDismiss = close,
+            ) {
+                OutlinedTextField(
+                    value = fileName,
+                    onValueChange = { fileName = it },
+                    label = { Text(activity.getString(org.fossify.commons.R.string.filename_without_json)) },
+                    singleLine = true,
+                    enabled = !state.busy,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
-    }
-
-    fun exportMessages(uri: Uri) {
-        dialog!!.apply {
-            setCanceledOnTouchOutside(false)
-            arrayOf(
-                binding.exportMmsCheckbox,
-                binding.exportSmsCheckbox,
-                getButton(AlertDialog.BUTTON_POSITIVE),
-                getButton(AlertDialog.BUTTON_NEGATIVE)
-            ).forEach {
-                it.isEnabled = false
-                it.alpha = MEDIUM_ALPHA
-            }
-
-            binding.exportProgress.setIndicatorColor(activity.getProperPrimaryColor())
-            binding.exportProgress.post {
-                binding.exportProgress.show()
-            }
-            export(uri)
         }
     }
 
-    private fun export(uri: Uri) {
+    private fun confirm() {
+        config.exportSms = state.sms
+        config.exportMms = state.mms
+        when {
+            fileName.isEmpty() -> activity.toast(org.fossify.commons.R.string.empty_name)
+            fileName.isAValidFilename() -> callback(fileName)
+            else -> activity.toast(org.fossify.commons.R.string.invalid_name)
+        }
+    }
+
+    fun exportMessages(uri: Uri) {
+        state.busy = true
         ensureBackgroundThread {
             var success = false
             try {
@@ -104,8 +96,7 @@ class ExportMessagesDialog(
                         // ignored because we don't want to show two error messages
                     }
                 }
-
-                dismiss()
+                activity.runOnUiThread { dismiss() }
             }
         }
     }
@@ -115,6 +106,4 @@ class ExportMessagesDialog(
             writeMessagesBackup(activity, outputStream, getSms = config.exportSms, getMms = config.exportMms)
         }
     }
-
-    private fun dismiss() = dialog?.dismiss()
 }

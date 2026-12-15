@@ -12,7 +12,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.fossify.commons.dialogs.RadioGroupDialog
+import org.fossify.messages.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.copyToClipboard
 import org.fossify.commons.extensions.getTempFile
 import org.fossify.commons.extensions.showErrorToast
@@ -174,7 +174,6 @@ class ManageBlockedKeywordsActivity : SimpleActivity() {
         ExportBlockedKeywordsDialog(
             activity = this,
             path = config.lastBlockedKeywordExportPath,
-            hidePath = true
         ) { file ->
             try {
                 createDocument.launch(file.name)

@@ -2,7 +2,7 @@ package org.fossify.messages.activities
 
 import android.content.Intent
 import android.view.Menu
-import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.messages.dialogs.ConfirmationDialog
 import org.fossify.commons.extensions.copyToClipboard
 import org.fossify.commons.extensions.getTimeFormat
 import org.fossify.commons.extensions.shareTextIntent

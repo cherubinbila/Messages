@@ -1,83 +1,55 @@
 package org.fossify.messages.dialogs
 
 import android.net.Uri
-import androidx.appcompat.app.AlertDialog
-import org.fossify.commons.extensions.getAlertDialogBuilder
-import org.fossify.commons.extensions.getProperPrimaryColor
-import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.commons.extensions.toast
-import org.fossify.commons.helpers.MEDIUM_ALPHA
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
-import org.fossify.messages.databinding.DialogImportMessagesBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.MessagesImporter
 import org.fossify.messages.models.ImportResult
+import org.fossify.messages.ui.dialogs.BackupDialog
+import org.fossify.messages.ui.dialogs.BackupDialogState
+import org.fossify.messages.ui.dialogs.showComposeDialog
 
+/** Asks whether to import the SMS, the MMS or both from [uri], then imports under a progress bar. */
 class ImportMessagesDialog(
     private val activity: SimpleActivity,
     private val uri: Uri,
 ) {
-
     private val config = activity.config
+    private val state = BackupDialogState(
+        title = activity.getString(R.string.import_messages),
+        smsLabel = activity.getString(R.string.import_sms),
+        mmsLabel = activity.getString(R.string.import_mms),
+        sms = config.importSms,
+        mms = config.importMms,
+    )
 
     init {
-        var ignoreClicks = false
-        val binding = DialogImportMessagesBinding.inflate(activity.layoutInflater).apply {
-            importSmsCheckbox.isChecked = config.importSms
-            importMmsCheckbox.isChecked = config.importMms
+        activity.showComposeDialog { dismiss ->
+            BackupDialog(state = state, onConfirm = { confirm(dismiss) }, onDismiss = dismiss)
         }
+    }
 
-        binding.importProgress.setIndicatorColor(activity.getProperPrimaryColor())
-
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(org.fossify.commons.R.string.ok, null)
-            .setNegativeButton(org.fossify.commons.R.string.cancel, null)
-            .apply {
-                activity.setupDialogStuff(
-                    view = binding.root,
-                    dialog = this,
-                    titleId = R.string.import_messages
-                ) { alertDialog ->
-                    val positiveButton = alertDialog.getButton(AlertDialog.BUTTON_POSITIVE)
-                    val negativeButton = alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-                    positiveButton.setOnClickListener {
-                        if (ignoreClicks) {
-                            return@setOnClickListener
-                        }
-
-                        if (!binding.importSmsCheckbox.isChecked && !binding.importMmsCheckbox.isChecked) {
-                            activity.toast(R.string.no_option_selected)
-                            return@setOnClickListener
-                        }
-
-                        ignoreClicks = true
-                        activity.toast(org.fossify.commons.R.string.importing)
-                        config.importSms = binding.importSmsCheckbox.isChecked
-                        config.importMms = binding.importMmsCheckbox.isChecked
-
-                        alertDialog.setCanceledOnTouchOutside(false)
-                        binding.importProgress.show()
-                        arrayOf(
-                            binding.importMmsCheckbox,
-                            binding.importSmsCheckbox,
-                            positiveButton,
-                            negativeButton
-                        ).forEach {
-                            it.isEnabled = false
-                            it.alpha = MEDIUM_ALPHA
-                        }
-
-                        ensureBackgroundThread {
-                            MessagesImporter(activity).restoreMessages(uri) {
-                                handleParseResult(it)
-                                alertDialog.dismiss()
-                            }
-                        }
-                    }
-                }
+    private fun confirm(dismiss: () -> Unit) {
+        if (state.busy) {
+            return
+        }
+        if (!state.sms && !state.mms) {
+            activity.toast(R.string.no_option_selected)
+            return
+        }
+        state.busy = true
+        activity.toast(org.fossify.commons.R.string.importing)
+        config.importSms = state.sms
+        config.importMms = state.mms
+        ensureBackgroundThread {
+            MessagesImporter(activity).restoreMessages(uri) {
+                handleParseResult(it)
+                activity.runOnUiThread { dismiss() }
             }
+        }
     }
 
     private fun handleParseResult(result: ImportResult) {

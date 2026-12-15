@@ -1,34 +1,35 @@
 package org.fossify.messages.dialogs
 
 import android.app.Activity
-import org.fossify.commons.extensions.getAlertDialogBuilder
-import org.fossify.commons.extensions.setupDialogStuff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
 import org.fossify.messages.R
-import org.fossify.messages.databinding.DialogGroupMessageSendBinding
+import org.fossify.messages.ui.dialogs.DialogButton
+import org.fossify.messages.ui.dialogs.showComposeDialog
 
+/**
+ * Asks whether a message to several people goes as one group MMS or as separate messages.
+ * [onDismiss] runs when the dialog closes, then [callback] with the choice if one was made.
+ */
 class GroupMessageSendDialog(
-    activity: Activity,
-    callback: (sendAsGroupMms: Boolean) -> Unit,
-    onDismiss: () -> Unit
+    private val activity: Activity,
+    private val callback: (sendAsGroupMms: Boolean) -> Unit,
+    private val onDismiss: () -> Unit,
 ) {
     init {
-        var selectedChoice: Boolean? = null
-        val binding = DialogGroupMessageSendBinding.inflate(activity.layoutInflater)
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(R.string.group_mms) { _, _ -> selectedChoice = true }
-            .setNegativeButton(R.string.separate_messages) { _, _ -> selectedChoice = false }
-            .apply {
-                activity.setupDialogStuff(
-                    view = binding.root,
-                    dialog = this,
-                    titleId = R.string.send_group_message
-                ) { dialog ->
-                    dialog.setOnDismissListener {
-                        val choice = selectedChoice
-                        onDismiss()
-                        choice?.let(callback)
-                    }
-                }
+        activity.showComposeDialog { dismiss ->
+            val close = { choice: Boolean? ->
+                dismiss()
+                onDismiss()
+                choice?.let(callback)
             }
+            AlertDialog(
+                onDismissRequest = { close(null) },
+                confirmButton = { DialogButton(activity.getString(R.string.group_mms), { close(true) }) },
+                dismissButton = { DialogButton(activity.getString(R.string.separate_messages), { close(false) }) },
+                title = { Text(activity.getString(R.string.send_group_message)) },
+                text = { Text(activity.getString(R.string.group_message_send_description)) },
+            )
+        }
     }
 }

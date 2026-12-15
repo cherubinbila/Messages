@@ -1,6 +1,6 @@
 package org.fossify.messages.activities
 
-import org.fossify.commons.dialogs.ConfirmationDialog
+import org.fossify.messages.dialogs.ConfirmationDialog
 import org.fossify.messages.R
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
