@@ -41,7 +41,9 @@ import org.fossify.messages.ui.settings.ThemeHeaderActions
 import org.fossify.messages.ui.settings.ThemeHeaderModel
 import org.fossify.messages.ui.settings.ThemeTile
 import org.fossify.messages.ui.updateSystemBars
+import org.fossify.messages.helpers.safeFontName
 import java.io.File
+import java.io.IOException
 
 /**
  * "Colors and theme", drawn with Compose in place of Fossify's screen: the bubbles as they look,
@@ -201,13 +203,17 @@ class ThemeActivity : SimpleActivity() {
         }
     }
 
-    /** Keeps a font file the user picked, once it proved to be a readable font. */
+    /**
+     * Keeps a font file the user picked, once it proved to be a readable font. The name comes from
+     * whichever app provides the file, so only its last part is kept: it can never point elsewhere.
+     */
     private fun useFontFile(uri: Uri) {
-        val fileName = getFilenameFromUri(uri)
+        val fileName = safeFontName(getFilenameFromUri(uri))?.takeIf { it.isFontFile() }
         val data = runCatching { contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
-        val isFont = data != null && fileName.isFontFile() && isReadableFont(fileName, data)
-        if (!isFont || data == null || !FontHelper.saveFontData(this, data, fileName)) {
-            toast(org.fossify.commons.R.string.invalid_font_file)
+        val saved = fileName != null && data != null && isReadableFont(data) &&
+            FontHelper.saveFontData(this, data, fileName)
+        if (!saved || fileName == null) {
+            toast(CommonsR.string.invalid_font_file)
             return
         }
         changed {
@@ -216,15 +222,18 @@ class ThemeActivity : SimpleActivity() {
         }
     }
 
-    private fun isReadableFont(fileName: String, data: ByteArray): Boolean {
-        val probe = File(cacheDir, fileName)
+    /** Whether [data] opens as a font, tried in a temporary file of the app's own naming. */
+    private fun isReadableFont(data: ByteArray): Boolean {
+        var probe: File? = null
         return try {
-            probe.writeBytes(data)
+            probe = File.createTempFile("font", ".probe", cacheDir).apply { writeBytes(data) }
             Typeface.createFromFile(probe) != null
+        } catch (ignored: IOException) {
+            false
         } catch (ignored: RuntimeException) {
             false
         } finally {
-            probe.delete()
+            probe?.delete()
         }
     }
 
