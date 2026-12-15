@@ -55,7 +55,9 @@
             app:layout_constraintBottom_toBottomOf="@id/thread_messages_list"
             app:layout_constraintEnd_toEndOf="@id/thread_messages_list" />
 
-        <!-- In place of the message field for a short code, drawn with Compose (ShortCodeNotice) -->
+        <!-- In place of the message field for a short code, drawn with Compose (ShortCodeNotice).
+             Tied only to the top of the message bar, never to the list: hidden, it then sits right
+             on that bar and the list ends there instead of running under the bar -->
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/short_code_holder"
             android:layout_width="match_parent"
@@ -64,7 +66,6 @@
             app:layout_constraintBottom_toTopOf="@id/message_holder"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/thread_messages_list"
             tools:visibility="visible" />
 
         <include

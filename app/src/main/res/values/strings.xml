@@ -134,7 +134,7 @@
     <string name="manage_quick_replies">Manage quick replies</string>
     <string name="add_quick_reply">Add a quick reply</string>
     <string name="edit_quick_reply">Edit the quick reply</string>
-    <string name="quick_replies_description">Ready-made replies, offered by the button next to the input and under the reply field of notifications. Tap one to edit or delete it, long press and drag to reorder.</string>
+    <string name="quick_replies_description">Ready-made replies, offered by the button next to the input and under the reply field of notifications. Tap one to edit or delete it, drag its ≡ handle to reorder, or long press it to move it up or down.</string>
     <string-array name="default_quick_replies">
         <item>On my way</item>
         <item>I\'ll call you back</item>

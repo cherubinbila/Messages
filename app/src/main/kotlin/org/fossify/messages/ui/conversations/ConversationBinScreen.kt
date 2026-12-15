@@ -84,7 +84,7 @@ fun ConversationBinScreen(
         },
     ) { padding ->
         if (state.hasLoaded && state.shownConversations.isEmpty()) {
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
                 Text(
                     text = texts.empty,
                     style = MaterialTheme.typography.bodyLarge,

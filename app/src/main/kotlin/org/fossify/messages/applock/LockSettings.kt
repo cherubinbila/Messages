@@ -19,7 +19,8 @@ import org.fossify.messages.ui.settings.SettingSegments
  */
 @Suppress("TooManyFunctions") // One page: each line, and the checks asked before changing it
 class LockSettings(private val activity: AppCompatActivity, private val refresh: () -> Unit) {
-    private val store = LockStore(activity)
+    // Read once the screen exists: the activity has no context yet while it is being built
+    private val store by lazy { LockStore(activity) }
     private var afterVerify: (() -> Unit)? = null
     private var afterNewPin: (() -> Unit)? = null
 

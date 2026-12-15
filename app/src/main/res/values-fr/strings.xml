@@ -109,7 +109,7 @@
     <string name="manage_quick_replies">Gérer les réponses rapides</string>
     <string name="add_quick_reply">Ajouter une réponse rapide</string>
     <string name="edit_quick_reply">Modifier la réponse rapide</string>
-    <string name="quick_replies_description">Des réponses toutes prêtes, proposées par le bouton à côté du champ de saisie et sous le champ de réponse des notifications. Touchez-en une pour la modifier ou la supprimer, faites un appui long puis glissez pour changer l\'ordre.</string>
+    <string name="quick_replies_description">Des réponses toutes prêtes, proposées par le bouton à côté du champ de saisie et sous le champ de réponse des notifications. Touchez-en une pour la modifier ou la supprimer, glissez la poignée ≡ pour changer l\'ordre, ou faites un appui long pour la monter ou la descendre.</string>
     <string-array name="default_quick_replies">
         <item>J\'arrive</item>
         <item>Je te rappelle</item>

@@ -120,13 +120,15 @@ fun AudioCard(
             valueRange = 0f..duration.coerceAtLeast(1).toFloat(),
             enabled = duration > 0 && !isSelecting(),
             colors = SliderDefaults.colors(inactiveTrackColor = MaterialTheme.colorScheme.background),
-            modifier = Modifier.widthIn(min = 96.dp, max = 180.dp).padding(horizontal = 8.dp),
+            modifier = Modifier.weight(1f).widthIn(min = 72.dp).padding(horizontal = 8.dp),
         )
         Spacer(Modifier.width(4.dp))
         Text(
             text = formatMs(if (playing || position > 0) position else duration),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

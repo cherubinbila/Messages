@@ -19,6 +19,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
 import org.fossify.messages.extensions.getSuggestedContacts
+import org.fossify.messages.helpers.oncePerPerson
 import org.fossify.messages.extensions.getThreadId
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
@@ -118,7 +119,7 @@ class NewConversationActivity : SimpleActivity(), NewConversationCallbacks {
         ensureBackgroundThread {
             privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
             val suggestions = getSuggestedContacts(privateContacts)
-            runOnUiThread { state.suggestions = suggestions }
+            runOnUiThread { state.suggestions = suggestions.oncePerPerson() }
 
             SimpleContactsHelper(this).getAvailableContacts(false) {
                 val contacts = ArrayList(it)

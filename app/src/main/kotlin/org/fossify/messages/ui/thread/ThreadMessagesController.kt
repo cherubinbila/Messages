@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.AndroidUiDispatcher
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -64,21 +65,23 @@ class ThreadMessagesController(
     }
 
     /**
-     * Like the former list stacked from the end: when the keyboard opens and the list gets
-     * shorter, a conversation read to its end stays on its last message.
+     * Like the former list stacked from the end: whenever the list changes height (the message
+     * bar takes its size, the keyboard or the attachment panel opens), a conversation shown to its
+     * end stays on its last message, which never hides behind the message bar.
      */
     private fun keepBottomWhenShrinking() {
-        activity.lifecycleScope.launch {
+        activity.lifecycleScope.launch(AndroidUiDispatcher.Main) {
             var previousHeight = 0
-            var wasAtBottom = true
-            snapshotFlow { listState.layoutInfo.viewportSize.height to lastVisibleIndex() }
+            var wasAtEnd = true
+            snapshotFlow { listState.layoutInfo.viewportSize.height to !listState.canScrollForward }
                 .distinctUntilChanged()
-                .collect { (height, lastVisible) ->
-                    if (height in 1 until previousHeight && wasAtBottom && itemCount > 0) {
+                .collect { (height, isAtEnd) ->
+                    if (height != previousHeight && wasAtEnd && itemCount > 0) {
                         listState.scrollToItem(itemCount - 1)
+                    } else {
+                        wasAtEnd = isAtEnd
                     }
                     previousHeight = height
-                    wasAtBottom = lastVisible >= itemCount - 1
                 }
         }
     }
@@ -98,9 +101,12 @@ class ThreadMessagesController(
         }
     }
 
-    /** Scrolls once the list holds [index], with [offsetPx] left above it. */
+    /**
+     * Scrolls once the list holds [index], with [offsetPx] left above it. Run on Compose's own
+     * dispatcher: an animated scroll needs its frame clock, and crashes the app without it.
+     */
     fun scrollToIndex(index: Int, smoothScroll: Boolean, offsetPx: Int = 0) {
-        activity.lifecycleScope.launch {
+        activity.lifecycleScope.launch(AndroidUiDispatcher.Main) {
             snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > index }
             if (smoothScroll) {
                 listState.animateScrollToItem(index, -offsetPx)

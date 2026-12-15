@@ -54,13 +54,14 @@ fun ThreadMessageList(controller: ThreadMessagesController, modifier: Modifier =
     val textSize = remember(version) { with(density) { context.getTextSize().toSp() } }
     val hasMultipleSims = remember { context.getActiveSims().size > 1 }
     val items = controller.currentList
+    val keys = remember(items) { threadItemKeys(items) }
 
     LazyColumn(
         state = controller.listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 16.dp, bottom = 8.dp),
     ) {
-        itemsIndexed(items, key = { _, item -> itemKey(item) }) { index, item ->
+        itemsIndexed(items, key = { index, _ -> keys.getOrElse(index) { "i$index" } }) { index, item ->
             when (item) {
                 is Message -> MessageItem(
                     message = item,
@@ -76,14 +77,6 @@ fun ThreadMessageList(controller: ThreadMessagesController, modifier: Modifier =
             }
         }
     }
-}
-
-private fun itemKey(item: ThreadItem): Any = when (item) {
-    is Message -> "m${item.getStableId()}"
-    is ThreadDateTime -> "d${item.date}_${item.simID}"
-    is ThreadError -> "e${item.messageId}"
-    is ThreadSending -> "s${item.messageId}"
-    is ThreadReactions -> "r${item.messageKey}"
 }
 
 /** "Aujourd'hui · 09:12" in a pill, with the SIM drawing when the phone has several SIMs. */

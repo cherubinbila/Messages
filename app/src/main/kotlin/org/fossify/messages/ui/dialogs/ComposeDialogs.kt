@@ -1,6 +1,11 @@
 package org.fossify.messages.ui.dialogs
 
 import android.app.Activity
+import androidx.activity.ComponentActivity
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import android.view.ViewGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,6 +51,13 @@ private const val TEXT_MAX_LINES = 6
  */
 fun Activity.showComposeDialog(content: @Composable (dismiss: () -> Unit) -> Unit) {
     val root = findViewById<ViewGroup>(android.R.id.content) ?: return
+    // A screen that never set its own content has no owners for Compose yet: give it the activity's
+    val decor = window.decorView
+    if (this is ComponentActivity && decor.findViewTreeLifecycleOwner() == null) {
+        decor.setViewTreeLifecycleOwner(this)
+        decor.setViewTreeViewModelStoreOwner(this)
+        decor.setViewTreeSavedStateRegistryOwner(this)
+    }
     val host = ComposeView(this)
     val dismiss = { root.post { root.removeView(host) }; Unit }
     host.setContent { MessagesTheme { content(dismiss) } }

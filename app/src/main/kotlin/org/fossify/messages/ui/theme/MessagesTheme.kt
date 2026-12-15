@@ -8,6 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +23,7 @@ import org.fossify.messages.helpers.getSurfaceColor
 private const val DARK_LUMINANCE = 0.5f
 private const val MUTED_TEXT_ALPHA = 0.7f
 private const val OUTLINE_ALPHA = 0.25f
+private const val CONTAINER_ALPHA = 0.3f
 
 /**
  * The app's Material 3 theme, built from the colors chosen in "Customize colors" (which already
@@ -50,6 +52,8 @@ private fun Context.messagesColorScheme(): ColorScheme {
     val text = Color(getProperTextColor())
     val surface = Color(getSurfaceColor())
     val muted = text.copy(alpha = MUTED_TEXT_ALPHA)
+    // Material's own pink and purple tones never show: every soft container is the main color, lightly
+    val softPrimary = primary.copy(alpha = CONTAINER_ALPHA).compositeOver(background)
     val base = if (background.luminance() < DARK_LUMINANCE) darkColorScheme() else lightColorScheme()
     return base.copy(
         primary = primary,
@@ -58,6 +62,12 @@ private fun Context.messagesColorScheme(): ColorScheme {
         onPrimaryContainer = onPrimary,
         secondary = primary,
         onSecondary = onPrimary,
+        secondaryContainer = softPrimary,
+        onSecondaryContainer = text,
+        tertiary = primary,
+        onTertiary = onPrimary,
+        tertiaryContainer = softPrimary,
+        onTertiaryContainer = text,
         background = background,
         onBackground = text,
         surface = background,

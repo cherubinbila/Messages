@@ -1,5 +1,8 @@
 package org.fossify.messages.ui.thread
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,6 +48,7 @@ import org.fossify.messages.ui.Avatar
 private const val MIN_QUERY = 2
 private const val MAX_SUGGESTIONS = 5
 private const val MIN_NUMBER_LENGTH = 3
+private const val SUGGESTIONS_MAX_HEIGHT = 168
 
 /** Who takes part in the conversation, and the contacts that can be added, while the panel is open. */
 class ManagePeopleState {
@@ -90,23 +94,28 @@ fun ManagePeoplePanel(state: ManagePeopleState, actions: ManagePeopleActions, mo
     }
     Surface(color = MaterialTheme.colorScheme.background, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                state.participants.forEachIndexed { index, contact ->
-                    PersonChip(contact, removable = index > 0) { actions.onRemove(contact) }
+            // OK stays beside the people, so the keyboard and the suggestions never hide it
+            Row(verticalAlignment = Alignment.Top) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    state.participants.forEachIndexed { index, contact ->
+                        PersonChip(contact, removable = index > 0) { actions.onRemove(contact) }
+                    }
+                }
+                Button(onClick = actions.onConfirm, modifier = Modifier.padding(start = 8.dp)) {
+                    Text(stringResource(org.fossify.commons.R.string.ok))
                 }
             }
             NumberField(state, actions)
-            state.suggestions().forEach { contact ->
-                SuggestionRow(contact) {
-                    state.query = ""
-                    actions.onAddContact(contact)
+            Column(Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT.dp).verticalScroll(rememberScrollState())) {
+                state.suggestions().forEach { contact ->
+                    SuggestionRow(contact) {
+                        state.query = ""
+                        actions.onAddContact(contact)
+                    }
                 }
-            }
-            Button(onClick = actions.onConfirm, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
-                Text(stringResource(org.fossify.commons.R.string.ok))
             }
         }
     }
