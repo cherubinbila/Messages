@@ -9,8 +9,6 @@ import android.view.WindowManager
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import org.fossify.commons.extensions.baseConfig
-import org.fossify.commons.helpers.PROTECTION_PIN
 
 /**
  * Whether the app is locked. It starts locked whenever the lock is on, and locks again once it
@@ -25,7 +23,7 @@ object AppLock : DefaultLifecycleObserver {
 
     fun init(context: Context) {
         store = LockStore(context)
-        migrateFossifyLock(context)
+        FossifyLockMigration.migrate(context, store)
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
     }
 
@@ -54,7 +52,7 @@ object AppLock : DefaultLifecycleObserver {
         }
     }
 
-    /** True once after the old pattern lock was dropped, to tell the user. */
+    /** True once per start while the old pattern lock is kept until a new lock is chosen. */
     fun takePatternNotice(): Boolean {
         val wasLost = store.lostPatternLock
         if (wasLost) {
@@ -76,36 +74,5 @@ object AppLock : DefaultLifecycleObserver {
         if (backgroundSince != 0L && away >= store.relockAfterMs) {
             isUnlocked = false
         }
-    }
-
-    /**
-     * Carries over the lock of older versions, then turns theirs off for good: a code is kept and
-     * stored the new way at its first use; a fingerprint or pattern becomes the phone's own lock,
-     * or, on a phone without a screen lock, is dropped and the user told so once.
-     */
-    private fun migrateFossifyLock(context: Context) {
-        val old = context.baseConfig
-        if (!old.isAppPasswordProtectionOn) {
-            return
-        }
-        val wasPin = old.appProtectionType == PROTECTION_PIN && old.appPasswordHash.isNotEmpty()
-        when {
-            wasPin -> {
-                store.pinRecord = PinHasher.legacyRecord(old.appPasswordHash)
-                store.pinLength = 0
-                store.method = LockStore.METHOD_PIN
-                store.useBiometrics = false
-                store.isEnabled = true
-            }
-            isDeviceSecure(context) -> {
-                store.method = LockStore.METHOD_DEVICE
-                store.isEnabled = true
-            }
-            else -> store.lostPatternLock = true
-        }
-        store.hideInRecents = store.isEnabled
-        old.isAppPasswordProtectionOn = false
-        old.appPasswordHash = ""
-        old.passwordRetryCount = 0
     }
 }

@@ -437,7 +437,7 @@
     <string name="lock_use_fingerprint">Utiliser l’empreinte</string>
     <string name="lock_erase">Effacer</string>
     <string name="lock_no_device_lock">Ce téléphone n’a plus de verrouillage d’écran : le verrouillage de l’app a été désactivé</string>
-    <string name="lock_pattern_dropped">Le déverrouillage par schéma n’existe plus. Réactive le verrouillage dans Paramètres › Sécurité.</string>
+    <string name="lock_pattern_dropped">Ton verrouillage par schéma reste actif pour l’instant, mais il va disparaître : choisis un nouveau verrouillage dans Paramètres › Sécurité.</string>
     <string name="lock_needs_device_lock">Configure d’abord un verrouillage d’écran sur le téléphone, ou utilise un code de l’app</string>
     <string name="setting_title_lock_method">Méthode</string>
     <string name="lock_method_device">Verrou du téléphone</string>

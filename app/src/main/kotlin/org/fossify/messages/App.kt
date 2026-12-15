@@ -15,8 +15,9 @@ import org.fossify.messages.helpers.MessagingCache
 import org.fossify.messages.ui.AvatarCache
 
 class App : FossifyApp() {
-    // The app has its own lock (applock/AppLock.kt), not Fossify's
-    override val isAppLockFeatureAvailable = false
+    // The app has its own lock (applock/AppLock.kt); Fossify's stays only for an old pattern lock
+    // that could not be carried over, until a new lock is chosen
+    override val isAppLockFeatureAvailable = true
 
     override fun onCreate() {
         super.onCreate()

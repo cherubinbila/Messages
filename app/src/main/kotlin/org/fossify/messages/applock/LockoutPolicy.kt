@@ -1,33 +1,30 @@
 package org.fossify.messages.applock
 
+import android.content.Context
 import android.os.SystemClock
+import android.provider.Settings
 
 /**
  * How long one must wait after wrong codes: nothing for the first [FREE_ATTEMPTS], then a pause
  * after each series of [FREE_ATTEMPTS] more, starting at 30 seconds and doubling each time, up
- * to an hour. The pause is counted on the time since the phone started, which the user cannot
- * change; after a restart, on the wall clock, and moving the clock back starts it over.
+ * to an hour. The pause is counted only on the time since the phone started, which the user
+ * cannot change; the wall clock is never trusted. After a restart, the pause starts over whole.
  */
-class LockoutPolicy(private val store: LockStore) {
+class LockoutPolicy(private val context: Context, private val store: LockStore) {
 
     /** Milliseconds left before a code may be typed again; 0 when it may. */
     fun remainingMs(): Long {
         val pause = pauseMs(store.failedAttempts)
-        if (pause == 0L || store.pauseStartWallMs == 0L) {
+        if (pause == 0L || store.pauseStartElapsedMs == 0L) {
             return 0L
         }
         val elapsedNow = SystemClock.elapsedRealtime()
-        val wallNow = System.currentTimeMillis()
-        val spent = when {
-            elapsedNow >= store.pauseStartElapsedMs -> elapsedNow - store.pauseStartElapsedMs
-            wallNow >= store.pauseStartWallMs -> wallNow - store.pauseStartWallMs
-            else -> {
-                // The clock went back since the phone restarted: the pause starts over
-                startPause()
-                0L
-            }
+        if (store.pauseBootCount != bootCount() || elapsedNow < store.pauseStartElapsedMs) {
+            // The phone restarted since the pause began: it starts over
+            startPause()
+            return pause
         }
-        return (pause - spent).coerceAtLeast(0L)
+        return (pause - (elapsedNow - store.pauseStartElapsedMs)).coerceAtLeast(0L)
     }
 
     /** Counts a wrong code, and starts a pause when a series is complete. */
@@ -43,14 +40,15 @@ class LockoutPolicy(private val store: LockStore) {
 
     fun reset() {
         store.failedAttempts = 0
-        store.pauseStartWallMs = 0L
         store.pauseStartElapsedMs = 0L
     }
 
     private fun startPause() {
-        store.pauseStartWallMs = System.currentTimeMillis()
-        store.pauseStartElapsedMs = SystemClock.elapsedRealtime()
+        store.pauseStartElapsedMs = SystemClock.elapsedRealtime().coerceAtLeast(1L)
+        store.pauseBootCount = bootCount()
     }
+
+    private fun bootCount() = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
 
     companion object {
         const val FREE_ATTEMPTS = 3

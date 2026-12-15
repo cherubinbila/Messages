@@ -40,7 +40,8 @@ class LockActivity : AppCompatActivity() {
                 state.subtitle = getString(R.string.lock_hint_device)
             }
             else -> {
-                state.showBiometric = store.useBiometrics && BiometricGate.canUseFingerprint(this)
+                state.showBiometric = store.useBiometrics && BiometricGate.canUseFingerprint(this) &&
+                    BiometricKey.cipher() != null
                 pinPad.startChecking()
             }
         }
@@ -80,9 +81,18 @@ class LockActivity : AppCompatActivity() {
     private fun showDeviceLock() = gate.showDeviceLock(getString(R.string.lock_prompt_title))
 
     private fun showFingerprint() {
-        if (!pinPad.isPaused()) {
-            gate.showFingerprint(getString(R.string.lock_prompt_title), getString(R.string.lock_prompt_use_code))
+        if (pinPad.isPaused()) {
+            return
         }
+        val cipher = BiometricKey.cipher()
+        if (cipher == null) {
+            // A fingerprint or face was added since: only the code opens the app now
+            store.useBiometrics = false
+            state.showBiometric = false
+            pinPad.startChecking()
+            return
+        }
+        gate.showFingerprint(getString(R.string.lock_prompt_title), getString(R.string.lock_prompt_use_code), cipher)
     }
 
     private fun accept() {

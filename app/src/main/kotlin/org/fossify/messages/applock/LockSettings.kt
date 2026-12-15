@@ -17,6 +17,7 @@ import org.fossify.messages.ui.settings.SettingSegments
  * again, and hiding the app in recent apps. Turning the lock off, changing its method or its code
  * first asks for the current unlock. Built while [activity] is created, as it waits for results.
  */
+@Suppress("TooManyFunctions") // One page: each line, and the checks asked before changing it
 class LockSettings(private val activity: AppCompatActivity, private val refresh: () -> Unit) {
     private val store = LockStore(activity)
     private var afterVerify: (() -> Unit)? = null
@@ -52,8 +53,14 @@ class LockSettings(private val activity: AppCompatActivity, private val refresh:
         },
         R.id.settings_lock_biometrics_holder to {
             if (isPinOn() && BiometricGate.canUseFingerprint(activity)) {
-                activity.switch(R.id.settings_lock_biometrics_holder, store.useBiometrics, refresh) {
-                    store.useBiometrics = it
+                activity.switch(R.id.settings_lock_biometrics_holder, isBiometricsOn(), refresh) { on ->
+                    if (on) {
+                        // Asks for the code, so a finger added to the phone cannot let itself in
+                        whenVerified { store.useBiometrics = BiometricKey.create() }
+                    } else {
+                        store.useBiometrics = false
+                        BiometricKey.delete()
+                    }
                 }
             } else {
                 emptyList()
@@ -77,6 +84,14 @@ class LockSettings(private val activity: AppCompatActivity, private val refresh:
 
     private fun isPinOn() = store.isEnabled && store.method == LockStore.METHOD_PIN
 
+    private fun isBiometricsOn() = store.useBiometrics && BiometricKey.cipher() != null
+
+    /** A new code: the fingerprint shortcut gets a new key, bound to the fingerprints of today. */
+    private fun onNewPin() {
+        BiometricKey.delete()
+        store.useBiometrics = BiometricGate.canUseFingerprint(activity) && BiometricKey.create()
+    }
+
     /** With a screen lock on the phone, the phone's lock, checked once; otherwise a new app code. */
     private fun turnOn() {
         if (AppLock.isDeviceSecure(activity)) {
@@ -92,6 +107,7 @@ class LockSettings(private val activity: AppCompatActivity, private val refresh:
     }
 
     private fun enable() {
+        FossifyLockMigration.dropFossifyLock(activity)
         store.isEnabled = true
         store.hideInRecents = true
         AppLock.unlock()
@@ -101,6 +117,7 @@ class LockSettings(private val activity: AppCompatActivity, private val refresh:
     private fun turnOff() {
         store.isEnabled = false
         store.clearPin()
+        BiometricKey.delete()
         store.method = LockStore.METHOD_DEVICE
     }
 
@@ -130,6 +147,7 @@ class LockSettings(private val activity: AppCompatActivity, private val refresh:
             else -> whenVerified {
                 store.method = LockStore.METHOD_DEVICE
                 store.clearPin()
+                BiometricKey.delete()
             }
         }
     }
@@ -140,7 +158,10 @@ class LockSettings(private val activity: AppCompatActivity, private val refresh:
     }
 
     private fun askNewPin(onSaved: () -> Unit) {
-        afterNewPin = onSaved
+        afterNewPin = {
+            onNewPin()
+            onSaved()
+        }
         choosePin.launch(LockActivity.intent(activity, LockActivity.MODE_SET_PIN))
     }
 

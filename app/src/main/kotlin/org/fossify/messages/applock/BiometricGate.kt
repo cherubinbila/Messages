@@ -19,11 +19,18 @@ class BiometricGate(
     private val onSuccess: () -> Unit,
     private val onNoDeviceLock: () -> Unit,
 ) {
+    private var expectsKey = false
+
     private val prompt = BiometricPrompt(
         activity,
         ContextCompat.getMainExecutor(activity),
         object : BiometricPrompt.AuthenticationCallback() {
-            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onSuccess()
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                // A fingerprint standing in for the code counts only if it unlocked the key
+                if (!expectsKey || BiometricKey.confirm(result.cryptoObject?.cipher)) {
+                    onSuccess()
+                }
+            }
 
             override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                 if (errorCode == BiometricPrompt.ERROR_NO_DEVICE_CREDENTIAL) {
@@ -39,17 +46,22 @@ class BiometricGate(
             .setTitle(title)
             .setAllowedAuthenticators(DEVICE_AUTHENTICATORS)
             .build()
+        expectsKey = false
         prompt.authenticate(info)
     }
 
-    /** Asks for a fingerprint or face, with a button back to the app's code. */
-    fun showFingerprint(title: String, useCodeText: String) {
+    /**
+     * Asks for a fingerprint or face, with a button back to the app's code, through [BiometricKey]'s
+     * [cipher]: added fingerprints are refused.
+     */
+    fun showFingerprint(title: String, useCodeText: String, cipher: javax.crypto.Cipher) {
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
             .setNegativeButtonText(useCodeText)
             .setAllowedAuthenticators(BIOMETRIC_STRONG)
             .build()
-        prompt.authenticate(info)
+        expectsKey = true
+        prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
     }
 
     companion object {

@@ -49,14 +49,15 @@ class LockStore(context: Context) {
         get() = prefs.getInt(FAILED_ATTEMPTS, 0)
         set(value) = prefs.edit(commit = true) { putInt(FAILED_ATTEMPTS, value) }
 
-    /** When the current pause began, by the wall clock and by the time since the phone started. */
-    var pauseStartWallMs: Long
-        get() = prefs.getLong(PAUSE_START_WALL, 0L)
-        set(value) = prefs.edit(commit = true) { putLong(PAUSE_START_WALL, value) }
-
+    /** When the current pause began, in time since the phone started; 0 without a pause. */
     var pauseStartElapsedMs: Long
         get() = prefs.getLong(PAUSE_START_ELAPSED, 0L)
         set(value) = prefs.edit(commit = true) { putLong(PAUSE_START_ELAPSED, value) }
+
+    /** Which start of the phone the pause began in, so a restart is noticed. */
+    var pauseBootCount: Int
+        get() = prefs.getInt(PAUSE_BOOT_COUNT, -1)
+        set(value) = prefs.edit(commit = true) { putInt(PAUSE_BOOT_COUNT, value) }
 
     /** Set when the old pattern lock could not be carried over, to tell the user once. */
     var lostPatternLock: Boolean
@@ -68,7 +69,7 @@ class LockStore(context: Context) {
         remove(PIN_RECORD)
         remove(PIN_LENGTH)
         remove(FAILED_ATTEMPTS)
-        remove(PAUSE_START_WALL)
+        remove(PAUSE_BOOT_COUNT)
         remove(PAUSE_START_ELAPSED)
     }
 
@@ -86,7 +87,7 @@ class LockStore(context: Context) {
         private const val RELOCK_AFTER = "relock_after_ms"
         private const val HIDE_IN_RECENTS = "hide_in_recents"
         private const val FAILED_ATTEMPTS = "failed_attempts"
-        private const val PAUSE_START_WALL = "pause_start_wall"
+        private const val PAUSE_BOOT_COUNT = "pause_boot_count"
         private const val PAUSE_START_ELAPSED = "pause_start_elapsed"
         private const val LOST_PATTERN_LOCK = "lost_pattern_lock"
     }

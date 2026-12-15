@@ -455,7 +455,7 @@
     <string name="lock_use_fingerprint">Use fingerprint</string>
     <string name="lock_erase">Erase</string>
     <string name="lock_no_device_lock">This phone no longer has a screen lock, so the app lock was turned off</string>
-    <string name="lock_pattern_dropped">Unlocking with a pattern no longer exists. Turn the lock back on in Settings › Security.</string>
+    <string name="lock_pattern_dropped">Your pattern lock stays on for now but will go away: choose a new lock in Settings › Security.</string>
     <string name="lock_needs_device_lock">Set up a screen lock on the phone first, or use an app code</string>
     <string name="setting_title_lock_method">Method</string>
     <string name="lock_method_device">Phone lock</string>

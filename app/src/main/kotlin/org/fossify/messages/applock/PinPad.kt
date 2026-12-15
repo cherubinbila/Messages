@@ -25,7 +25,7 @@ class PinPad(
     private val idleTitle: String,
     private val onAccepted: () -> Unit,
 ) {
-    private val policy = LockoutPolicy(store)
+    private val policy = LockoutPolicy(activity, store)
     private var isChoosing = false
     private var firstChoice: String? = null
     private var isBusy = false
