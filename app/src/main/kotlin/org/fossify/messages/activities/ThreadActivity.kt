@@ -1,5 +1,8 @@
 package org.fossify.messages.activities
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlarmManager
@@ -239,6 +242,7 @@ import org.fossify.messages.ui.thread.ThreadComposerActions
 import org.fossify.messages.ui.thread.ThreadComposerState
 import org.fossify.messages.ui.thread.ThreadMessagesController
 import org.fossify.messages.ui.thread.ThreadSearchTopBar
+import org.fossify.messages.ui.thread.ThreadSelectionTopBar
 import org.fossify.messages.ui.thread.ThreadTopBar
 import org.fossify.messages.ui.thread.ThreadTopBarState
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
@@ -258,6 +262,8 @@ class ThreadActivity : SimpleActivity() {
     private var isSendButtonMic = false
     private val threadHeader by lazy { ThreadTopBarState(this) }
     private val composer by lazy { ThreadComposerState(this) }
+    // The messages' controller, once made, for the top bar to follow its selection
+    private var shownController by mutableStateOf<ThreadMessagesController?>(null)
     private val peoplePanel = ManagePeopleState()
     private val scrollDown = ScrollDownState()
     private val composerAttachments by lazy {
@@ -456,6 +462,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
     override fun onBackPressedCompat(): Boolean {
+        val selecting = messagesController?.takeIf { it.isSelecting() }
+        if (selecting != null) {
+            selecting.clearSelection()
+            return true
+        }
         if (searchBar.isOpen) {
             searchBar.close()
             return true
@@ -597,6 +608,11 @@ class ThreadActivity : SimpleActivity() {
             MessagesTheme(threadHeader.styleVersion) {
                 if (searchBar.isOpen) {
                     ThreadSearchTopBar(searchBar)
+                    return@MessagesTheme
+                }
+                val selecting = shownController?.takeIf { it.isSelecting() }
+                if (selecting != null) {
+                    ThreadSelectionTopBar(selecting)
                     return@MessagesTheme
                 }
                 ThreadTopBar(
@@ -871,6 +887,7 @@ class ThreadActivity : SimpleActivity() {
             },
         ).also {
             messagesController = it
+            shownController = it
             it.attach(binding.threadMessagesList)
         }
     }

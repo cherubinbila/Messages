@@ -2,7 +2,8 @@ package org.fossify.messages.ui.thread
 
 import android.view.Menu
 import android.view.MenuItem
-import androidx.appcompat.view.ActionMode
+import android.view.View
+import android.widget.PopupMenu
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -27,7 +28,7 @@ import org.fossify.messages.ui.theme.MessagesTheme
 /**
  * Drives the Compose list of a conversation's messages ([ThreadMessageList]) with the calls the
  * conversation screen made to its former RecyclerView adapter: new items, scrolling, the search
- * highlight, and the selection with its action bar.
+ * highlight, and the selection with its selection bar (ThreadSelectionTopBar).
  */
 @Suppress("TooManyFunctions") // stands in for the whole API of the former RecyclerView adapter
 class ThreadMessagesController(
@@ -53,7 +54,15 @@ class ThreadMessagesController(
     val searchHighlight = SearchHighlight()
 
     private val selectionActions = ThreadSelectionActions(activity, isRecycleBin, deleteMessages)
-    private var actionMode: ActionMode? = null
+
+    /** The selection's actions, R.menu.cab_thread, shown or hidden for what is selected. */
+    val selectionMenu: Menu = PopupMenu(activity, View(activity)).menu.also {
+        activity.menuInflater.inflate(R.menu.cab_thread, it)
+    }
+
+    /** Bumped when the selection's actions change, so the selection bar follows. */
+    var selectionMenuVersion by mutableIntStateOf(0)
+        private set
 
     fun attach(view: ComposeView) {
         view.setContent {
@@ -162,47 +171,29 @@ class ThreadMessagesController(
         updateActionMode()
     }
 
-    fun finishActMode() {
-        actionMode?.finish()
+    fun finishActMode() = clearSelection()
+
+    fun clearSelection() {
+        selectedKeys = emptySet()
+    }
+
+    /** One of the selection bar's actions: select everything, or act on the selection and end it. */
+    fun onSelectionItem(item: MenuItem) {
+        if (item.itemId == R.id.cab_select_all) {
+            selectedKeys = currentList.filterIsInstance<Message>().mapTo(HashSet()) { it.getSelectionKey() }
+            updateActionMode()
+        } else if (selectionActions.perform(item.itemId, selectedMessages())) {
+            clearSelection()
+        }
     }
 
     private fun selectedMessages() =
         currentList.filterIsInstance<Message>().filter { it.getSelectionKey() in selectedKeys }
 
     private fun updateActionMode() {
-        if (selectedKeys.isEmpty()) {
-            actionMode?.finish()
-            return
-        }
-        val mode = actionMode ?: activity.startSupportActionMode(actionModeCallback).also { actionMode = it }
-        mode?.title = selectedKeys.size.toString()
-        mode?.invalidate()
-    }
-
-    private val actionModeCallback = object : ActionMode.Callback {
-        override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-            mode.menuInflater.inflate(R.menu.cab_thread, menu)
-            return true
-        }
-
-        override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
-            selectionActions.prepare(menu, selectedMessages())
-            return true
-        }
-
-        override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
-            if (item.itemId == R.id.cab_select_all) {
-                selectedKeys = currentList.filterIsInstance<Message>().mapTo(HashSet()) { it.getSelectionKey() }
-                updateActionMode()
-            } else if (selectionActions.perform(item.itemId, selectedMessages())) {
-                mode.finish()
-            }
-            return true
-        }
-
-        override fun onDestroyActionMode(mode: ActionMode) {
-            actionMode = null
-            selectedKeys = emptySet()
+        if (selectedKeys.isNotEmpty()) {
+            selectionActions.prepare(selectionMenu, selectedMessages())
+            selectionMenuVersion++
         }
     }
 }
