@@ -42,7 +42,9 @@ class StarredMessagesActivity : SimpleActivity() {
     private fun loadStarredMessages() {
         ensureBackgroundThread {
             forgetDeletedStarredMessages()
-            val messages = getStarredMessages()
+            // From a conversation's details, only that conversation's favorites
+            val threadId = intent.getLongExtra(THREAD_ID, 0L)
+            val messages = getStarredMessages().filter { threadId == 0L || it.threadId == threadId }
             runOnUiThread { starredMessages = messages }
         }
     }

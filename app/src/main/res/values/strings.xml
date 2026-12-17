@@ -465,4 +465,41 @@
     <string name="color_saturation">Saturation</string>
     <string name="color_brightness">Brightness</string>
     <string name="theme_icon_and_font">Icon and font</string>
+    <!-- Conversation details -->
+    <string name="details_call">Call</string>
+    <string name="details_contact">Contact</string>
+    <string name="details_search">Search</string>
+    <string name="details_mute">Mute</string>
+    <string name="details_unmute">Unmute</string>
+    <string name="details_add">Add</string>
+    <string name="details_rename">Rename</string>
+    <string name="details_media">Photos, videos and files</string>
+    <string name="details_see_all">See all</string>
+    <string name="details_no_media">No photos or files yet</string>
+    <plurals name="details_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="details_links">
+        <item quantity="one">%d link</item>
+        <item quantity="other">%d links</item>
+    </plurals>
+    <plurals name="details_contacts">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
+    <plurals name="details_participants">
+        <item quantity="one">%d participant</item>
+        <item quantity="other">%d participants</item>
+    </plurals>
+    <string name="details_group_mms">Group MMS</string>
+    <string name="details_scheduled">Scheduled messages</string>
+    <string name="details_notifications_default">Default</string>
+    <string name="details_notifications_custom">Custom</string>
+    <string name="details_notifications_custom_hint">Own sound and vibration</string>
+    <string name="details_block">Block this number</string>
+    <string name="details_delete">Delete the conversation</string>
+    <string name="media_photos_videos">Photos and videos</string>
+    <string name="media_files">Files</string>
+    <string name="media_links">Links</string>
 </resources>

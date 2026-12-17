@@ -32,6 +32,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MenuItem
+import androidx.activity.result.contract.ActivityResultContracts
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -154,7 +155,6 @@ import org.fossify.messages.extensions.getThreadTitle
 import org.fossify.messages.extensions.indexOfFirstOrNull
 import org.fossify.messages.extensions.isGifMimeType
 import org.fossify.messages.extensions.isImageMimeType
-import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.markMessageRead
 import org.fossify.messages.extensions.markThreadMessagesRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
@@ -262,6 +262,9 @@ class ThreadActivity : SimpleActivity() {
     private var isSendButtonMic = false
     private val threadHeader by lazy { ThreadTopBarState(this) }
     private val composer by lazy { ThreadComposerState(this) }
+    private val detailsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        runDetailsAction(it.data?.getStringExtra(ConversationDetailsActivity.EXTRA_ACTION))
+    }
     // The messages' controller, once made, for the top bar to follow its selection
     private var shownController by mutableStateOf<ThreadMessagesController?>(null)
     private val peoplePanel = ManagePeopleState()
@@ -356,6 +359,10 @@ class ThreadActivity : SimpleActivity() {
         )
         setupMessagingEdgeToEdge()
         setupMaterialScrollListener(null, binding.threadAppbar)
+        // Opened from a conversation's details in the list, to search or add people right away
+        intent.getStringExtra(ConversationDetailsActivity.EXTRA_ACTION)?.let { action ->
+            binding.root.post { runDetailsAction(action) }
+        }
 
         val extras = intent.extras
         if (extras == null) {
@@ -662,7 +669,7 @@ class ThreadActivity : SimpleActivity() {
             R.id.archive -> archiveConversation()
             R.id.unarchive -> unarchiveConversation()
             R.id.rename_conversation -> renameConversation()
-            R.id.conversation_details -> launchConversationDetails(threadId)
+            R.id.conversation_details -> openDetails()
             R.id.add_number_to_contact -> addNumberToContact()
             R.id.copy_number -> copyNumberToClipboard()
             R.id.dial_number -> dialNumber()
@@ -1530,6 +1537,21 @@ class ThreadActivity : SimpleActivity() {
         }
 
         return userPreferredSimIdx ?: senderPreferredSimIdx ?: systemPreferredSimIdx ?: 0
+    }
+
+    /** Opens the details, which may come back asking to search, to add people or to close. */
+    private fun openDetails() {
+        detailsLauncher.launch(
+            Intent(this, ConversationDetailsActivity::class.java).putExtra(THREAD_ID, threadId)
+        )
+    }
+
+    private fun runDetailsAction(action: String?) {
+        when (action) {
+            ConversationDetailsActivity.ACTION_SEARCH -> searchBar.open()
+            ConversationDetailsActivity.ACTION_ADD_PEOPLE -> if (!peoplePanel.isOpen) managePeople()
+            ConversationDetailsActivity.ACTION_CLOSE -> finish()
+        }
     }
 
     private fun blockNumber() {

@@ -140,7 +140,7 @@ private fun MediaThumbnail(attachment: AttachmentSelection, actions: ComposerAtt
 
 /** The picture at [uri], cut square; [onFail] when it cannot be read. */
 @Composable
-private fun rememberThumbnail(uri: Uri, sizePx: Int, enabled: Boolean, onFail: () -> Unit): ImageBitmap? {
+internal fun rememberThumbnail(uri: Uri, sizePx: Int, enabled: Boolean, onFail: () -> Unit): ImageBitmap? {
     val context = LocalContext.current
     val key = "thumb|$uri|$sizePx"
     val currentOnFail by rememberUpdatedState(onFail)

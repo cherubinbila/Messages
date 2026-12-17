@@ -447,4 +447,45 @@
     <string name="color_saturation">Saturation</string>
     <string name="color_brightness">Luminosité</string>
     <string name="theme_icon_and_font">Icône et police</string>
+    <!-- Détails de la conversation -->
+    <string name="details_call">Appeler</string>
+    <string name="details_contact">Contact</string>
+    <string name="details_search">Rechercher</string>
+    <string name="details_mute">Sourdine</string>
+    <string name="details_unmute">Réactiver</string>
+    <string name="details_add">Ajouter</string>
+    <string name="details_rename">Renommer</string>
+    <string name="details_media">Photos, vidéos et fichiers</string>
+    <string name="details_see_all">Tout voir</string>
+    <string name="details_no_media">Aucune photo ni fichier pour l’instant</string>
+    <plurals name="details_files">
+        <item quantity="one">%d fichier</item>
+        <item quantity="many">%d fichiers</item>
+        <item quantity="other">%d fichiers</item>
+    </plurals>
+    <plurals name="details_links">
+        <item quantity="one">%d lien</item>
+        <item quantity="many">%d liens</item>
+        <item quantity="other">%d liens</item>
+    </plurals>
+    <plurals name="details_contacts">
+        <item quantity="one">%d contact</item>
+        <item quantity="many">%d contacts</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
+    <plurals name="details_participants">
+        <item quantity="one">%d participant</item>
+        <item quantity="many">%d participants</item>
+        <item quantity="other">%d participants</item>
+    </plurals>
+    <string name="details_group_mms">MMS de groupe</string>
+    <string name="details_scheduled">Messages programmés</string>
+    <string name="details_notifications_default">Par défaut</string>
+    <string name="details_notifications_custom">Personnalisées</string>
+    <string name="details_notifications_custom_hint">Son et vibration propres</string>
+    <string name="details_block">Bloquer ce numéro</string>
+    <string name="details_delete">Supprimer la conversation</string>
+    <string name="media_photos_videos">Photos et vidéos</string>
+    <string name="media_files">Fichiers</string>
+    <string name="media_links">Liens</string>
 </resources>
