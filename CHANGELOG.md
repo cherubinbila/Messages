@@ -5,12 +5,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.14.0] - 2026-12-17
 ### Added
 - Star messages to find them again in the new "Starred messages" screen of the main menu; a ★ marks them in the conversation
 - Record voice messages right in the app: "Record audio" now opens a recorder that stays under the MMS size limit, and the recording can be played back before sending
 - Save SMS (on by default): the few characters that cut an SMS from 160 to 70 characters, such as ’, « », œ, ê, ç or the special spaces keyboards add before "?", are replaced when that makes the message fit in fewer SMS; é, è, à and ù are kept
 - Undo sending: after "Send", a bar counts down for 5 seconds with an "Undo" button that puts the message back in the input; the delay can be set to 3 or 10 seconds or turned off in the settings, and leaving the conversation sends at once
 - Take back a reaction you sent: the reaction picker highlights yours, and tapping it again or "Remove my reaction" sends the removal
+- Settings home with categories as cards, each setting with a short name and a plain explanation, and a search over every setting
+- "Colors and theme": a live preview of the bubbles, Light, Dark, Black and System themes, the main color from swatches or any color, the wallpaper's colors on Android 12 and later, custom text and page colors, the app icon's color and the font, all applied at once
+- Lock the app with the phone's own lock (fingerprint, face or the phone's code) or with a code of its own (4 to 8 digits) with the fingerprint as a shortcut; a delay before locking again; hide the app in recent apps and screenshots
+- Quick replies can be dragged by their handle to change their order
+- Search results are sorted newest first
+- Conversation details redrawn: the SIM and operator under the name, quick actions (call, contact, search, mute; add and rename for a group), the photos, videos, files, contacts and links exchanged with a gallery, the conversation's favorites and scheduled messages, and block or delete apart in red
+
+### Changed
+- The whole interface is redrawn with Material 3: conversation list with pinned and recent sections, round search and an extended "New message" button; conversation with grouped bubbles, the time and ticks inside the bubble, dates in pills, a rounded message bar and the SIM with its operator at the top; every other screen and dialog in the same style, in light and dark themes
+- Attachments show as rounded cards (files, contacts with their photo, voice messages with a play button and a position to drag), and the attachment panel as soft tiles
+- The pattern lock is gone; an older code lock keeps working, a pattern becomes the phone's lock
+
+### Security
+- The app's code is stored as a salted PBKDF2 digest instead of SHA-1, compared in constant time; wrong codes lead to pauses that double (from 30 seconds up to an hour), kept across restarts and clock changes
+- The fingerprint shortcut stops working when a fingerprint or face is added to the phone, until the code is typed
+- The lock's data is left out of Android backups and device transfers
+- A font file's name can no longer point outside the app's fonts folder
+
+### Fixed
+- Contact photo shown again on contact cards received in a message
+- The last message no longer hides under the message bar
+- Duplicate suggestions in "New conversation" for people with several numbers
 
 ## [1.13.0] - 2026-12-14
 ### Added
@@ -401,7 +425,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#927]: https://github.com/FossifyOrg/Messages/issues/927
 [#967]: https://github.com/FossifyOrg/Messages/issues/967
 
-[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.13.0...HEAD
+[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.14.0...HEAD
+[1.14.0]: https://github.com/cherubinbila/Messages/compare/1.13.0...1.14.0
 [1.13.0]: https://github.com/cherubinbila/Messages/compare/1.12.0...1.13.0
 [1.12.0]: https://github.com/cherubinbila/Messages/compare/1.11.0...1.12.0
 [1.11.0]: https://github.com/cherubinbila/Messages/compare/1.10.3...1.11.0
