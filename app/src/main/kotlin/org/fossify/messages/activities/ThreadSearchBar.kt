@@ -37,6 +37,10 @@ class ThreadSearchBar(
         private set
     var canGoOlder by mutableStateOf(false)
         private set
+
+    /** Whether the last search found something, so the bar shows where we are and the arrows. */
+    var hasHits by mutableStateOf(false)
+        private set
     var canGoNewer by mutableStateOf(false)
         private set
 
@@ -117,6 +121,7 @@ class ThreadSearchBar(
             hits.isEmpty() -> activity.getString(R.string.no_search_results)
             else -> activity.getString(R.string.search_result_position, position + 1, hits.size)
         }
+        hasHits = hits.isNotEmpty()
         canGoOlder = position + 1 < hits.size
         canGoNewer = position > 0
         onHighlightChanged(highlightedQuery, hits.getOrNull(position))

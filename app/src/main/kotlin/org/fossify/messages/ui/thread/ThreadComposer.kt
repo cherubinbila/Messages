@@ -1,5 +1,6 @@
 package org.fossify.messages.ui.thread
 
+import androidx.compose.material.icons.outlined.SentimentSatisfiedAlt
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -56,7 +57,7 @@ private val BUTTON_SIZE = 48.dp
  */
 @Composable
 fun ThreadComposer(state: ThreadComposerState, actions: ThreadComposerActions, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 10.dp)) {
         state.replyTitle?.let { title ->
             InfoBar(onClose = actions.onCancelReply, closeLabel = stringResource(R.string.cancel_reply)) {
                 Icon(Icons.AutoMirrored.Filled.Reply, null, Modifier.padding(horizontal = 12.dp))
@@ -147,15 +148,11 @@ private fun InputRow(state: ThreadComposerState, actions: ThreadComposerActions)
                     }
                 }
                 IconButton(onClick = actions.onQuickReplies) {
-                    Icon(
-                        painterResource(R.drawable.ic_quick_reply_vector),
-                        stringResource(R.string.quick_replies),
-                        Modifier.size(22.dp),
-                    )
+                    Icon(Icons.Outlined.SentimentSatisfiedAlt, stringResource(R.string.quick_replies))
                 }
             }
         }
-        Spacer(Modifier.width(6.dp))
+        Spacer(Modifier.width(8.dp))
         SendButton(state, actions)
     }
 }

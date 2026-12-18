@@ -1,5 +1,7 @@
 package org.fossify.messages.ui.details
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -140,20 +142,35 @@ private fun Header(header: DetailsHeader, actions: DetailsActions) {
                 Icon(Icons.Outlined.Edit, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        SubtitleRow(header)
+        SubtitleRow(header, actions::onCopyNumber)
     }
 }
 
 /** The number or the group's size, then the SIM with its operator, in a small pill. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SubtitleRow(header: DetailsHeader) {
+private fun SubtitleRow(header: DetailsHeader, onCopyNumber: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.padding(top = 4.dp),
     ) {
         header.subtitle?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // A long press on the number copies it
+            val copyLabel = stringResource(org.fossify.commons.R.string.copy_number_to_clipboard)
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .combinedClickable(
+                        onClick = {},
+                        onLongClick = if (header.isGroup) null else onCopyNumber,
+                        onLongClickLabel = copyLabel,
+                    )
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+            )
         }
         val sim = header.simNumber
         if (sim != null || header.operator != null) {

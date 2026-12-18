@@ -448,9 +448,10 @@ class ThreadActivity : SimpleActivity() {
             markThreadMessagesRead(threadId)
         }
 
-        val bottomBarColor = getBottomBarColor()
-        binding.messageHolder.root.setBackgroundColor(bottomBarColor)
-        binding.shortCodeHolder.setBackgroundColor(bottomBarColor)
+        // The message bar sits on the page itself, as in the mockup: no band of another tone
+        val pageColor = getProperBackgroundColor()
+        binding.messageHolder.root.setBackgroundColor(pageColor)
+        binding.shortCodeHolder.setBackgroundColor(pageColor)
     }
 
     override fun onPause() {
@@ -2681,12 +2682,6 @@ class ThreadActivity : SimpleActivity() {
             }
         }
         composer.isPickerOpen = false
-    }
-
-    private fun getBottomBarColor() = if (isDynamicTheme()) {
-        resources.getColor(org.fossify.commons.R.color.you_bottom_bar_color)
-    } else {
-        getBottomNavigationBackgroundColor()
     }
 
     fun setupMessagingEdgeToEdge() {

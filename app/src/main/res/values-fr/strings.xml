@@ -488,4 +488,5 @@
     <string name="media_photos_videos">Photos et vidéos</string>
     <string name="media_files">Fichiers</string>
     <string name="media_links">Liens</string>
+    <string name="clear_search_text">Effacer la recherche</string>
 </resources>

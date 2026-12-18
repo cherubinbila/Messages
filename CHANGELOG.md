@@ -19,9 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Quick replies can be dragged by their handle to change their order
 - Search results are sorted newest first
 - Conversation details redrawn: the SIM and operator under the name, quick actions (call, contact, search, mute; add and rename for a group), the photos, videos, files, contacts and links exchanged with a gallery, the conversation's favorites and scheduled messages, and block or delete apart in red
+- Long-press the number in the conversation details to copy it
 
 ### Changed
-- The whole interface is redrawn with Material 3: conversation list with pinned and recent sections, round search and an extended "New message" button; conversation with grouped bubbles, the time and ticks inside the bubble, dates in pills, a rounded message bar and the SIM with its operator at the top; every other screen and dialog in the same style, in light and dark themes
+- The whole interface is redrawn with Material 3: conversation list with pinned and recent sections, round search and an extended "New message" button; conversation with grouped bubbles, the time and ticks inside the bubble, dates in pills, a rounded message bar on the page's own background and the SIM with its operator at the top; search in a conversation as one pill with the match count, the arrows, and in red when nothing is found; every other screen and dialog in the same style, in light and dark themes
 - Attachments show as rounded cards (files, contacts with their photo, voice messages with a play button and a position to drag), and the attachment panel as soft tiles
 - The pattern lock is gone; an older code lock keeps working, a pattern becomes the phone's lock
 
