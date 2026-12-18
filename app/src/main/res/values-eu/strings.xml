@@ -16,7 +16,6 @@
     <string name="sending">Bidaltzen…</string>
     <string name="pin_conversation">Finkatu goian</string>
     <string name="unpin_conversation">Askatu aingura</string>
-    <string name="show_character_counter">Erakutsi karaktere-kontagailua mezuak idaztean</string>
     <string name="forward_message">Birbidali</string>
     <string name="compress_error">Ezin da irudia konprimitu hautatutako tamainara</string>
     <string name="duplicate_item_warning">Bikoiztutako elementuak ez dira gehitu</string>
@@ -31,7 +30,6 @@
     <string name="conversation_name">Elkarrizketaren izena</string>
     <string name="conversation_details">Elkarrizketaren xehetasunak</string>
     <string name="rename_conversation">Berrizendatu elkarrizketa</string>
-    <string name="rename_conversation_warning">Zuk bakarrik ikus dezakezu elkarrizketa-izen hau</string>
     <string name="scheduled_message">Programatutako mezua</string>
     <string name="schedule_message">Programatu mezua</string>
     <string name="schedule_send">Programatu bidalketa</string>
@@ -59,7 +57,6 @@
     <string name="no_archived_conversations">Ez da aurkitu gordetako elkarrizketarik</string>
     <string name="archive_emptied_successfully">Artxiboa behar bezala hustu da</string>
     <string name="empty_archive_confirmation">Ziur zaude artxiboa hustu nahi duzula? Gordetako elkarrizketa guztiak galduko dira betiko.</string>
-    <string name="keep_conversations_archived">Mantendu elkarrizketak artxibatuta</string>
     <string name="restore">Leheneratu</string>
     <string name="restore_all_messages">Leheneratu mezu guztiak</string>
     <string name="empty_recycle_bin_messages_confirmation">Ziur zaude zakarrontzia hustu nahi duzula? Mezuak betiko galduko dira.</string>
@@ -81,17 +78,9 @@
     <string name="manage_blocked_keywords">Kudeatu blokeatutako hitz gakoak</string>
     <string name="not_blocking_keywords">Ez zara hitz gakorik blokeatzen ari. Hitz gakoak hemen gehitu ditzakezu agertzen diren mezu guztiak blokeatzeko.</string>
     <string name="add_a_blocked_keyword">Gehitu blokeatzeko hitz gakoa</string>
-    <string name="lock_screen_visibility">Blokeoko pantailaren jakinarazpenen ikusgarritasuna</string>
     <string name="sender_and_message">Bidaltzailea eta mezua</string>
     <string name="sender_only">Bidaltzailea bakarrik</string>
-    <string name="enable_delivery_reports">Gaitu entrega-txostenak</string>
-    <string name="use_simple_characters">Kendu azentu-markak eta diakritikoak mezuak bidaltzean</string>
-    <string name="send_on_enter">Bidali mezua Sartu sakatzean</string>
-    <string name="mms_file_size_limit">Aldatu bidalitako MMS irudien tamaina</string>
     <string name="mms_file_size_limit_none">Mugarik gabe</string>
-    <string name="outgoing_messages">Irteerako mezuak</string>
-    <string name="group_message_mms">Bidali taldeko mezuak MMS gisa</string>
-    <string name="send_long_message_mms">Bidali mezu luzeak MMS gisa</string>
     <string name="messages">Mezuak</string>
     <string name="keywords">Gako hitzak</string>
     <string name="export_messages">Esportatu mezuak</string>

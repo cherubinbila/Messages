@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Tidak ada percakapan tersimpan yang ditemukan</string>
     <string name="start_conversation">Mulailah percakapan</string>
     <string name="reply">Balas</string>
-    <string name="show_character_counter">Tunjukkan penghitung karakter saat menulis pesan</string>
     <string name="loading_messages">Memuat pesan…</string>
     <string name="no_reply_support">Pengirim tidak mendukung balasan</string>
     <string name="draft">Draf</string>
@@ -28,7 +27,6 @@
     <string name="conversation_name">Nama percakapan</string>
     <string name="conversation_details">Detail percakapan</string>
     <string name="rename_conversation">Ubah nama percakapan</string>
-    <string name="rename_conversation_warning">Hanya Anda yang dapat melihat nama percakapan ini</string>
     <string name="scheduled_message">Pesan terjadwal</string>
     <string name="schedule_message">Jadwalkan pesan</string>
     <string name="schedule_send">Jadwalkan pengiriman</string>
@@ -47,17 +45,9 @@
     <plurals name="delete_messages">
         <item quantity="other">%d pesan</item>
     </plurals>
-    <string name="lock_screen_visibility">Keterlihatan notifikasi layar kunci</string>
     <string name="sender_and_message">Pengirim dan pesan</string>
     <string name="sender_only">Hanya pengirim</string>
-    <string name="enable_delivery_reports">Aktifkan laporan pengiriman</string>
-    <string name="use_simple_characters">Hapus aksen dan diakritik ketika mengirim pesan</string>
-    <string name="send_on_enter">Kirim pesan saat menekan Enter</string>
-    <string name="mms_file_size_limit">Ubah ukuran gambar MMS yang dikirim</string>
     <string name="mms_file_size_limit_none">Tanpa batasan</string>
-    <string name="outgoing_messages">Pesan keluar</string>
-    <string name="group_message_mms">Kirim pesan grup sebagai MMS</string>
-    <string name="send_long_message_mms">Kirim pesan panjang sebagai MMS</string>
     <string name="export_mms">Ekspor MMS</string>
     <string name="import_mms">Impor MMS</string>
     <string name="no_option_selected">Anda harus memilih setidaknya satu item</string>
@@ -113,7 +103,6 @@
     <string name="export_blocked_keywords">Ekspor kata kunci yang diblokir</string>
     <string name="import_blocked_keywords">Impor kata kunci yang diblokir</string>
     <string name="keywords">Kata kunci</string>
-    <string name="keep_conversations_archived">Pertahankan percakapan yang diarsipkan</string>
     <string name="faq_4_title">Mengapa balasan pesan grup saya muncul sebagai teks individual ke penerima?</string>
     <string name="faq_4_text">Anda perlu mengaktifkan \"Kirim pesan grup sebagai MMS\" di pengaturan aplikasi. Ini akan memastikan bahwa pesan grup dikirim sebagai MMS yang tepat, memungkinkan semua peserta melihat balasan satu sama lain.</string>
 </resources>

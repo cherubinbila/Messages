@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The message being typed, inside the input pill of ThreadComposer -->
+<org.fossify.commons.views.MyEditText xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/thread_type_message"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@android:color/transparent"
+    android:gravity="center_vertical"
+    android:hint="@string/type_a_message"
+    android:inputType="textCapSentences|textMultiLine"
+    android:maxLines="8"
+    android:minHeight="@dimen/send_button_size"
+    android:paddingVertical="@dimen/medium_margin" />

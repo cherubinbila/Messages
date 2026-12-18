@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Ingen lagrede konversasjoner er funnet</string>
     <string name="start_conversation">Start en konversasjon</string>
     <string name="reply">Svar</string>
-    <string name="show_character_counter">Vis en tegnteller ved skriving av meldinger</string>
     <string name="loading_messages">Laster inn meldinger …</string>
     <string name="no_reply_support">Avsender støtter ikke svar</string>
     <string name="draft">Kladd</string>
@@ -30,7 +29,6 @@
     <string name="conversation_name">Konversasjonsnavn</string>
     <string name="conversation_details">Konversasjonsdetaljer</string>
     <string name="rename_conversation">Endre navn på konversasjon</string>
-    <string name="rename_conversation_warning">Bare du kan se dette konversasjonsnavnet</string>
     <string name="scheduled_message">Planlagt melding</string>
     <string name="schedule_message">Planlegg melding</string>
     <string name="schedule_send">Planlegg sending</string>
@@ -52,17 +50,9 @@
         <item quantity="one">%d melding</item>
         <item quantity="other">%d meldinger</item>
     </plurals>
-    <string name="lock_screen_visibility">Synlighet for låseskjermvarsling</string>
     <string name="sender_and_message">Avsender og melding</string>
     <string name="sender_only">Kun avsender</string>
-    <string name="enable_delivery_reports">Aktiver leveringsrapporter</string>
-    <string name="use_simple_characters">Fjern aksenter og diakritikk ved sending av meldinger</string>
-    <string name="send_on_enter">Send melding ved trykk på returtast</string>
-    <string name="mms_file_size_limit">Endre størrelse på sendte MMS-bilder</string>
     <string name="mms_file_size_limit_none">Ingen grense</string>
-    <string name="outgoing_messages">Utgående meldinger</string>
-    <string name="group_message_mms">Send gruppemeldinger som MMS</string>
-    <string name="send_long_message_mms">Send lange meldinger som MMS</string>
     <string name="messages">Meldinger</string>
     <string name="export_messages">Eksporter meldinger</string>
     <string name="export_sms">Eksporter SMS</string>

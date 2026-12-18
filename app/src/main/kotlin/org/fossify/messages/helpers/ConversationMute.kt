@@ -5,7 +5,7 @@ import android.content.Context
 import android.text.format.DateUtils
 import android.util.Log
 import androidx.core.content.edit
-import org.fossify.commons.dialogs.RadioGroupDialog
+import org.fossify.messages.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.getSharedPrefs
 import org.fossify.commons.extensions.getTimeFormat
 import org.fossify.commons.extensions.toast

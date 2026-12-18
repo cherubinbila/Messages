@@ -9,7 +9,6 @@
     <string name="no_conversations_found">保存された会話はありません</string>
     <string name="start_conversation">会話を始める</string>
     <string name="reply">返信</string>
-    <string name="show_character_counter">メッセージ入力中に文字カウントを表示</string>
     <string name="loading_messages">メッセージを読み込み中…</string>
     <string name="no_reply_support">差出人は返信に対応していません</string>
     <string name="draft">下書き</string>
@@ -29,7 +28,6 @@
     <string name="conversation_name">会話名</string>
     <string name="conversation_details">会話の詳細</string>
     <string name="rename_conversation">会話名を変更</string>
-    <string name="rename_conversation_warning">この会話名は相手には表示されません</string>
     <string name="scheduled_message">予約されたメッセージ</string>
     <string name="schedule_message">予約メッセージ</string>
     <string name="schedule_send">予約送信</string>
@@ -50,17 +48,9 @@
     <plurals name="delete_messages">
         <item quantity="other">%d件のメッセージ</item>
     </plurals>
-    <string name="lock_screen_visibility">ロック画面の通知の可視性</string>
     <string name="sender_and_message">送信者とメッセージ</string>
     <string name="sender_only">送信者のみ</string>
-    <string name="enable_delivery_reports">配信レポートを有効にする</string>
-    <string name="use_simple_characters">送信するメッセージから発音記号を取り除く</string>
-    <string name="send_on_enter">Enter キーでメッセージを送信</string>
-    <string name="mms_file_size_limit">送信した MMS の画像をリサイズ</string>
     <string name="mms_file_size_limit_none">制限なし</string>
-    <string name="outgoing_messages">送信するメッセージ</string>
-    <string name="group_message_mms">グループメッセージを MMS として送信</string>
-    <string name="send_long_message_mms">長いメッセージを MMS として送信</string>
     <string name="messages">メッセージ</string>
     <string name="export_messages">メッセージをエクスポート</string>
     <string name="export_sms">SMS をエクスポート</string>
@@ -110,5 +100,4 @@
     <string name="archive_confirmation">%sをアーカイブしてよろしいですか？</string>
     <string name="restore_whole_conversation_confirmation">この会話の全てのメッセージを復元してよろしいですか？</string>
     <string name="couldnt_download_mms">MMSをダウンロードできませんでした</string>
-    <string name="keep_conversations_archived">会話をアーカイブに保存する</string>
 </resources>

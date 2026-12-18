@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Não foram encontradas conversas</string>
     <string name="start_conversation">Iniciar uma conversa</string>
     <string name="reply">Responder</string>
-    <string name="show_character_counter">Mostrar número de caracteres ao escrever a mensagem</string>
     <string name="loading_messages">A carregar mensagens…</string>
     <string name="no_reply_support">O remetente não aceita respostas</string>
     <string name="draft">Rascunho</string>
@@ -31,7 +30,6 @@
     <string name="conversation_name">Nome da conversa</string>
     <string name="conversation_details">Detalhes da conversa</string>
     <string name="rename_conversation">Renomear conversa</string>
-    <string name="rename_conversation_warning">Apenas você pode ver o nome desta conversa</string>
     <string name="scheduled_message">Mensagem agendada</string>
     <string name="schedule_message">Agendar mensagem</string>
     <string name="schedule_send">Agendar envio</string>
@@ -80,17 +78,9 @@
     <string name="manage_blocked_keywords">Gerir palavras-chave bloqueadas</string>
     <string name="not_blocking_keywords">Não existem quaisquer palavras-chave bloqueadas. Pode adicionar palavras-chave para bloquear todas as mensagens que as contenham.</string>
     <string name="add_a_blocked_keyword">Adicionar palavra-chave</string>
-    <string name="lock_screen_visibility">Notificação no ecrã de bloqueio</string>
     <string name="sender_and_message">Remetente e mensagem</string>
     <string name="sender_only">Apenas remetente</string>
-    <string name="enable_delivery_reports">Ativar relatórios de entrega</string>
-    <string name="use_simple_characters">Remover acentos e diacríticos nas mensagens enviadas</string>
-    <string name="send_on_enter">Enviar mensagem ao premir Enter</string>
-    <string name="mms_file_size_limit">Redimensionar imagens MMS enviadas</string>
     <string name="mms_file_size_limit_none">Sem limite</string>
-    <string name="outgoing_messages">Mensagens a enviar</string>
-    <string name="group_message_mms">Enviar mensagens de grupo como MMS</string>
-    <string name="send_long_message_mms">Enviar mensagens longas como MMS</string>
     <string name="messages">Mensagens</string>
     <string name="export_messages">Exportar mensagens</string>
     <string name="export_sms">Exportar SMS</string>
@@ -119,7 +109,6 @@
     <string name="keywords">Palavras-chave</string>
     <string name="export_blocked_keywords">Exportar palavras-chave</string>
     <string name="import_blocked_keywords">Importar palavras-chave</string>
-    <string name="keep_conversations_archived">Manter conversas arquivadas</string>
     <string name="faq_4_title">Por que as minhas respostas a mensagens em grupo aparecem como mensagens individuais para os destinatários?</string>
     <string name="send_group_message">Formato da mensagem de grupo</string>
     <string name="group_message_send_description">As mensagens de grupo mantêm as respostas em apenas uma conversa mas podem ser aplicadas taxas pela operadora. O envio em separado envia a mesma mensagem para cada um dos destinatários. Pode alterar a opção nas definições.</string>

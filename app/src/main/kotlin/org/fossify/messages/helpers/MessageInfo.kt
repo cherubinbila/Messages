@@ -16,7 +16,8 @@ private const val MILLIS_PER_SECOND = 1000L
  * this phone was off), the time it was sent is added: "14:30 · sent at 14:02".
  */
 fun Context.getMessageInfoText(message: Message): String {
-    val time = DateTime(message.millis()).toString(getTimeFormat())
+    val star = if (isMessageStarred(message)) "★ " else ""
+    val time = star + DateTime(message.millis()).toString(getTimeFormat())
     val sentDelay = message.date - message.dateSent
     if (!message.isReceivedMessage() || message.dateSent <= 0 || sentDelay < MIN_SHOWN_SENT_DELAY_SECS) {
         return time

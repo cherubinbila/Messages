@@ -19,12 +19,7 @@
     <string name="keyword">کلیدواژه</string>
     <string name="blocked_keywords">کلیدواژه‌های مسدودشده</string>
     <string name="not_blocking_keywords">کلیدواژه‌ای برای مسدودسازی ندارید. می‌توانید کلیدواژه‌ای اضافه کنید تا پیام‌های حاوی آن مسدود شوند.</string>
-    <string name="lock_screen_visibility">نمایش اعلان در صفحه‌ی قفل</string>
     <string name="sender_and_message">فرستنده و پیام</string>
-    <string name="mms_file_size_limit">تغییر اندازه‌ی تصاویر ارسالی در فراپیام</string>
-    <string name="outgoing_messages">پیام‌های ارسالی</string>
-    <string name="group_message_mms">ارسال پیام گروهی در قالب فراپیام</string>
-    <string name="send_long_message_mms">ارسال پیام‌های طولانی در قالب فراپیام</string>
     <string name="export_messages">برون‌برد پیام‌ها</string>
     <string name="export_mms">برون‌برد فراپیام‌ها</string>
     <string name="import_messages">درون‌برد پیام‌ها</string>
@@ -53,7 +48,6 @@
     <string name="members">عضوها</string>
     <string name="conversation_name">عنوان گفت‌وگو</string>
     <string name="conversation_details">جزئیات گفت‌وگو</string>
-    <string name="rename_conversation_warning">تنها شما می‌توانید این عنوان گفت‌وگو را ببینید</string>
     <string name="schedule_send_warning">گوشی را روشن نگه دارید و مطمئن شوید که هیچ‌چیز فعالیت برنامه در پس‌زمینه را متوقف نکند.</string>
     <string name="archived_conversations">بایگانی</string>
     <string name="empty_archive_confirmation">بایگانی، خالی شود؟ همه‌ی پیام‌های بایگانی برای همیشه حذف می‌شوند.</string>
@@ -65,8 +59,6 @@
         <item quantity="other">‏%d پیام</item>
     </plurals>
     <string name="manage_blocked_keywords">مدیریت کلیدواژه‌های مسدودشده</string>
-    <string name="enable_delivery_reports">گزارش تحویل پیام</string>
-    <string name="use_simple_characters">حذف نشانه‌های حروف لاتین هنگام ارسال پیام</string>
     <string name="mms_file_size_limit_none">بدون محدودیت</string>
     <string name="messages">پیام‌ها</string>
     <string name="export_sms">برون‌برد پیامک‌ها</string>
@@ -92,7 +84,6 @@
     <string name="new_conversation">گفت‌وگوی تازه</string>
     <string name="suggestions">پیشنهادها</string>
     <string name="no_conversations_found">هیچ گفت‌وگویی نداشته اید</string>
-    <string name="show_character_counter">نمایش شمارشگر نویسه‌ها هنگام نوشتن پیام</string>
     <string name="rename_conversation">تغییر عنوان گفت‌وگو</string>
     <string name="scheduled_message">پیام زمان‌بندی‌شده</string>
     <string name="schedule_message">زمان‌بندی پیام</string>
@@ -112,8 +103,6 @@
     <string name="mark_as_unread">خوانده نشده</string>
     <string name="me">من</string>
     <string name="sender_only">فقط فرستنده</string>
-    <string name="send_on_enter">ارسال پیام با کلید اینتر</string>
-    <string name="keep_conversations_archived">گفت‌و‌گو بایگانی بماند</string>
     <string name="send_group_message">قالب پیام گروهی</string>
     <string name="group_mms">فراپیام گروهی</string>
     <string name="separate_messages">ارسال جداگانه</string>

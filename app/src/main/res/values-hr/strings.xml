@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Nije pronađen nijedan spremljeni razgovor</string>
     <string name="start_conversation">Započni razgovor</string>
     <string name="reply">Odgovori</string>
-    <string name="show_character_counter">Prikaži brojač riječi tijekom pisanja poruke</string>
     <string name="loading_messages">Učitavanje poruka …</string>
     <string name="no_reply_support">Pošiljatelj ne podržava odgovore</string>
     <string name="draft">Skica</string>
@@ -31,7 +30,6 @@
     <string name="conversation_name">Naslov razgovora</string>
     <string name="conversation_details">Detalji razgovora</string>
     <string name="rename_conversation">Preimenuj razgovor</string>
-    <string name="rename_conversation_warning">Naslov ovog razgovora možeš samo ti vidjeti</string>
     <string name="scheduled_message">Zakazana poruka</string>
     <string name="schedule_message">Raspored poruka</string>
     <string name="schedule_send">Raspored slanja</string>
@@ -81,17 +79,9 @@
     <string name="manage_blocked_keywords">Upravljanje blokiranim riječima</string>
     <string name="not_blocking_keywords">Ne blokirate niti jednu riječ. Ovdje možete dodati riječi kako biste blokirali poruke koje ih sadrže.</string>
     <string name="add_a_blocked_keyword">Dodaj blokiranu riječ</string>
-    <string name="lock_screen_visibility">Zaključaj vidljivost ekranskih obavijesti</string>
     <string name="sender_and_message">Pošiljatelj u poruka</string>
     <string name="sender_only">Samo pošiljatelj</string>
-    <string name="enable_delivery_reports">Aktiviraj izvještaje o dostavi</string>
-    <string name="use_simple_characters">Ukloni naglaske i dijakritičke znakove pri slanju poruka</string>
-    <string name="send_on_enter">Pošalji poruku pritiskom tipke Enter</string>
-    <string name="mms_file_size_limit">Promijeni veličinu poslanih MMS slika</string>
     <string name="mms_file_size_limit_none">Bez ograničenja</string>
-    <string name="outgoing_messages">Izlazne poruke</string>
-    <string name="group_message_mms">Pošalji poruku za grupu kao MMS</string>
-    <string name="send_long_message_mms">Pošalji dugačku poruku kao MMS</string>
     <string name="messages">Poruke</string>
     <string name="export_messages">Izvezi poruke</string>
     <string name="export_sms">Izvezi SMS poruke</string>
@@ -119,7 +109,6 @@
     <string name="keywords">Ključne riječi</string>
     <string name="export_blocked_keywords">Izvezi blokirane ključne riječi</string>
     <string name="import_blocked_keywords">Uvezi blokirane ključne riječi</string>
-    <string name="keep_conversations_archived">Arhiviraj razgovore</string>
     <string name="faq_4_title">Zašto se moji odgovori na grupne poruke primateljima prikazuju kao pojedinačne poruke?</string>
     <string name="faq_4_text">U postavkama aplikacije morate omogućiti „Pošalji grupne poruka kao MMS”. To će osigurati da se grupne poruke šalju kao ispravni MMS, što će svim sudionicima omogućiti da vide međusobne odgovore.</string>
 </resources>

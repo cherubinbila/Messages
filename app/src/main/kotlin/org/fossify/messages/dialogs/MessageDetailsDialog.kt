@@ -1,38 +1,57 @@
 package org.fossify.messages.dialogs
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.telephony.SubscriptionInfo
-import org.fossify.commons.activities.BaseSimpleActivity
-import org.fossify.commons.dialogs.BasePropertiesDialog
-import org.fossify.commons.extensions.getAlertDialogBuilder
-import org.fossify.commons.extensions.getTimeFormat
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import org.fossify.commons.extensions.getTimeFormatWithSeconds
-import org.fossify.commons.extensions.setupDialogStuff
 import org.fossify.messages.R
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.models.Message
+import org.fossify.messages.ui.dialogs.DialogButton
+import org.fossify.messages.ui.dialogs.showComposeDialog
 import org.joda.time.DateTime
 
-class MessageDetailsDialog(val activity: BaseSimpleActivity, val message: Message) : BasePropertiesDialog(activity) {
+/** Who sent or received a message, from which SIM and when, each with its label above. */
+class MessageDetailsDialog(val activity: Activity, val message: Message) {
+    // A property, not a local of init: the Compose compiler loses locals of init captured in a nested lambda
+    private val details = buildDetails()
+
     init {
+        activity.showComposeDialog { dismiss ->
+            AlertDialog(
+                onDismissRequest = dismiss,
+                confirmButton = { DialogButton(activity.getString(org.fossify.commons.R.string.ok), dismiss) },
+                title = { Text(activity.getString(R.string.message_details)) },
+                text = { DetailsList(details) },
+            )
+        }
+    }
+
+    private fun buildDetails(): List<Pair<String, String>> {
         @SuppressLint("MissingPermission")
         val availableSIMs = activity.subscriptionManagerCompat().activeSubscriptionInfoList.orEmpty()
-
-        addProperty(message.getSenderOrReceiverLabel(), message.getSenderOrReceiverPhoneNumbers())
-        if (availableSIMs.count() > 1) {
-            addProperty(R.string.message_details_sim, message.getSIM(availableSIMs))
-        }
-        if (message.isReceivedMessage() && message.dateSent > 0) {
-            addProperty(R.string.message_details_sent_at, formatDateTime(message.dateSent))
-        }
-        addProperty(message.getSentOrReceivedAtLabel(), message.getSentOrReceivedAt())
-
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ -> }
-            .apply {
-                activity.setupDialogStuff(mDialogView.root, this, R.string.message_details)
+        return buildList {
+            add(activity.getString(message.getSenderOrReceiverLabel()) to message.getSenderOrReceiverPhoneNumbers())
+            if (availableSIMs.size > 1) {
+                add(activity.getString(R.string.message_details_sim) to message.getSIM(availableSIMs))
             }
+            if (message.isReceivedMessage() && message.dateSent > 0) {
+                add(activity.getString(R.string.message_details_sent_at) to formatDateTime(message.dateSent))
+            }
+            add(activity.getString(message.getSentOrReceivedAtLabel()) to formatDateTime(message.date))
+        }
     }
 
     private fun Message.getSenderOrReceiverLabel(): Int {
@@ -74,10 +93,30 @@ class MessageDetailsDialog(val activity: BaseSimpleActivity, val message: Messag
         }
     }
 
-    private fun Message.getSentOrReceivedAt(): String = formatDateTime(date)
-
     private fun formatDateTime(seconds: Int): String {
         val format = "${activity.config.dateFormat} ${activity.getTimeFormatWithSeconds()}"
         return DateTime(seconds * 1000L).toString(format)
+    }
+}
+
+/** Each detail's label in the main color, its value below, all selectable to be copied. */
+@Composable
+private fun DetailsList(details: List<Pair<String, String>>) {
+    SelectionContainer {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.verticalScroll(rememberScrollState()),
+        ) {
+            details.forEach { (label, value) ->
+                Column {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(value, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
     }
 }

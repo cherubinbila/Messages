@@ -16,6 +16,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission
@@ -28,15 +29,32 @@
     </queries>
 
     <uses-feature android:name="android.hardware.telephony" />
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
 
     <application
         android:name=".App"
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:appCategory="productivity"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_launcher_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".activities.ConversationMediaActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".activities.ThemeActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".applock.LockActivity"
+            android:exported="false" />
 
         <activity
             android:name=".activities.SplashActivity"
@@ -60,6 +78,13 @@
             android:configChanges="orientation"
             android:exported="true"
             android:label="@string/archived_conversations"
+            android:parentActivityName=".activities.MainActivity" />
+
+        <activity
+            android:name=".activities.StarredMessagesActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/starred_messages"
             android:parentActivityName=".activities.MainActivity" />
 
         <activity
@@ -110,6 +135,13 @@
                 <data android:mimeType="*/*" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".activities.SettingsHomeActivity"
+            android:configChanges="orientation"
+            android:exported="false"
+            android:label="@string/settings"
+            android:parentActivityName=".activities.MainActivity" />
 
         <activity
             android:name=".activities.SettingsActivity"

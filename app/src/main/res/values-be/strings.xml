@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Захаваныя размовы не знойдзены</string>
     <string name="start_conversation">Пачаць размову</string>
     <string name="reply">Адказаць</string>
-    <string name="show_character_counter">Паказваць колькасць сімвалаў пры напісанні паведамленняў</string>
     <string name="loading_messages">Загрузка паведамленняў…</string>
     <string name="no_reply_support">Адпраўнік не падтрымлівае адказы</string>
     <string name="draft">Чарнавік</string>
@@ -45,16 +44,9 @@
         <item quantity="many">%d паведамленняў</item>
         <item quantity="other">%d паведамленняў</item>
     </plurals>
-    <string name="lock_screen_visibility">Паказ апавяшчэнняў на экране блакавання</string>
     <string name="sender_and_message">Адпраўнік і паведамленне</string>
     <string name="sender_only">Толькі адпраўнік</string>
-    <string name="enable_delivery_reports">Уключыць справаздачы аб дастаўцы</string>
-    <string name="use_simple_characters">Выдаляць націскі і дыякрытычныя знакі пры адпраўцы паведамленняў</string>
-    <string name="mms_file_size_limit">Змяняць памер выяў, якія дасыляюцца ў MMS</string>
     <string name="mms_file_size_limit_none">Без абмежаванняў</string>
-    <string name="outgoing_messages">Выходныя паведамленні</string>
-    <string name="group_message_mms">Адпраўляць групавыя паведамленні як MMS</string>
-    <string name="send_long_message_mms">Адпраўляць доўгія паведамленні як MMS</string>
     <string name="messages">Паведамленні</string>
     <string name="export_messages">Экспартаваць паведамленні</string>
     <string name="export_sms">Экспартаваць SMS</string>

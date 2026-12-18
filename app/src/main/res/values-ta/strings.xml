@@ -9,7 +9,6 @@
     <string name="no_conversations_found">சேமிக்கப்பட்ட உரையாடல்கள் எதுவும் கண்டறியப்படவில்லை</string>
     <string name="start_conversation">உரையாடலைத் தொடங்குங்கள்</string>
     <string name="reply">பதில்</string>
-    <string name="show_character_counter">செய்திகளை எழுதும் போது எழுத்து கவுண்டரைக் காட்டு</string>
     <string name="loading_messages">செய்திகளை ஏற்றுகிறது…</string>
     <string name="no_reply_support">அனுப்புநர் பதில்களை ஆதரிக்கவில்லை</string>
     <string name="draft">வரைவு</string>
@@ -33,14 +32,9 @@
         <item quantity="one">%d செய்தி</item>
         <item quantity="other">%d செய்திகள்</item>
     </plurals>
-    <string name="lock_screen_visibility">பூட்டுத் திரை அறிவிப்புத் தெரிவுநிலை</string>
     <string name="sender_and_message">அனுப்புநர் மற்றும் செய்தி</string>
     <string name="sender_only">அனுப்புநர் மட்டும்</string>
-    <string name="enable_delivery_reports">விநியோக அறிக்கைகளை இயக்கவும்</string>
-    <string name="use_simple_characters">செய்திகளை அனுப்பும் போது உச்சரிப்புகள் மற்றும் உச்சரிப்புகளை அகற்றவும்</string>
-    <string name="mms_file_size_limit">அனுப்பப்பட்ட MMS படங்களின் அளவை மாற்றவும்</string>
     <string name="mms_file_size_limit_none">வரம்பு இல்லை</string>
-    <string name="outgoing_messages">வெளிச்செல்லும் செய்திகள்</string>
     <string name="messages">செய்திகளை</string>
     <string name="export_messages">செய்திகளை ஏற்றுமதி செய்யவும்</string>
     <string name="export_sms">ஏற்றுமதி எஸ்எம்எஸ்</string>
@@ -61,7 +55,6 @@
     <string name="conversation_name">உரையாடலின் பெயர்</string>
     <string name="conversation_details">உரையாடல் விவரங்கள்</string>
     <string name="rename_conversation">உரையாடலை மறுபெயரிடு</string>
-    <string name="rename_conversation_warning">இந்த உரையாடலின் பெயரை நீங்கள் மட்டுமே பார்க்க முடியும்</string>
     <string name="send_now">இப்போது அனுப்பு</string>
     <string name="message_details">செய்தி விவரங்கள்</string>
     <string name="message_details_sender">அனுப்புநர்</string>
@@ -86,7 +79,6 @@
     <string name="no_archived_conversations">காப்பகப்படுத்தப்பட்ட உரையாடல்கள் எதுவும் கண்டறியப்படவில்லை</string>
     <string name="archive_emptied_successfully">காப்பகம் வெற்றிகரமாக வெறுமை செய்யப்பட்டது</string>
     <string name="empty_archive_confirmation">காப்பகத்தை நிச்சயமாக வெறுமை செய்ய விரும்புகிறீர்களா? காப்பகப்படுத்தப்பட்ட அனைத்து உரையாடல்களும் நிரந்தரமாக இழக்கப்படும்.</string>
-    <string name="keep_conversations_archived">உரையாடல்களைக் காப்பகத்திலேயே வைத்திருக்கவும்</string>
     <string name="restore">மீட்டமை</string>
     <string name="restore_all_messages">எல்லா செய்திகளையும் மீட்டெடுக்கவும்</string>
     <string name="empty_recycle_bin_messages_confirmation">மறுசுழற்சி தொட்டியை நிச்சயமாக வெறுமை செய்ய விரும்புகிறீர்களா? செய்திகள் நிரந்தரமாக இழக்கப்படும்.</string>
@@ -99,13 +91,10 @@
     <string name="manage_blocked_keywords">தடுக்கப்பட்ட முக்கிய வார்த்தைகளை நிர்வகிக்கவும்</string>
     <string name="not_blocking_keywords">நீங்கள் எந்த முக்கிய வார்த்தைகளையும் தடுக்கவில்லை. முக்கிய வார்த்தைகளைக் கொண்ட அனைத்து செய்திகளையும் தடுக்க இங்கே சேர்க்கலாம்.</string>
     <string name="add_a_blocked_keyword">தடுக்கப்பட்ட முக்கிய சொல்லைச் சேர்க்கவும்</string>
-    <string name="send_on_enter">Enter ஐ அழுத்தும்போது செய்தியை அனுப்பவும்</string>
-    <string name="group_message_mms">குழு செய்திகளை MMS ஆக அனுப்பவும்</string>
     <string name="send_group_message">குழு செய்தி வடிவம்</string>
     <string name="group_message_send_description">குழு MMS ஒரு உரையாடலில் பதில்களை வைத்திருக்கிறது, ஆனால் கேரியர் கட்டணங்கள் விதிக்கப்படலாம். தனித்தனியாக அனுப்புவது ஒவ்வொரு நபருக்கும் ஒரு செய்தியை அனுப்புகிறது. ஆப்ச் அமைப்புகளில் இதை நீங்கள் பின்னர் மாற்றலாம்.</string>
     <string name="group_mms">குழு MMS</string>
     <string name="separate_messages">தனித்தனியாக அனுப்பவும்</string>
-    <string name="send_long_message_mms">நீண்ட செய்திகளை MMS ஆக அனுப்பவும்</string>
     <string name="keywords">முக்கிய வார்த்தைகள்</string>
     <string name="export_blocked_keywords">தடுக்கப்பட்ட முக்கிய வார்த்தைகளை ஏற்றுமதி செய்யவும்</string>
     <string name="import_blocked_keywords">தடுக்கப்பட்ட முக்கிய வார்த்தைகளை இறக்குமதி செய்யவும்</string>

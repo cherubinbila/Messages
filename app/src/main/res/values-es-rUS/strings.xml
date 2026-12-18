@@ -10,7 +10,6 @@
     <string name="no_conversations_found">No se han encontrado conversaciones almacenadas</string>
     <string name="start_conversation">Inicia una conversación</string>
     <string name="reply">Respuesta</string>
-    <string name="show_character_counter">Mostrar un contador de caracteres al escribir mensajes</string>
     <string name="loading_messages">Cargando mensajes…</string>
     <string name="no_reply_support">El remitente no admite respuestas</string>
     <string name="draft">Borrador</string>

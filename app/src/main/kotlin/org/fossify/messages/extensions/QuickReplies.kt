@@ -48,20 +48,6 @@ fun Context.getQuickRepliesByUse(): List<String> {
     return quickReplies.sortedByDescending { uses.optInt(it, 0) }
 }
 
-/**
- * Up to [max] replies for [receivedMessage]: the fitting ones first, then the most used quick
- * replies. None for verification codes, which are not answered.
- */
-fun Context.getSuggestedReplies(receivedMessage: String?, max: Int): List<String> {
-    if (receivedMessage != null && OtpCodeDetector.findCode(receivedMessage) != null) {
-        return emptyList()
-    }
-
-    return (getContextualReplies(receivedMessage) + getQuickRepliesByUse())
-        .distinctBy { it.lowercase() }
-        .take(max)
-}
-
 /** Counts a use of [reply], so often used replies come first. */
 fun Context.recordQuickReplyUse(reply: String) {
     val uses = getQuickReplyUses()
@@ -74,6 +60,7 @@ private fun Context.getQuickReplyUses(): JSONObject {
 }
 
 private fun getRepliesArray(context: ReplyContext) = when (context) {
+    ReplyContext.HOW_ARE_YOU -> R.array.replies_how_are_you
     ReplyContext.WHERE_ARE_YOU -> R.array.replies_where_are_you
     ReplyContext.CALL -> R.array.replies_call
     ReplyContext.THANKS -> R.array.replies_thanks
@@ -82,4 +69,5 @@ private fun getRepliesArray(context: ReplyContext) = when (context) {
     ReplyContext.APOLOGY -> R.array.replies_apology
     ReplyContext.GREETING -> R.array.replies_greeting
     ReplyContext.QUESTION -> R.array.replies_question
+    ReplyContext.OPEN_QUESTION -> R.array.replies_open_question
 }

@@ -1,20 +1,15 @@
 package org.fossify.messages.dialogs
 
-import org.fossify.commons.activities.BaseSimpleActivity
-import org.fossify.commons.extensions.getAlertDialogBuilder
-import org.fossify.commons.extensions.setupDialogStuff
-import org.fossify.messages.databinding.DialogInvalidNumberBinding
+import android.app.Activity
+import org.fossify.messages.ui.dialogs.MessageDialog
+import org.fossify.messages.ui.dialogs.showComposeDialog
 
-class InvalidNumberDialog(val activity: BaseSimpleActivity, val text: String) {
+/** Says why a number cannot be written to. */
+class InvalidNumberDialog(activity: Activity, text: String) {
     init {
-        val binding = DialogInvalidNumberBinding.inflate(activity.layoutInflater).apply {
-            dialogInvalidNumberDesc.text = text
+        val ok = activity.getString(org.fossify.commons.R.string.ok)
+        activity.showComposeDialog { dismiss ->
+            MessageDialog(message = text, confirmText = ok, cancelText = null, onConfirm = dismiss, onDismiss = dismiss)
         }
-
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(org.fossify.commons.R.string.ok) { _, _ -> }
-            .apply {
-                activity.setupDialogStuff(binding.root, this)
-            }
     }
 }

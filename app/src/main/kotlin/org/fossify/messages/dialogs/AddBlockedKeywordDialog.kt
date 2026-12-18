@@ -1,42 +1,39 @@
 package org.fossify.messages.dialogs
 
-import androidx.appcompat.app.AlertDialog
 import org.fossify.commons.activities.BaseSimpleActivity
-import org.fossify.commons.extensions.getAlertDialogBuilder
-import org.fossify.commons.extensions.setupDialogStuff
-import org.fossify.commons.extensions.showKeyboard
-import org.fossify.commons.extensions.value
-import org.fossify.messages.databinding.DialogAddBlockedKeywordBinding
+import org.fossify.messages.R
 import org.fossify.messages.extensions.config
+import org.fossify.messages.ui.dialogs.TextInputDialog
+import org.fossify.messages.ui.dialogs.TextInputSpec
+import org.fossify.messages.ui.dialogs.showComposeDialog
 
-class AddBlockedKeywordDialog(val activity: BaseSimpleActivity, private val originalKeyword: String? = null, val callback: () -> Unit) {
+/** Adds a blocked keyword, or changes [originalKeyword]; [callback] runs once it is saved. */
+class AddBlockedKeywordDialog(
+    activity: BaseSimpleActivity,
+    originalKeyword: String? = null,
+    callback: () -> Unit,
+) {
     init {
-        val binding = DialogAddBlockedKeywordBinding.inflate(activity.layoutInflater).apply {
-            if (originalKeyword != null) {
-                addBlockedKeywordEdittext.setText(originalKeyword)
-            }
-        }
-
-        activity.getAlertDialogBuilder()
-            .setPositiveButton(org.fossify.commons.R.string.ok, null)
-            .setNegativeButton(org.fossify.commons.R.string.cancel, null)
-            .apply {
-                activity.setupDialogStuff(binding.root, this) { alertDialog ->
-                    alertDialog.showKeyboard(binding.addBlockedKeywordEdittext)
-                    alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                        val newBlockedKeyword = binding.addBlockedKeywordEdittext.value
-                        if (originalKeyword != null && newBlockedKeyword != originalKeyword) {
-                            activity.config.removeBlockedKeyword(originalKeyword)
-                        }
-
-                        if (newBlockedKeyword.isNotBlank()) {
-                            activity.config.addBlockedKeyword(newBlockedKeyword)
-                        }
-
-                        callback()
-                        alertDialog.dismiss()
+        val spec = TextInputSpec(
+            title = null,
+            label = activity.getString(R.string.keyword),
+            initial = originalKeyword.orEmpty(),
+        )
+        activity.showComposeDialog { dismiss ->
+            TextInputDialog(
+                spec = spec,
+                onSave = { keyword ->
+                    if (originalKeyword != null && keyword != originalKeyword) {
+                        activity.config.removeBlockedKeyword(originalKeyword)
                     }
-                }
-            }
+                    if (keyword.isNotBlank()) {
+                        activity.config.addBlockedKeyword(keyword)
+                    }
+                    callback()
+                    true
+                },
+                onDismiss = dismiss,
+            )
+        }
     }
 }

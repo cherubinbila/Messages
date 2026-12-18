@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Немає збережених листувань</string>
     <string name="start_conversation">Почати листування</string>
     <string name="reply">Відповідь</string>
-    <string name="show_character_counter">Показувати кількість символів</string>
     <string name="loading_messages">Завантаження повідомлень…</string>
     <string name="no_reply_support">Відправник не підтримує відповіді</string>
     <string name="draft">Чернетка</string>
@@ -32,7 +31,6 @@
     <string name="conversation_name">Назва листування</string>
     <string name="conversation_details">Деталі листування</string>
     <string name="rename_conversation">Перейменувати листування</string>
-    <string name="rename_conversation_warning">Тільки ви можете бачити цю назву</string>
     <string name="scheduled_message">Заплановане повідомлення</string>
     <string name="schedule_message">Розклад повідомлення</string>
     <string name="schedule_send">Розклад надсилання</string>
@@ -84,17 +82,9 @@
     <string name="manage_blocked_keywords">Керувати заблокованими ключовими словами</string>
     <string name="not_blocking_keywords">У вас немає заблокованих ключових слів. Ви можете додати ключові слова тут, щоб блокувати всі повідомлення, що містить їх.</string>
     <string name="add_a_blocked_keyword">Додати заблоковане ключове слово</string>
-    <string name="lock_screen_visibility">Видимість сповіщень на екрані блокування</string>
     <string name="sender_and_message">Відправник і повідомлення</string>
     <string name="sender_only">Лише відправник</string>
-    <string name="enable_delivery_reports">Увімкнути звіти про доставку</string>
-    <string name="use_simple_characters">Видаляти наголоси та діакритичні знаки під час надсилання повідомлень</string>
-    <string name="send_on_enter">Надішліть повідомлення, натиснувши Enter</string>
-    <string name="mms_file_size_limit">Змінювати розмір зображень, що надсилаються в MMS</string>
     <string name="mms_file_size_limit_none">Без обмежень</string>
-    <string name="outgoing_messages">Вихідні повідомлення</string>
-    <string name="group_message_mms">Надсилати групові повідомлення як MMS</string>
-    <string name="send_long_message_mms">Надсилати довгі повідомлення як MMS</string>
     <string name="messages">Повідомлення</string>
     <string name="export_messages">Експортувати повідомлення</string>
     <string name="export_sms">Експортувати SMS</string>
@@ -122,7 +112,6 @@
     <string name="keywords">Ключові слова</string>
     <string name="export_blocked_keywords">Експорт заблокованих ключових слів</string>
     <string name="import_blocked_keywords">Імпорт заблокованих ключових слів</string>
-    <string name="keep_conversations_archived">Архівувати розмови</string>
     <string name="faq_4_title">Чому мої відповіді на групові повідомлення відображаються для одержувачів як окремі текстові повідомлення?</string>
     <string name="faq_4_text">Вам потрібно ввімкнути опцію «Надсилати групові повідомлення як MMS» у налаштуваннях програми. Це гарантуватиме, що групові повідомлення надсилатимуться як належні MMS, що дозволить усім учасникам бачити відповіді один одного.</string>
     <string name="send_group_message">Формат групового повідомлення</string>

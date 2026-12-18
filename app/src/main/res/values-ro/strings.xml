@@ -9,7 +9,6 @@
     <string name="no_conversations_found">Nu au fost găsite conversații stocate</string>
     <string name="start_conversation">Începe o conversație</string>
     <string name="reply">Răspunde</string>
-    <string name="show_character_counter">Afișează un contor de caractere la scrierea mesajelor</string>
     <string name="loading_messages">Încărcare mesaje…</string>
     <string name="no_reply_support">Expeditorul nu suportă funcția de a răspunde la mesaje</string>
     <string name="draft">Ciornă</string>
@@ -42,16 +41,9 @@
         <item quantity="few">%d mesaje</item>
         <item quantity="other">%d mesaje</item>
     </plurals>
-    <string name="lock_screen_visibility">Vizibilitatea notificării pe ecranul de blocare</string>
     <string name="sender_and_message">Expeditor și mesaj</string>
     <string name="sender_only">Doar expeditorul</string>
-    <string name="enable_delivery_reports">Activează rapoartele de livrare</string>
-    <string name="use_simple_characters">Elimină accentele și diacriticele la trimiterea mesajelor</string>
-    <string name="mms_file_size_limit">Redimensioneză imaginile trimise prin MMS</string>
     <string name="mms_file_size_limit_none">Fără limită</string>
-    <string name="outgoing_messages">Mesaje transmise</string>
-    <string name="group_message_mms">Trimite mesaje de grup ca MMS</string>
-    <string name="send_long_message_mms">Trimite mesaje lungi ca MMS</string>
     <string name="messages">Mesaje</string>
     <string name="export_messages">Exportă mesajele</string>
     <string name="export_sms">Exportă mesajele SMS</string>
@@ -69,7 +61,6 @@
     <string name="conversation_details">Detaliile conversației</string>
     <string name="rename_conversation">Redenumire conversație</string>
     <string name="app_launcher_name">Mesaje</string>
-    <string name="rename_conversation_warning">Numai tu poți vedea numele acestei conversații</string>
     <string name="scheduled_message">Mesaj programat</string>
     <string name="schedule_message">Programează mesajul</string>
     <string name="schedule_send">Programează trimiterea</string>
@@ -99,7 +90,6 @@
     <string name="manage_blocked_keywords">Gestionează cuvintele cheie blocate</string>
     <string name="add_a_blocked_keyword">Adaugă un cuvânt cheie blocat</string>
     <string name="faq_3_text">Da, poți programa mesajele care urmează să fie trimise în viitor, apăsând lung butonul Trimite și alegând data și ora dorită.</string>
-    <string name="send_on_enter">Trimite mesaj apăsând Enter</string>
     <string name="not_blocking_keywords">Nu blochezi niciun cuvânt cheie. Poți adăuga cuvinte cheie aici pentru a bloca toate mesajele care le conțin.</string>
     <string name="unable_to_save_message">Nu se poate salva mesajul în baza de date de telefonie</string>
     <string name="error_radio_turned_off">Nu s-a putut trimite mesajul, modulul radio este oprit</string>
@@ -116,7 +106,6 @@
     <string name="empty_archive_confirmation">Sigur dorești să golești arhiva? Toate conversațiile arhivate se vor pierde definitiv.</string>
     <string name="cancel_schedule_send">Anulează trimiterea programată</string>
     <string name="empty_destination_address">Nu se poate trimite mesaj la un număr gol</string>
-    <string name="keep_conversations_archived">Păstrează conversațiile arhivate</string>
     <string name="keywords">Cuvinte cheie</string>
     <string name="export_blocked_keywords">Exportă cuvintele cheie blocate</string>
     <string name="import_blocked_keywords">Importă cuvintele cheie blocate</string>

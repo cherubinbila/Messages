@@ -5,81 +5,79 @@ import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.getProperPrimaryColor
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import org.fossify.messages.dialogs.RadioGroupDialog
+import org.fossify.commons.extensions.copyToClipboard
 import org.fossify.commons.extensions.getTempFile
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.toast
-import org.fossify.commons.extensions.underlineText
-import org.fossify.commons.extensions.updateTextColors
-import org.fossify.commons.extensions.viewBinding
 import org.fossify.commons.helpers.ExportResult
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.ensureBackgroundThread
-import org.fossify.commons.interfaces.RefreshRecyclerViewListener
+import org.fossify.commons.models.RadioItem
 import org.fossify.messages.R
-import org.fossify.messages.databinding.ActivityManageBlockedKeywordsBinding
 import org.fossify.messages.dialogs.AddBlockedKeywordDialog
 import org.fossify.messages.dialogs.ExportBlockedKeywordsDialog
-import org.fossify.messages.dialogs.ManageBlockedKeywordsAdapter
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.toArrayList
 import org.fossify.messages.helpers.BlockedKeywordsExporter
 import org.fossify.messages.helpers.BlockedKeywordsImporter
+import org.fossify.messages.ui.setMessagesContent
+import org.fossify.messages.ui.settings.PageMenu
+import org.fossify.messages.ui.settings.SettingItem
+import org.fossify.messages.ui.settings.SettingsPageScreen
+import org.fossify.messages.ui.settings.SettingsSection
 import java.io.FileOutputStream
 import java.io.OutputStream
 
-class ManageBlockedKeywordsActivity : SimpleActivity(), RefreshRecyclerViewListener {
+private const val ACTION_COPY = 1
+private const val ACTION_DELETE = 2
 
-    private val binding by viewBinding(ActivityManageBlockedKeywordsBinding::inflate)
+/**
+ * The blocked keywords, drawn with Compose: a tap edits one, a long press copies or deletes it, the
+ * + adds one and the menu imports or exports the list.
+ */
+@Suppress("TooManyFunctions") // Import and export, as before
+class ManageBlockedKeywordsActivity : SimpleActivity() {
+    private var keywords by mutableStateOf<List<String>?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(binding.root)
         updateBlockedKeywords()
-        setupOptionsMenu()
-
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.manageBlockedKeywordsList))
-        setupMaterialScrollListener(
-            scrollingView = binding.manageBlockedKeywordsList,
-            topAppBar = binding.blockKeywordsAppbar
-        )
-        updateTextColors(binding.manageBlockedKeywordsWrapper)
-
-        binding.manageBlockedKeywordsPlaceholder2.apply {
-            underlineText()
-            setTextColor(getProperPrimaryColor())
-            setOnClickListener {
-                addOrEditBlockedKeyword()
-            }
-        }
     }
 
     override fun onResume() {
         super.onResume()
-        setupTopAppBar(binding.blockKeywordsAppbar, NavigationIcon.Arrow)
-    }
-
-    private fun setupOptionsMenu() {
-        binding.blockKeywordsToolbar.setOnMenuItemClickListener { menuItem ->
-            when (menuItem.itemId) {
-                R.id.add_blocked_keyword -> {
-                    addOrEditBlockedKeyword()
-                    true
+        setMessagesContent {
+            val shown = keywords
+            val rows = shown.orEmpty().mapIndexed { index, keyword ->
+                SettingItem(id = index, title = keyword) { addOrEditBlockedKeyword(keyword) }.apply {
+                    onLongClick = { showKeywordActions(keyword) }
                 }
-
-                R.id.export_blocked_keywords -> {
-                    tryExportBlockedNumbers()
-                    true
-                }
-
-                R.id.import_blocked_keywords -> {
-                    tryImportBlockedKeywords()
-                    true
-                }
-
-                else -> false
             }
+            SettingsPageScreen(
+                title = getString(R.string.manage_blocked_keywords),
+                sections = if (rows.isEmpty()) emptyList() else listOf(SettingsSection(null, rows)),
+                highlightId = null,
+                onBack = ::finish,
+                emptyText = if (shown?.isEmpty() == true) getString(R.string.not_blocking_keywords) else null,
+                actions = {
+                    IconButton(onClick = { addOrEditBlockedKeyword() }) {
+                        Icon(Icons.Filled.Add, getString(R.string.add_a_blocked_keyword))
+                    }
+                    PageMenu(
+                        listOf(
+                            getString(R.string.import_blocked_keywords) to ::tryImportBlockedKeywords,
+                            getString(R.string.export_blocked_keywords) to ::tryExportBlockedNumbers,
+                        )
+                    )
+                },
+            )
         }
     }
 
@@ -176,7 +174,6 @@ class ManageBlockedKeywordsActivity : SimpleActivity(), RefreshRecyclerViewListe
         ExportBlockedKeywordsDialog(
             activity = this,
             path = config.lastBlockedKeywordExportPath,
-            hidePath = true
         ) { file ->
             try {
                 createDocument.launch(file.name)
@@ -191,27 +188,25 @@ class ManageBlockedKeywordsActivity : SimpleActivity(), RefreshRecyclerViewListe
         }
     }
 
-    override fun refreshItems() {
-        updateBlockedKeywords()
-    }
-
     private fun updateBlockedKeywords() {
         ensureBackgroundThread {
-            val blockedKeywords = config.blockedKeywords.sorted().toArrayList()
-            runOnUiThread {
-                ManageBlockedKeywordsAdapter(
-                    activity = this,
-                    blockedKeywords = blockedKeywords,
-                    listener = this,
-                    recyclerView = binding.manageBlockedKeywordsList
-                ) {
-                    addOrEditBlockedKeyword(it as String)
-                }.apply {
-                    binding.manageBlockedKeywordsList.adapter = this
-                }
+            val blockedKeywords = config.blockedKeywords.sorted()
+            runOnUiThread { keywords = blockedKeywords }
+        }
+    }
 
-                binding.manageBlockedKeywordsPlaceholder.beVisibleIf(blockedKeywords.isEmpty())
-                binding.manageBlockedKeywordsPlaceholder2.beVisibleIf(blockedKeywords.isEmpty())
+    private fun showKeywordActions(keyword: String) {
+        val choices = arrayListOf(
+            RadioItem(ACTION_COPY, getString(org.fossify.commons.R.string.copy_to_clipboard)),
+            RadioItem(ACTION_DELETE, getString(org.fossify.commons.R.string.delete)),
+        )
+        RadioGroupDialog(activity = this, items = choices) { action ->
+            when (action as Int) {
+                ACTION_COPY -> copyToClipboard(keyword)
+                ACTION_DELETE -> {
+                    config.removeBlockedKeyword(keyword)
+                    updateBlockedKeywords()
+                }
             }
         }
     }

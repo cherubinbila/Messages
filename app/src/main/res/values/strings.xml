@@ -11,7 +11,6 @@
     <string name="no_conversations_found">No stored conversations have been found</string>
     <string name="start_conversation">Start a conversation</string>
     <string name="reply">Reply</string>
-    <string name="show_character_counter">Show a character counter at writing messages</string>
     <string name="loading_messages">Loading messages…</string>
     <string name="no_reply_support">Sender doesn\'t support replies</string>
     <string name="draft">Draft</string>
@@ -36,7 +35,6 @@
     <string name="conversation_name">Conversation name</string>
     <string name="conversation_details">Conversation details</string>
     <string name="rename_conversation">Rename conversation</string>
-    <string name="rename_conversation_warning">Only you can see this conversation name</string>
     <!-- Schedule send -->
     <string name="scheduled_message">Scheduled message</string>
     <string name="schedule_message">Schedule message</string>
@@ -70,7 +68,6 @@
     <string name="no_archived_conversations">No archived conversations have been found</string>
     <string name="archive_emptied_successfully">The archive has been emptied successfully</string>
     <string name="empty_archive_confirmation">Are you sure you want to empty the archive? All archived conversations will be permanently lost.</string>
-    <string name="keep_conversations_archived">Keep conversations archived</string>
     <!-- Spam -->
     <string name="spam">Spam</string>
     <string name="no_spam_messages">No spam</string>
@@ -81,7 +78,6 @@
     <string name="spam_reason_blocked_keyword">Blocked keyword</string>
     <string name="spam_reason_blocked_number">Blocked number</string>
     <string name="spam_reason_unknown_number">Unknown number</string>
-    <string name="keep_blocked_messages_in_spam">Keep blocked messages in the spam folder</string>
     <!-- Recycle bin -->
     <string name="restore">Restore</string>
     <string name="restore_all_messages">Restore all messages</string>
@@ -108,7 +104,6 @@
     <string name="manage_blocked_keywords">Manage blocked keywords</string>
     <string name="not_blocking_keywords">You are not blocking any keywords. You may add keywords here to block all messages containing them.</string>
     <string name="add_a_blocked_keyword">Add a blocked keyword</string>
-    <string name="lock_screen_visibility">Lock screen notification visibility</string>
     <string name="sender_and_message">Sender and message</string>
     <string name="sender_only">Sender only</string>
     <string name="open_link">Open</string>
@@ -126,9 +121,6 @@
     <string name="auto_backup_done">Backup done</string>
     <string name="auto_backup_failed">Automatic backup failed</string>
     <string name="auto_backup_folder_unavailable">The backup folder can no longer be reached. Choose it again in the settings.</string>
-    <string name="show_reactions_as_emojis">Show reactions as emojis under the message</string>
-    <string name="swipe_right">Swipe a conversation to the right</string>
-    <string name="swipe_left">Swipe a conversation to the left</string>
     <string name="swipe_action_archive">Archive or unarchive</string>
     <string name="swipe_action_mark_read">Mark as read or unread</string>
     <string name="swipe_action_none">Nothing</string>
@@ -142,7 +134,7 @@
     <string name="manage_quick_replies">Manage quick replies</string>
     <string name="add_quick_reply">Add a quick reply</string>
     <string name="edit_quick_reply">Edit the quick reply</string>
-    <string name="quick_replies_description">Ready-made replies, offered by the button next to the input and under the reply field of notifications. Tap one to edit or delete it, long press and drag to reorder.</string>
+    <string name="quick_replies_description">Ready-made replies, offered by the button next to the input. Tap one to edit or delete it, drag its ≡ handle to reorder, or long press it to move it up or down.</string>
     <string-array name="default_quick_replies">
         <item>On my way</item>
         <item>I\'ll call you back</item>
@@ -150,10 +142,12 @@
         <item>OK 👍</item>
         <item>Thanks!</item>
     </string-array>
-    <string name="use_custom_smsc">Set the SMS service center of each SIM</string>
     <string name="smsc_number_of_sim">%s (from the SIM)</string>
     <string name="suggested_replies">Suggested</string>
-    <string name="quick_replies_in_notifications">Suggest replies in notifications</string>
+    <string-array name="replies_how_are_you">
+        <item>I\'m good, and you?</item>
+        <item>Fine, thanks 😊</item>
+    </string-array>
     <string-array name="replies_where_are_you">
         <item>On my way</item>
         <item>I\'ll be there in 10 minutes</item>
@@ -183,6 +177,10 @@
         <item>No</item>
         <item>I\'ll let you know</item>
     </string-array>
+    <string-array name="replies_open_question">
+        <item>I\'ll let you know</item>
+        <item>Let me check and get back to you</item>
+    </string-array>
     <string name="remind_me_later">Remind me later</string>
     <string name="reminders">Reminders</string>
     <string name="reminder_title">Reminder: %s</string>
@@ -197,7 +195,6 @@
     <string name="newer_result">Newer result</string>
     <string name="search_result_position" translatable="false">%1$d/%2$d</string>
     <string name="no_search_results">No results</string>
-    <string name="auto_retry_sms">Send failed SMS again when the network is back</string>
     <string name="auto_retry_pending">It will be sent again by itself when the network is back. Touch to retry now</string>
     <string name="quoted_message_not_found">The quoted message was not found</string>
     <string name="react">React</string>
@@ -206,6 +203,8 @@
     <string name="reaction_disliked">Disliked “%s”</string>
     <string name="reaction_laughed">Laughed at “%s”</string>
     <string name="reaction_with_emoji">Reacted %1$s to “%2$s”</string>
+    <string name="reaction_removed">Removed %1$s from “%2$s”</string>
+    <string name="remove_my_reaction">Remove my reaction</string>
     <string name="mute_conversation">Mute notifications</string>
     <string name="unmute_conversation">Turn notifications back on</string>
     <string name="mute_one_hour">For 1 hour</string>
@@ -215,11 +214,105 @@
     <string name="muted_until">Notifications muted until %s</string>
     <string name="muted_until_turned_on">Notifications muted</string>
     <string name="notifications_turned_on">Notifications turned back on</string>
+    <string name="starred_messages">Starred messages</string>
+    <string name="no_starred_messages">No starred messages yet. Long press a message, then choose “Star” to find it here.</string>
+    <string name="star_message">Star</string>
+    <string name="unstar_message">Remove the star</string>
+    <string name="message_starred">Added to the starred messages</string>
+    <string name="message_unstarred">Removed from the starred messages</string>
+    <string name="sent_by_me">Me: %s</string>
+    <string name="undo_send_disabled">Disabled: send at once</string>
+    <plurals name="undo_send_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="sending_in">Sending in %d s…</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_summary">Colors, theme, text size, language</string>
+    <string name="settings_conversations">Conversations</string>
+    <string name="settings_conversations_summary">Swipes, quick replies</string>
+    <string name="settings_sending">Sending SMS</string>
+    <string name="settings_sending_summary">Undo, saving SMS, retry, MMS</string>
+    <string name="settings_notifications_summary">Sound, lock screen, suggested replies</string>
+    <string name="settings_blocking">Blocking and spam</string>
+    <string name="settings_blocking_summary">Numbers, keywords, spam folder</string>
+    <string name="settings_backup">Backup and transfer</string>
+    <string name="settings_backup_summary">Automatic backup, export, import</string>
+    <string name="settings_archive_and_bin">Archive and recycle bin</string>
+    <string name="settings_archive_and_bin_summary">Keep archived, empty the bin</string>
+    <string name="settings_security_summary">Lock, hide in recent apps</string>
+    <string name="search_a_setting">Search a setting</string>
+    <string name="no_setting_found">No setting found</string>
+    <string name="preview_received_message">See you at 8?</string>
+    <string name="preview_sent_message">Perfect, see you later!</string>
+    <string name="setting_title_colors">Colors and theme</string>
+    <string name="setting_hint_colors">Light, dark, black, wallpaper colors</string>
+    <string name="setting_title_font_size">Text size</string>
+    <string name="setting_title_reactions">Reactions under messages</string>
+    <string name="setting_hint_reactions">Shows “Liked …” as a 👍 under the bubble</string>
+    <string name="setting_title_date_format">Date and time format</string>
+    <string name="setting_title_swipe_right">Swipe right</string>
+    <string name="setting_title_swipe_left">Swipe left</string>
+    <string name="setting_title_quick_replies">Quick replies</string>
+    <string name="setting_hint_quick_replies">The sentences offered next to the message input</string>
+    <string name="setting_title_undo_send">Time to undo sending</string>
+    <string name="setting_hint_undo_send">Time to change your mind after Send</string>
+    <string name="setting_title_save_sms">Save SMS</string>
+    <string name="setting_hint_save_sms">Replaces ’ « » ê ç… to keep 160 characters per SMS</string>
+    <string name="setting_title_simple_chars">Remove all accents</string>
+    <string name="setting_hint_simple_chars">More radical: é, è and à become e and a</string>
+    <string name="setting_title_counter">Character counter</string>
+    <string name="setting_hint_counter">Shows the characters and SMS count while typing</string>
+    <string name="setting_title_send_on_enter">Send with Enter</string>
+    <string name="setting_hint_send_on_enter">The Enter key sends instead of starting a new line</string>
+    <string name="setting_title_delivery">Delivery reports</string>
+    <string name="setting_hint_delivery">Know when the message has arrived (✓✓)</string>
+    <string name="setting_title_auto_retry">Automatic resend</string>
+    <string name="setting_hint_auto_retry">Resends unsent SMS when the network comes back</string>
+    <string name="setting_title_smsc">SMS center per SIM</string>
+    <string name="setting_hint_smsc">For operators that ask for an SMS center number</string>
+    <string name="setting_title_long_mms">Long messages as MMS</string>
+    <string name="setting_hint_long_mms">Otherwise sent as several SMS</string>
+    <string name="setting_title_group_mms">Group messages as MMS</string>
+    <string name="setting_hint_group_mms">One conversation for everyone instead of an SMS to each</string>
+    <string name="setting_title_mms_size">Maximum image size</string>
+    <string name="setting_hint_mms_size">Heavier images are reduced before sending</string>
+    <string name="setting_title_notif">Sound and vibration</string>
+    <string name="setting_hint_notif">Android notification settings</string>
+    <string name="setting_title_lock_screen">On the lock screen</string>
+    <string name="setting_title_notif_replies">Suggested replies</string>
+    <string name="setting_hint_notif_replies">Offers fitting replies when the message asks something, greets or thanks</string>
+    <string name="setting_title_blocked_numbers">Blocked numbers</string>
+    <string name="setting_hint_blocked_numbers">Their messages no longer arrive</string>
+    <string name="setting_title_blocked_keywords">Blocked keywords</string>
+    <string name="setting_hint_blocked_keywords">Blocks the messages containing these words</string>
+    <string name="setting_title_keep_spam">Keep blocked messages</string>
+    <string name="setting_hint_keep_spam">In the spam folder instead of deleting them</string>
+    <string name="setting_title_auto_backup">Automatic backup</string>
+    <string name="setting_hint_auto_backup">A regular copy of your messages in a folder</string>
+    <string name="setting_title_export">Export messages</string>
+    <string name="setting_hint_export">A file to keep or move to another phone</string>
+    <string name="setting_title_import">Import messages</string>
+    <string name="setting_hint_import">From an exported file</string>
+    <string name="setting_title_keep_archived">Keep conversations archived</string>
+    <string name="setting_hint_keep_archived">They stay archived when a new message arrives</string>
+    <string name="setting_title_recycle_bin">Recycle bin</string>
+    <string name="setting_hint_recycle_bin">Deleted messages wait there before being erased</string>
+    <string name="setting_title_lock_app">Lock Messages</string>
+    <string name="setting_hint_lock_app">Ask to unlock when opening the app</string>
+    <string name="send_message">Send</string>
+    <string name="search_in_messages">Search messages</string>
+    <string name="pinned_conversations">Pinned</string>
+    <string name="recent_conversations">Recent</string>
+    <string name="sms_message_hint">SMS message</string>
+    <string name="mms_message_hint">MMS message</string>
+    <string name="voice_message">Voice message</string>
+    <string name="voice_message_recording">Recording… Tap OK to add it to the message.</string>
+    <string name="voice_message_too_short">The voice message is too short</string>
+    <string name="voice_message_limit_reached">Recording stopped: the MMS size limit was reached</string>
     <string name="copy_code">Copy code</string>
     <string name="code">Code</string>
     <string name="code_copied">Code copied</string>
-    <string name="enable_delivery_reports">Enable delivery reports</string>
-    <string name="smsc">SMS service center</string>
     <string name="smsc_sim_default">Default of the SIM</string>
     <string name="smsc_sim_number">SIM %d</string>
     <string name="smsc_description">The service center relays your SMS to the network. Change it only if your carrier asks you to: a wrong number prevents sending. Leave empty to use the SIM\'s one.</string>
@@ -228,17 +321,11 @@
     <string name="smsc_sim_value_unknown">The number stored on the SIM cannot be read</string>
     <string name="smsc_use_sim_default">Use the SIM\'s</string>
     <string name="smsc_invalid">Invalid service center number</string>
-    <string name="use_simple_characters">Remove accents and diacritics at sending messages</string>
-    <string name="send_on_enter">Send message on pressing Enter</string>
-    <string name="mms_file_size_limit">Resize sent MMS images</string>
     <string name="mms_file_size_limit_none">No limit</string>
-    <string name="outgoing_messages">Outgoing messages</string>
-    <string name="group_message_mms">Send group messages as MMS</string>
     <string name="send_group_message">Group message format</string>
     <string name="group_message_send_description">Group MMS keeps replies in one conversation, but carrier charges may apply. Sending separately sends one message to each person. You can change this later in app settings.</string>
     <string name="group_mms">Group MMS</string>
     <string name="separate_messages">Send separately</string>
-    <string name="send_long_message_mms">Send long messages as MMS</string>
     <!-- Export / Import -->
     <string name="messages">Messages</string>
     <string name="keywords">Keywords</string>
@@ -317,4 +404,111 @@
         Haven't found some strings? There's more at
         https://github.com/FossifyOrg/Commons/tree/master/commons/src/main/res
     -->
+    <string name="setting_group_display">Display</string>
+    <string name="setting_group_gestures">Gestures</string>
+    <string name="setting_group_replies">Replies</string>
+    <string name="setting_group_before_sending">Before sending</string>
+    <string name="setting_group_reliability">Reliability</string>
+    <string name="setting_group_mms">MMS</string>
+    <string name="setting_group_auto_backup">Automatic backup</string>
+    <string name="setting_group_transfer">Transfer</string>
+    <string name="setting_group_archive">Archive</string>
+    <string name="setting_group_recycle_bin">Recycle bin</string>
+    <string name="setting_hint_language">The language of the app</string>
+    <string name="setting_hint_use_english">Restarts the app</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+
+    <!-- App lock -->
+    <string name="lock_title_locked">Messages is locked</string>
+    <string name="lock_confirm_identity">Confirm it’s you</string>
+    <string name="lock_hint_device">Unlock with your fingerprint, your face or your phone’s code</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_hint_pin">Enter your code</string>
+    <string name="lock_hint_pin_biometric">Enter your code, or use your fingerprint</string>
+    <string name="lock_wrong_code">Wrong code</string>
+    <plurals name="lock_attempts_left">
+        <item quantity="one">%d more attempt before a pause</item>
+        <item quantity="other">%d more attempts before a pause</item>
+    </plurals>
+    <string name="lock_too_many">Too many attempts</string>
+    <string name="lock_wait">Try again in %s. The pause doubles with each new series of mistakes.</string>
+    <string name="lock_prompt_title">Unlock Messages</string>
+    <string name="lock_prompt_use_code">Use the code</string>
+    <string name="lock_choose_code">Choose a code</string>
+    <string name="lock_choose_code_hint">4 to 8 digits</string>
+    <string name="lock_confirm_code">Type the code again</string>
+    <string name="lock_codes_differ">The two codes differ, start again</string>
+    <string name="lock_use_fingerprint">Use fingerprint</string>
+    <string name="lock_erase">Erase</string>
+    <string name="lock_no_device_lock">This phone no longer has a screen lock, so the app lock was turned off</string>
+    <string name="lock_pattern_dropped">Your pattern lock stays on for now but will go away: choose a new lock in Settings › Security.</string>
+    <string name="lock_needs_device_lock">Set up a screen lock on the phone first, or use an app code</string>
+    <string name="setting_title_lock_method">Method</string>
+    <string name="lock_method_device">Phone lock</string>
+    <string name="lock_method_pin">App code</string>
+    <string name="setting_hint_lock_device">Fingerprint, face or your phone’s code: nothing more to remember</string>
+    <string name="setting_title_change_code">Change the code</string>
+    <string name="setting_title_lock_biometrics">Unlock with fingerprint</string>
+    <string name="setting_hint_lock_biometrics">Instead of typing the code</string>
+    <string name="setting_title_relock_after">Lock again after</string>
+    <string name="setting_hint_relock_after">Time spent outside the app</string>
+    <string name="relock_immediately">Immediately</string>
+    <string name="relock_minutes">%d min</string>
+    <string name="setting_title_hide_recents">Hide in recent apps</string>
+    <string name="setting_hint_hide_recents">The preview and screenshots stay blank</string>
+    <string name="setting_group_lock">Lock</string>
+    <string name="setting_group_privacy">Privacy</string>
+    <string name="scroll_to_bottom">Go to the latest message</string>
+    <string name="theme_screen_title">Colors and theme</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_black">Black</string>
+    <string name="theme_custom">Custom</string>
+    <string name="wallpaper_colors">Wallpaper colors</string>
+    <string name="wallpaper_colors_hint">The app takes the tones of your wallpaper</string>
+    <string name="theme_custom_colors">Custom colors</string>
+    <string name="other_color">Other color</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_saturation">Saturation</string>
+    <string name="color_brightness">Brightness</string>
+    <string name="theme_icon_and_font">Icon and font</string>
+    <!-- Conversation details -->
+    <string name="details_call">Call</string>
+    <string name="details_contact">Contact</string>
+    <string name="details_search">Search</string>
+    <string name="details_mute">Mute</string>
+    <string name="details_unmute">Unmute</string>
+    <string name="details_add">Add</string>
+    <string name="details_rename">Rename</string>
+    <string name="details_media">Photos, videos and files</string>
+    <string name="details_see_all">See all</string>
+    <string name="details_no_media">No photos or files yet</string>
+    <plurals name="details_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="details_links">
+        <item quantity="one">%d link</item>
+        <item quantity="other">%d links</item>
+    </plurals>
+    <plurals name="details_contacts">
+        <item quantity="one">%d contact</item>
+        <item quantity="other">%d contacts</item>
+    </plurals>
+    <plurals name="details_participants">
+        <item quantity="one">%d participant</item>
+        <item quantity="other">%d participants</item>
+    </plurals>
+    <string name="details_group_mms">Group MMS</string>
+    <string name="details_scheduled">Scheduled messages</string>
+    <string name="details_notifications_default">Default</string>
+    <string name="details_notifications_custom">Custom</string>
+    <string name="details_notifications_custom_hint">Own sound and vibration</string>
+    <string name="details_block">Block this number</string>
+    <string name="details_delete">Delete the conversation</string>
+    <string name="media_photos_videos">Photos and videos</string>
+    <string name="media_files">Files</string>
+    <string name="media_links">Links</string>
+    <string name="clear_search_text">Clear the search</string>
 </resources>

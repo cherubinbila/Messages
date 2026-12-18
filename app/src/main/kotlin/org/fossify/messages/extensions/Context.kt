@@ -55,6 +55,7 @@ import org.fossify.messages.databases.MessagesDatabase
 import org.fossify.messages.helpers.AttachmentUtils.parseAttachmentNames
 import org.fossify.messages.helpers.isConversationMuted
 import org.fossify.messages.helpers.Config
+import org.fossify.messages.helpers.GsmCharset
 import org.fossify.messages.helpers.FILE_SIZE_NONE
 import org.fossify.messages.helpers.MAX_MESSAGE_LENGTH
 import org.fossify.messages.helpers.MESSAGES_LIMIT
@@ -1184,7 +1185,11 @@ fun Context.getNotificationBitmap(photoUri: String): Bitmap? {
 }
 
 fun Context.removeDiacriticsIfNeeded(text: String): String {
-    return if (config.useSimpleCharacters) text.normalizeString() else text
+    return when {
+        config.useSimpleCharacters -> text.normalizeString()
+        config.saveSmsCharacters -> GsmCharset.toGsmIfCheaper(text)
+        else -> text
+    }
 }
 
 fun Context.getSmsDraft(threadId: Long): String {

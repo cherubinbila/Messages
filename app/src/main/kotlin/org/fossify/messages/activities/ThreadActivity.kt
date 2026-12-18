@@ -1,5 +1,8 @@
 package org.fossify.messages.activities
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlarmManager
@@ -29,9 +32,10 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MenuItem
+import androidx.activity.result.contract.ActivityResultContracts
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.OvershootInterpolator
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import android.widget.LinearLayout.LayoutParams
@@ -40,7 +44,6 @@ import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
 import androidx.core.os.BundleCompat
@@ -49,20 +52,17 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.documentfile.provider.DocumentFile
 import androidx.recyclerview.widget.ItemTouchHelper
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import org.fossify.commons.dialogs.ConfirmationDialog
-import org.fossify.commons.dialogs.PermissionRequiredDialog
-import org.fossify.commons.dialogs.RadioGroupDialog
+import org.fossify.messages.dialogs.ConfirmationDialog
+import org.fossify.messages.dialogs.PermissionRequiredDialog
+import org.fossify.messages.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.addBlockedNumber
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.copyToClipboard
-import org.fossify.commons.extensions.darkenColor
 import org.fossify.commons.extensions.formatDate
 import org.fossify.commons.extensions.getBottomNavigationBackgroundColor
 import org.fossify.commons.extensions.getContrastColor
@@ -80,7 +80,6 @@ import org.fossify.commons.extensions.isDynamicTheme
 import org.fossify.commons.extensions.isVisible
 import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.maybeShowNumberPickerDialog
-import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.extensions.notificationManager
 import org.fossify.commons.extensions.onTextChangeListener
 import org.fossify.commons.extensions.openRequestExactAlarmSettings
@@ -97,6 +96,7 @@ import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.MyContactsContentProvider
 import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_READ_PHONE_STATE
+import org.fossify.commons.helpers.PERMISSION_RECORD_AUDIO
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.VcfExporter
 import org.fossify.commons.helpers.ensureBackgroundThread
@@ -106,23 +106,27 @@ import org.fossify.commons.models.RadioItem
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.BuildConfig
 import org.fossify.messages.R
-import org.fossify.messages.adapters.AttachmentsAdapter
-import org.fossify.messages.adapters.AutoCompleteTextViewAdapter
-import org.fossify.messages.adapters.MessageSwipeToReply
-import org.fossify.messages.adapters.ThreadAdapter
+import org.fossify.messages.ui.thread.ComposerAttachments
+import org.fossify.messages.ui.thread.ManagePeopleActions
+import org.fossify.messages.ui.thread.ManagePeoplePanel
+import org.fossify.messages.ui.thread.ManagePeopleState
+import org.fossify.messages.ui.thread.ScrollDownButton
+import org.fossify.messages.ui.thread.ScrollDownState
+import org.fossify.messages.ui.thread.ShortCodeNotice
 import org.fossify.messages.databinding.ActivityThreadBinding
-import org.fossify.messages.databinding.ItemSelectedContactBinding
 import org.fossify.messages.dialogs.GroupMessageSendDialog
 import org.fossify.messages.dialogs.InvalidNumberDialog
 import org.fossify.messages.dialogs.RemindLaterDialog
 import org.fossify.messages.dialogs.RenameConversationDialog
 import org.fossify.messages.dialogs.ScheduleMessageDialog
+import org.fossify.messages.dialogs.VoiceRecorderDialog
 import org.fossify.messages.extensions.clearExpiredScheduledMessages
 import org.fossify.messages.extensions.config
 import org.fossify.messages.helpers.MessageQuote
 import org.fossify.messages.helpers.askMuteConversations
 import org.fossify.messages.helpers.isConversationMuted
 import org.fossify.messages.helpers.unmuteConversations
+import org.fossify.messages.helpers.buildReactionRemovalText
 import org.fossify.messages.helpers.buildReactionText
 import org.fossify.messages.helpers.ReactionParser
 import org.fossify.messages.helpers.getPendingSmsAutoRetryIds
@@ -151,7 +155,6 @@ import org.fossify.messages.extensions.getThreadTitle
 import org.fossify.messages.extensions.indexOfFirstOrNull
 import org.fossify.messages.extensions.isGifMimeType
 import org.fossify.messages.extensions.isImageMimeType
-import org.fossify.messages.extensions.launchConversationDetails
 import org.fossify.messages.extensions.markMessageRead
 import org.fossify.messages.extensions.markThreadMessagesRead
 import org.fossify.messages.extensions.markThreadMessagesUnread
@@ -188,6 +191,8 @@ import org.fossify.messages.helpers.PICK_SAVE_DIR_INTENT
 import org.fossify.messages.helpers.PICK_SAVE_FILE_INTENT
 import org.fossify.messages.helpers.PICK_VIDEO_INTENT
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
+import org.fossify.messages.helpers.SEARCHED_MESSAGE_IS_MMS
+import org.fossify.messages.helpers.setMessagesStarred
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
 import org.fossify.messages.helpers.REMIND_LATER
@@ -218,6 +223,28 @@ import org.fossify.messages.models.ThreadSearchHit
 import org.fossify.messages.models.MessageAttachment
 import org.fossify.messages.models.SIMCard
 import org.fossify.messages.models.ThreadItem
+import org.fossify.messages.ui.theme.MessagesTheme
+import org.fossify.commons.R as CommonsR
+import org.fossify.messages.ui.thread.AttachmentPicker
+import org.fossify.messages.ui.thread.PickerAction
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Mic
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PhotoCamera
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.VideoLibrary
+import androidx.compose.material.icons.outlined.Videocam
+import org.fossify.messages.ui.thread.SendButtonIcon
+import org.fossify.messages.ui.thread.ThreadComposer
+import org.fossify.messages.ui.thread.ThreadComposerActions
+import org.fossify.messages.ui.thread.ThreadComposerState
+import org.fossify.messages.ui.thread.ThreadMessagesController
+import org.fossify.messages.ui.thread.ThreadSearchTopBar
+import org.fossify.messages.ui.thread.ThreadSelectionTopBar
+import org.fossify.messages.ui.thread.ThreadTopBar
+import org.fossify.messages.ui.thread.ThreadTopBarState
 import org.fossify.messages.models.ThreadItem.ThreadDateTime
 import org.fossify.messages.models.ThreadItem.ThreadError
 import org.fossify.messages.models.ThreadItem.ThreadReactions
@@ -230,8 +257,31 @@ import java.io.File
 
 class ThreadActivity : SimpleActivity() {
     private var threadId = 0L
+    private var messagesController: ThreadMessagesController? = null
     private var replyQuote: String? = null
+    private var isSendButtonMic = false
+    private val threadHeader by lazy { ThreadTopBarState(this) }
+    private val composer by lazy { ThreadComposerState(this) }
+    private val detailsLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        runDetailsAction(it.data?.getStringExtra(ConversationDetailsActivity.EXTRA_ACTION))
+    }
+    // The messages' controller, once made, for the top bar to follow its selection
+    private var shownController by mutableStateOf<ThreadMessagesController?>(null)
+    private val peoplePanel = ManagePeopleState()
+    private val scrollDown = ScrollDownState()
+    private val composerAttachments by lazy {
+        ComposerAttachments(this, composer.attachments, ::checkSendMessageAvailability)
+    }
+    private val messageInput get() = composer.input
+
+    // The operator of each SIM of availableSIMCards, shown under the contact's name
+    private val simOperators = ArrayList<String>()
+
+    @Volatile
+    private var threadReactions: ThreadReactionsSummary? = null
+    private val undoSendBar by lazy { UndoSendBar(binding.root, binding.messageHolder.root) }
     private var currentSIMCardIndex = 0
+    private var simClickAction: () -> Unit = {}
     @Volatile
     private var isActivityVisible = false
     @Volatile
@@ -270,8 +320,6 @@ class ThreadActivity : SimpleActivity() {
     private val searchBar by lazy {
         ThreadSearchBar(
             activity = this,
-            binding = binding.threadSearch,
-            toolbar = binding.threadToolbar,
             search = ::searchConversation,
             onHighlightChanged = { query, hit ->
                 getOrCreateThreadAdapter().setSearchHighlight(query, hit?.let { it.id to it.isMms })
@@ -299,16 +347,22 @@ class ThreadActivity : SimpleActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
-        setupOptionsMenu()
+        setupTopBar()
+        setupComposer()
+        setupOverlays()
         refreshMenuItems()
         setupEdgeToEdge(
             padBottomImeAndSystem = listOf(
                 binding.messageHolder.root,
-                binding.shortCodeHolder.root
+                binding.shortCodeHolder
             )
         )
         setupMessagingEdgeToEdge()
         setupMaterialScrollListener(null, binding.threadAppbar)
+        // Opened from a conversation's details in the list, to search or add people right away
+        intent.getStringExtra(ConversationDetailsActivity.EXTRA_ACTION)?.let { action ->
+            binding.root.post { runDetailsAction(action) }
+        }
 
         val extras = intent.extras
         if (extras == null) {
@@ -322,7 +376,7 @@ class ThreadActivity : SimpleActivity() {
             askRemindLaterFromNotification()
         }
         intent.getStringExtra(THREAD_TITLE)?.let {
-            binding.threadToolbar.title = it
+            threadHeader.title = it
         }
         isRecycleBin = intent.getBooleanExtra(IS_RECYCLE_BIN, false)
         isLaunchedFromShortcut = intent.getBooleanExtra(IS_LAUNCHED_FROM_SHORTCUT, false)
@@ -367,6 +421,8 @@ class ThreadActivity : SimpleActivity() {
             navigationIcon = NavigationIcon.Arrow,
             topBarColor = getProperBackgroundColor()
         )
+        threadHeader.refreshStyle()
+        composer.refreshStyle()
 
         isActivityVisible = true
 
@@ -384,21 +440,24 @@ class ThreadActivity : SimpleActivity() {
             val smsDraft = getSmsDraft(threadId)
             if (smsDraft.isNotEmpty()) {
                 runOnUiThread {
-                    binding.messageHolder.threadTypeMessage.setText(smsDraft)
-                    binding.messageHolder.threadTypeMessage.setSelection(smsDraft.length)
+                    messageInput.setText(smsDraft)
+                    messageInput.setSelection(smsDraft.length)
                 }
             }
 
             markThreadMessagesRead(threadId)
         }
 
-        val bottomBarColor = getBottomBarColor()
-        binding.messageHolder.root.setBackgroundColor(bottomBarColor)
-        binding.shortCodeHolder.root.setBackgroundColor(bottomBarColor)
+        // The message bar sits on the page itself, as in the mockup: no band of another tone
+        val pageColor = getProperBackgroundColor()
+        binding.messageHolder.root.setBackgroundColor(pageColor)
+        binding.shortCodeHolder.setBackgroundColor(pageColor)
     }
 
     override fun onPause() {
         super.onPause()
+        // A message waiting to be sent must not wait for a screen that is gone
+        undoSendBar.flush()
         saveDraftMessage()
         bus?.post(Events.RefreshConversations())
         isActivityVisible = false
@@ -411,6 +470,11 @@ class ThreadActivity : SimpleActivity() {
     }
 
     override fun onBackPressedCompat(): Boolean {
+        val selecting = messagesController?.takeIf { it.isSelecting() }
+        if (selecting != null) {
+            selecting.clearSelection()
+            return true
+        }
         if (searchBar.isOpen) {
             searchBar.close()
             return true
@@ -431,7 +495,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun saveDraftMessage() {
-        val draftMessage = binding.messageHolder.threadTypeMessage.value
+        val draftMessage = messageInput.value
         ensureBackgroundThread {
             if (draftMessage.isNotEmpty() && getAttachmentSelections().isEmpty()) {
                 saveSmsDraft(draftMessage, threadId)
@@ -444,7 +508,7 @@ class ThreadActivity : SimpleActivity() {
     private fun refreshMenuItems() {
         val firstPhoneNumber = participants.firstOrNull()?.phoneNumbers?.firstOrNull()?.value
         val archiveAvailable = config.isArchiveAvailable
-        binding.threadToolbar.menu.apply {
+        threadHeader.menu.apply {
             findItem(R.id.delete).isVisible = threadItems.isNotEmpty()
             findItem(R.id.restore).isVisible = threadItems.isNotEmpty() && isRecycleBin
             findItem(R.id.archive).isVisible =
@@ -472,14 +536,114 @@ class ThreadActivity : SimpleActivity() {
             findItem(R.id.copy_number).isVisible =
                 participants.size == 1 && !firstPhoneNumber.isNullOrEmpty() && !isRecycleBin
         }
+        threadHeader.menuChanged()
     }
 
-    private fun setupOptionsMenu() {
-        binding.threadToolbar.setOnMenuItemClickListener { menuItem ->
-            if (participants.isEmpty()) return@setOnMenuItemClickListener true
-            if (handleNotificationMenuItem(menuItem.itemId)) return@setOnMenuItemClickListener true
-            return@setOnMenuItemClickListener handleMenuItemAction(menuItem)
+    /** The people panel above the messages and the button down to the last one. */
+    private fun setupOverlays() {
+        val peopleActions = ManagePeopleActions(
+            onAddContact = { contact ->
+                maybeShowNumberPickerDialog(contact.phoneNumbers) { phoneNumber ->
+                    addSelectedContact(contact.copy(phoneNumbers = arrayListOf(phoneNumber)))
+                }
+            },
+            onAddNumber = ::addTypedNumber,
+            onRemove = { removeSelectedContact(it.rawId) },
+            onConfirm = ::confirmPeople,
+        )
+        binding.threadAddContacts.setContent {
+            MessagesTheme(composer.styleVersion) { ManagePeoplePanel(peoplePanel, peopleActions) }
         }
+        binding.scrollToBottom.setContent {
+            MessagesTheme(composer.styleVersion) { ScrollDownButton(scrollDown, onClick = ::scrollToBottom) }
+        }
+    }
+
+    private fun addTypedNumber(number: String) {
+        val phoneNumber = PhoneNumber(number, 0, "", number)
+        addSelectedContact(
+            SimpleContact(
+                rawId = number.hashCode(),
+                contactId = number.hashCode(),
+                name = number,
+                photoUri = "",
+                phoneNumbers = arrayListOf(phoneNumber),
+                birthdays = ArrayList(),
+                anniversaries = ArrayList(),
+            )
+        )
+    }
+
+    private fun setupComposer() {
+        composer.attachmentActions = composerAttachments.actions
+        val actions = ThreadComposerActions(
+            onAddAttachment = ::toggleAttachmentPicker,
+            onQuickReplies = ::showQuickReplies,
+            onSimClick = { simClickAction() },
+            onSend = { if (isSendButtonMic && !isScheduledMessage) recordVoiceMessage() else sendMessage() },
+            onSendLongClick = {
+                if (!isScheduledMessage && !isSendButtonMic) {
+                    launchScheduleSendDialog()
+                }
+            },
+            onCancelReply = ::cancelReply,
+            onScheduled = { discard ->
+                if (discard) discardScheduledMessage() else launchScheduleSendDialog(scheduledDateTime)
+            },
+        )
+        binding.messageHolder.threadComposer.setContent {
+            MessagesTheme(composer.styleVersion) {
+                ThreadComposer(composer, actions)
+            }
+        }
+    }
+
+    private fun toggleAttachmentPicker() {
+        if (binding.messageHolder.attachmentPickerHolder.isVisible()) {
+            isAttachmentPickerVisible = false
+            hideAttachmentPicker()
+            window.insetsController(messageInput).show(WindowInsetsCompat.Type.ime())
+        } else {
+            isAttachmentPickerVisible = true
+            showAttachmentPicker()
+            window.insetsController(messageInput).hide(WindowInsetsCompat.Type.ime())
+        }
+        binding.messageHolder.root.requestApplyInsets()
+    }
+
+    private fun setupTopBar() {
+        binding.threadTopBar.setContent {
+            MessagesTheme(threadHeader.styleVersion) {
+                if (searchBar.isOpen) {
+                    ThreadSearchTopBar(searchBar)
+                    return@MessagesTheme
+                }
+                val selecting = shownController?.takeIf { it.isSelecting() }
+                if (selecting != null) {
+                    ThreadSelectionTopBar(selecting)
+                    return@MessagesTheme
+                }
+                ThreadTopBar(
+                    state = threadHeader,
+                    onBack = {
+                        hideKeyboard()
+                        finish()
+                    },
+                    onTitleClick = {
+                        threadHeader.menu.findItem(R.id.conversation_details)
+                            ?.takeIf { it.isVisible }
+                            ?.let { onTopBarMenuItem(it) }
+                    },
+                    onMenuItem = ::onTopBarMenuItem,
+                )
+            }
+        }
+    }
+
+    private fun onTopBarMenuItem(menuItem: MenuItem) {
+        if (participants.isEmpty()) return
+        if (handleNotificationMenuItem(menuItem.itemId)) return
+        handleMenuItemAction(menuItem)
     }
 
     /** The search and the notification items of the menu; returns whether [itemId] was one. */
@@ -506,7 +670,7 @@ class ThreadActivity : SimpleActivity() {
             R.id.archive -> archiveConversation()
             R.id.unarchive -> unarchiveConversation()
             R.id.rename_conversation -> renameConversation()
-            R.id.conversation_details -> launchConversationDetails(threadId)
+            R.id.conversation_details -> openDetails()
             R.id.add_number_to_contact -> addNumberToContact()
             R.id.copy_number -> copyNumberToClipboard()
             R.id.dial_number -> dialNumber()
@@ -568,7 +732,7 @@ class ThreadActivity : SimpleActivity() {
             runOnUiThread {
                 if (cachedMessages.isEmpty() && !isSpecialNumber()) {
                     window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-                    binding.messageHolder.threadTypeMessage.requestFocus()
+                    messageInput.requestFocus()
                 }
 
                 setupThreadTitle()
@@ -719,29 +883,21 @@ class ThreadActivity : SimpleActivity() {
         return messages.hashCode() == cachedMessagesCode
     }
 
-    private fun getOrCreateThreadAdapter(): ThreadAdapter {
-        var currAdapter = binding.threadMessagesList.adapter
-        if (currAdapter == null) {
-            currAdapter = ThreadAdapter(
-                activity = this,
-                recyclerView = binding.threadMessagesList,
-                itemClick = { handleItemClick(it) },
-                isRecycleBin = isRecycleBin,
-                deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
-                    deleteMessages(
-                        messages,
-                        toRecycleBin,
-                        fromRecycleBin
-                    )
-                },
-                onQuoteClick = ::jumpToQuotedMessage
-            )
-
-            binding.threadMessagesList.adapter = currAdapter
-            ItemTouchHelper(MessageSwipeToReply(this, currAdapter) { startReply(it) })
-                .attachToRecyclerView(binding.threadMessagesList)
+    private fun getOrCreateThreadAdapter(): ThreadMessagesController {
+        return messagesController ?: ThreadMessagesController(
+            activity = this,
+            isRecycleBin = isRecycleBin,
+            onItemClick = { handleItemClick(it) },
+            onQuoteClick = ::jumpToQuotedMessage,
+            onReply = ::startReply,
+            deleteMessages = { messages, toRecycleBin, fromRecycleBin ->
+                deleteMessages(messages, toRecycleBin, fromRecycleBin)
+            },
+        ).also {
+            messagesController = it
+            shownController = it
+            it.attach(binding.threadMessagesList)
         }
-        return currAdapter as ThreadAdapter
     }
 
     private fun setupAdapter() {
@@ -774,43 +930,7 @@ class ThreadActivity : SimpleActivity() {
 
         SimpleContactsHelper(this).getAvailableContacts(false) { contacts ->
             contacts.addAll(privateContacts)
-            runOnUiThread {
-                val adapter = AutoCompleteTextViewAdapter(this, contacts)
-                binding.addContactOrNumber.setAdapter(adapter)
-                binding.addContactOrNumber.imeOptions = EditorInfo.IME_ACTION_NEXT
-                binding.addContactOrNumber.setOnItemClickListener { _, _, position, _ ->
-                    val currContacts =
-                        (binding.addContactOrNumber.adapter as AutoCompleteTextViewAdapter).resultList
-                    val selectedContact = currContacts[position]
-                    maybeShowNumberPickerDialog(selectedContact.phoneNumbers) { phoneNumber ->
-                        val contactWithSelectedNumber = selectedContact.copy(
-                            phoneNumbers = arrayListOf(phoneNumber)
-                        )
-                        addSelectedContact(contactWithSelectedNumber)
-                    }
-                }
-
-                binding.addContactOrNumber.onTextChangeListener {
-                    binding.confirmInsertedNumber.beVisibleIf(it.length > 2)
-                }
-            }
-        }
-
-        runOnUiThread {
-            binding.confirmInsertedNumber.setOnClickListener {
-                val number = binding.addContactOrNumber.value
-                val phoneNumber = PhoneNumber(number, 0, "", number)
-                val contact = SimpleContact(
-                    rawId = number.hashCode(),
-                    contactId = number.hashCode(),
-                    name = number,
-                    photoUri = "",
-                    phoneNumbers = arrayListOf(phoneNumber),
-                    birthdays = ArrayList(),
-                    anniversaries = ArrayList()
-                )
-                addSelectedContact(contact)
-            }
+            runOnUiThread { peoplePanel.contacts = contacts.toList() }
         }
     }
 
@@ -819,9 +939,8 @@ class ThreadActivity : SimpleActivity() {
      * and the last one can be a small status row, so allow a couple of items below the screen.
      */
     private fun isScrolledToBottom(): Boolean {
-        val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-        val lastVisiblePosition = layoutManager.findLastVisibleItemPosition()
-        return lastVisiblePosition >= getOrCreateThreadAdapter().itemCount - SCROLL_TO_BOTTOM_TOLERANCE
+        val controller = getOrCreateThreadAdapter()
+        return controller.lastVisibleIndex() >= controller.itemCount - SCROLL_TO_BOTTOM_TOLERANCE
     }
 
     private fun countNewReceivedMessages(oldItems: List<ThreadItem>, newItems: List<ThreadItem>): Int {
@@ -830,43 +949,32 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun showScrollToBottomButton() {
-        binding.scrollToBottomFab.show()
-        binding.scrollToBottomBadge.apply {
-            beVisibleIf(newMessagesBelowCount > 0)
-            text = if (newMessagesBelowCount > MAX_SCROLL_BADGE_COUNT) {
-                "$MAX_SCROLL_BADGE_COUNT+"
-            } else {
-                newMessagesBelowCount.toString()
-            }
-        }
+        scrollDown.newBelow = newMessagesBelowCount
+        scrollDown.isVisible = true
     }
 
     private fun hideScrollToBottomButton() {
         newMessagesBelowCount = 0
-        binding.scrollToBottomFab.hide()
-        binding.scrollToBottomBadge.beGone()
+        scrollDown.isVisible = false
+        scrollDown.newBelow = 0
     }
 
     private fun scrollToBottom() {
         val position = getOrCreateThreadAdapter().currentList.lastIndex
         if (position >= 0) {
-            binding.threadMessagesList.smoothScrollToPosition(position)
+            getOrCreateThreadAdapter().scrollToIndex(position, smoothScroll = true)
         }
     }
 
     private fun setupScrollListener() {
-        binding.threadMessagesList.onScroll(
-            onScrolled = { dx, dy ->
+        val controller = getOrCreateThreadAdapter()
+        controller.onScroll(
+            onScrolled = {
                 tryLoadMoreMessages()
-                val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-                val lastVisibleItemPosition = layoutManager.findLastCompletelyVisibleItemPosition()
-                val isCloseToBottom =
-                    lastVisibleItemPosition >= getOrCreateThreadAdapter().itemCount - SCROLL_TO_BOTTOM_FAB_LIMIT
+                val isCloseToBottom = controller.lastVisibleIndex() >= controller.itemCount - SCROLL_TO_BOTTOM_FAB_LIMIT
                 if (isCloseToBottom) hideScrollToBottomButton() else showScrollToBottomButton()
             },
-            onScrollStateChanged = { newState ->
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) tryLoadMoreMessages()
-            }
+            onStopped = { tryLoadMoreMessages() }
         )
     }
 
@@ -895,7 +1003,7 @@ class ThreadActivity : SimpleActivity() {
 
         val addresses = participants.getAddresses()
         if (message.isMMS || message.body.isEmpty() || addresses.size > 1) {
-            binding.messageHolder.threadTypeMessage.setText(message.body)
+            messageInput.setText(message.body)
             return
         }
 
@@ -999,6 +1107,33 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
+    /** Scrolls to the message the conversation was opened for, from a search or the starred messages. */
+    private fun jumpToSearchedMessage() {
+        val searchedMessageId = intent.getLongExtra(SEARCHED_MESSAGE_ID, -1L)
+        val isMms = if (intent.hasExtra(SEARCHED_MESSAGE_IS_MMS)) {
+            intent.getBooleanExtra(SEARCHED_MESSAGE_IS_MMS, false)
+        } else {
+            null
+        }
+        intent.removeExtra(SEARCHED_MESSAGE_ID)
+        intent.removeExtra(SEARCHED_MESSAGE_IS_MMS)
+        if (searchedMessageId != -1L) {
+            jumpToMessage(searchedMessageId, isMms)
+        }
+    }
+
+    /** Stars [messages] or removes their star, then shows it on them. */
+    fun setMessagesStarred(messages: List<Message>, starred: Boolean) {
+        val title = threadHeader.title
+        ensureBackgroundThread {
+            setMessagesStarred(messages, title, starred)
+            runOnUiThread {
+                toast(if (starred) R.string.message_starred else R.string.message_unstarred)
+                getOrCreateThreadAdapter().notifyItemRangeChanged(0, getOrCreateThreadAdapter().itemCount)
+            }
+        }
+    }
+
     /** Scrolls to the message that [quote], in [message], replies to: the latest one before it. */
     private fun jumpToQuotedMessage(message: Message, quote: MessageQuote) {
         val isQuoted = { body: String, date: Long, key: Long ->
@@ -1073,19 +1208,14 @@ class ThreadActivity : SimpleActivity() {
 
     private fun scrollToThreadItem(index: Int, smoothScroll: Boolean) {
         if (index == -1) return
-        if (smoothScroll) {
-            binding.threadMessagesList.smoothScrollToPosition(index)
-        } else {
-            // Shows the message a bit below the top, where the eye looks first
-            val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-            layoutManager.scrollToPositionWithOffset(index, binding.threadMessagesList.height / SEARCH_HIT_OFFSET_RATIO)
-        }
+        // Shows the message a bit below the top, where the eye looks first
+        val offset = if (smoothScroll) 0 else getOrCreateThreadAdapter().viewportHeight() / SEARCH_HIT_OFFSET_RATIO
+        getOrCreateThreadAdapter().scrollToIndex(index, smoothScroll, offset)
     }
 
     private fun tryLoadMoreMessages() {
         if (isJumpingToMessage) return
-        val layoutManager = binding.threadMessagesList.layoutManager as LinearLayoutManager
-        if (layoutManager.findFirstVisibleItemPosition() <= PREFETCH_THRESHOLD) {
+        if (getOrCreateThreadAdapter().firstVisibleIndex() <= PREFETCH_THRESHOLD) {
             loadMoreMessages()
         }
     }
@@ -1145,11 +1275,7 @@ class ThreadActivity : SimpleActivity() {
                 setupConversation()
                 setupCachedMessages {
                     setupThread {
-                        val searchedMessageId = intent.getLongExtra(SEARCHED_MESSAGE_ID, -1L)
-                        intent.removeExtra(SEARCHED_MESSAGE_ID)
-                        if (searchedMessageId != -1L) {
-                            jumpToMessage(searchedMessageId)
-                        }
+                        jumpToSearchedMessage()
                     }
                     setupScrollListener()
                 }
@@ -1186,50 +1312,26 @@ class ThreadActivity : SimpleActivity() {
         val textColor = getProperTextColor()
 
         binding.messageHolder.apply {
-            threadSendMessage.setTextColor(textColor)
-            threadSendMessage.compoundDrawables.forEach {
-                it?.applyColorFilter(textColor)
-            }
+            updateSendButtonDrawable()
 
-            confirmManageContacts.applyColorFilter(textColor)
-            threadAddAttachment.applyColorFilter(textColor)
-            threadQuickReplies.applyColorFilter(textColor)
-
-            val properPrimaryColor = getProperPrimaryColor()
-            threadMessagesFastscroller.updateColors(properPrimaryColor)
-
-            threadCharacterCounter.beVisibleIf(config.showCharacterCounter)
-            threadCharacterCounter.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
-
-            threadTypeMessage.setTextSize(TypedValue.COMPLEX_UNIT_PX, getTextSize())
-            threadSendMessage.setOnClickListener {
-                sendMessage()
-            }
-
-            threadSendMessage.setOnLongClickListener {
-                if (!isScheduledMessage) {
-                    launchScheduleSendDialog()
-                }
-                true
-            }
-
-            threadSendMessage.isClickable = false
-            threadTypeMessage.onTextChangeListener {
+            val textSize = getTextSize()
+            messageInput.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+            messageInput.setColors(textColor, getProperPrimaryColor(), getProperBackgroundColor())
+            messageInput.onTextChangeListener {
                 checkSendMessageAvailability()
-                val messageString = if (config.useSimpleCharacters) {
-                    it.normalizeString()
-                } else {
-                    it
-                }
+                val messageString = removeDiacriticsIfNeeded(it)
                 val messageLength = SmsMessage.calculateLength(messageString, false)
-                @SuppressLint("SetTextI18n")
-                threadCharacterCounter.text = "${messageLength[2]}/${messageLength[0]}"
+                composer.counterText = if (config.showCharacterCounter) {
+                    "${messageLength[2]}/${messageLength[0]}"
+                } else {
+                    null
+                }
             }
 
             if (config.sendOnEnter) {
-                threadTypeMessage.inputType = EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES
-                threadTypeMessage.imeOptions = EditorInfo.IME_ACTION_SEND
-                threadTypeMessage.setOnEditorActionListener { _, action, _ ->
+                messageInput.inputType = EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES
+                messageInput.imeOptions = EditorInfo.IME_ACTION_SEND
+                messageInput.setOnEditorActionListener { _, action, _ ->
                     if (action == EditorInfo.IME_ACTION_SEND) {
                         dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
                         return@setOnEditorActionListener true
@@ -1237,7 +1339,7 @@ class ThreadActivity : SimpleActivity() {
                     false
                 }
 
-                threadTypeMessage.setOnKeyListener { _, keyCode, event ->
+                messageInput.setOnKeyListener { _, keyCode, event ->
                     if (keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP) {
                         sendMessage()
                         return@setOnKeyListener true
@@ -1246,45 +1348,7 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
 
-            confirmManageContacts.setOnClickListener {
-                hideKeyboard()
-                threadAddContacts.beGone()
-
-                val numbers = HashSet<String>()
-                participants.forEach { contact ->
-                    contact.phoneNumbers.forEach {
-                        numbers.add(it.normalizedNumber)
-                    }
-                }
-
-                val newThreadId = getThreadId(numbers)
-                if (threadId != newThreadId) {
-                    hideKeyboard()
-                    Intent(this@ThreadActivity, ThreadActivity::class.java).apply {
-                        putExtra(THREAD_ID, newThreadId)
-                        putExtra(THREAD_NUMBER, Gson().toJson(numbers))
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        startActivity(this)
-                    }
-                }
-            }
-
-            threadTypeMessage.setText(intent.getStringExtra(THREAD_TEXT))
-            threadQuickReplies.setOnClickListener { showQuickReplies() }
-            threadAddAttachment.setOnClickListener {
-                if (attachmentPickerHolder.isVisible()) {
-                    isAttachmentPickerVisible = false
-                    hideAttachmentPicker()
-                    window.insetsController(binding.messageHolder.threadTypeMessage)
-                        .show(WindowInsetsCompat.Type.ime())
-                } else {
-                    isAttachmentPickerVisible = true
-                    showAttachmentPicker()
-                    window.insetsController(binding.messageHolder.threadTypeMessage)
-                        .hide(WindowInsetsCompat.Type.ime())
-                }
-                binding.messageHolder.threadTypeMessage.requestApplyInsets()
-            }
+            messageInput.setText(intent.getStringExtra(THREAD_TEXT))
 
             addRestoredAttachments()
             if (intent.extras?.containsKey(THREAD_ATTACHMENT_URI) == true) {
@@ -1294,17 +1358,8 @@ class ThreadActivity : SimpleActivity() {
                     addAttachment(it)
                 }
             }
-            scrollToBottomFab.setOnClickListener {
-                scrollToBottom()
-            }
-            scrollToBottomFab.backgroundTintList = ColorStateList.valueOf(getBottomBarColor())
-            scrollToBottomFab.applyColorFilter(textColor)
-            val primaryColor = getProperPrimaryColor()
-            scrollToBottomBadge.setTextColor(primaryColor.getContrastColor())
-            scrollToBottomBadge.background?.applyColorFilter(primaryColor)
         }
 
-        setupScheduleSendUi()
     }
 
     private fun askForExactAlarmPermissionIfNeeded(callback: () -> Unit = {}) {
@@ -1376,37 +1431,39 @@ class ThreadActivity : SimpleActivity() {
         if (isSpecialNumber() && !isRecycleBin) {
             currentFocus?.clearFocus()
             hideKeyboard()
-            binding.messageHolder.threadTypeMessage.text?.clear()
+            messageInput.text?.clear()
             binding.messageHolder.root.beGone()
-            binding.shortCodeHolder.root.beVisible()
-            val textColor = getProperTextColor()
-            binding.shortCodeHolder.replyDisabledText.setTextColor(textColor)
-            binding.shortCodeHolder.replyDisabledInfo.apply {
-                applyColorFilter(textColor)
-                setOnClickListener {
-                    InvalidNumberDialog(
-                        activity = this@ThreadActivity,
-                        text = getString(R.string.invalid_short_code_desc)
-                    )
+            binding.shortCodeHolder.beVisible()
+            binding.shortCodeHolder.setContent {
+                MessagesTheme(composer.styleVersion) {
+                    ShortCodeNotice(onInfo = {
+                        InvalidNumberDialog(this, getString(R.string.invalid_short_code_desc))
+                    })
                 }
-                tooltipText = getString(org.fossify.commons.R.string.more_info)
             }
         }
     }
 
     private fun setupThreadTitle() {
-        val title = conversation?.title
-        binding.threadToolbar.title = if (!title.isNullOrEmpty()) {
-            title
-        } else {
-            participants.getThreadTitle()
-        }
+        val title = conversation?.title.takeUnless { it.isNullOrEmpty() } ?: participants.getThreadTitle()
+        val isGroup = conversation?.isGroupConversation ?: (participants.size > 1)
+        threadHeader.bindTitle(title, conversation?.photoUri, isGroup)
+        updateHeaderSubtitle()
+    }
+
+    /** Under the name: the SIM in use and its operator, or with a single SIM the phone number. */
+    private fun updateHeaderSubtitle() {
+        val sim = availableSIMCards.getOrNull(currentSIMCardIndex)?.takeIf { availableSIMCards.size > 1 }
+        val title = threadHeader.title
+        val number = participants.singleOrNull()?.phoneNumbers?.firstOrNull()?.value?.takeIf { it != title }
+        threadHeader.bindSubtitle(sim?.id, simOperators.getOrNull(currentSIMCardIndex), number)
     }
 
     @SuppressLint("MissingPermission")
     private fun setupSIMSelector() {
         // rebuilt on every refresh, so a SIM removed or disabled meanwhile is never picked
         availableSIMCards.clear()
+        simOperators.clear()
         val availableSIMs = subscriptionManagerCompat().activeSubscriptionInfoList.orEmpty()
         if (availableSIMs.size <= 1) {
             hideSIMSelector()
@@ -1418,6 +1475,7 @@ class ThreadActivity : SimpleActivity() {
                 }
                 val simCard = SIMCard(index + 1, subscriptionInfo.subscriptionId, label)
                 availableSIMCards.add(simCard)
+                simOperators.add((subscriptionInfo.carrierName ?: subscriptionInfo.displayName)?.toString().orEmpty())
             }
 
             val numbers = ArrayList<String>()
@@ -1432,40 +1490,28 @@ class ThreadActivity : SimpleActivity() {
             }
 
             currentSIMCardIndex = getProperSimIndex(availableSIMs, numbers)
-            binding.messageHolder.threadSelectSimIcon.applyColorFilter(getProperTextColor())
-            binding.messageHolder.threadSelectSimIcon.beVisible()
-            binding.messageHolder.threadSelectSimNumber.beVisible()
-
+            updateHeaderSubtitle()
             if (availableSIMCards.isNotEmpty()) {
-                binding.messageHolder.threadSelectSimIcon.setOnClickListener {
+                simClickAction = {
                     currentSIMCardIndex = (currentSIMCardIndex + 1) % availableSIMCards.size
                     val currentSIMCard = availableSIMCards[currentSIMCardIndex]
-                    @SuppressLint("SetTextI18n")
-                    binding.messageHolder.threadSelectSimNumber.text = currentSIMCard.id.toString()
+                    composer.simNumber = currentSIMCard.id.toString()
                     val currentSubscriptionId = currentSIMCard.subscriptionId
                     numbers.forEach {
                         config.saveUseSIMIdAtNumber(it, currentSubscriptionId)
                     }
                     toast(currentSIMCard.label)
+                    updateHeaderSubtitle()
                 }
             }
 
-            binding.messageHolder.threadSelectSimNumber.setTextColor(
-                getProperTextColor().getContrastColor()
-            )
-            try {
-                @SuppressLint("SetTextI18n")
-                binding.messageHolder.threadSelectSimNumber.text =
-                    (availableSIMCards[currentSIMCardIndex].id).toString()
-            } catch (e: Exception) {
-                showErrorToast(e)
-            }
+            composer.simNumber = availableSIMCards.getOrNull(currentSIMCardIndex)?.id?.toString()
         }
     }
 
     private fun hideSIMSelector() {
-        binding.messageHolder.threadSelectSimIcon.beGone()
-        binding.messageHolder.threadSelectSimNumber.beGone()
+        composer.simNumber = null
+        updateHeaderSubtitle()
     }
 
     @SuppressLint("MissingPermission")
@@ -1492,6 +1538,21 @@ class ThreadActivity : SimpleActivity() {
         }
 
         return userPreferredSimIdx ?: senderPreferredSimIdx ?: systemPreferredSimIdx ?: 0
+    }
+
+    /** Opens the details, which may come back asking to search, to add people or to close. */
+    private fun openDetails() {
+        detailsLauncher.launch(
+            Intent(this, ConversationDetailsActivity::class.java).putExtra(THREAD_ID, threadId)
+        )
+    }
+
+    private fun runDetailsAction(action: String?) {
+        when (action) {
+            ConversationDetailsActivity.ACTION_SEARCH -> searchBar.open()
+            ConversationDetailsActivity.ACTION_ADD_PEOPLE -> if (!peoplePanel.isOpen) managePeople()
+            ConversationDetailsActivity.ACTION_CLOSE -> finish()
+        }
     }
 
     private fun blockNumber() {
@@ -1574,50 +1635,45 @@ class ThreadActivity : SimpleActivity() {
         copyToClipboard(phoneNumber)
     }
 
-    private fun managePeople() {
-        if (binding.threadAddContacts.isVisible()) {
+    /** Opens the conversation with the people now chosen, if they changed. */
+    private fun confirmPeople() {
+        hideKeyboard()
+        peoplePanel.isOpen = false
+
+        val numbers = HashSet<String>()
+        participants.forEach { contact ->
+            contact.phoneNumbers.forEach {
+                numbers.add(it.normalizedNumber)
+            }
+        }
+
+        val newThreadId = getThreadId(numbers)
+        if (threadId != newThreadId) {
             hideKeyboard()
-            binding.threadAddContacts.beGone()
+            Intent(this@ThreadActivity, ThreadActivity::class.java).apply {
+                putExtra(THREAD_ID, newThreadId)
+                putExtra(THREAD_NUMBER, Gson().toJson(numbers))
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                startActivity(this)
+            }
+        }
+    }
+
+    private fun managePeople() {
+        if (peoplePanel.isOpen) {
+            hideKeyboard()
+            peoplePanel.isOpen = false
         } else {
             showSelectedContacts()
-            binding.threadAddContacts.beVisible()
-            binding.addContactOrNumber.requestFocus()
-            showKeyboard(binding.addContactOrNumber)
+            peoplePanel.isOpen = true
         }
     }
 
     private fun showSelectedContacts() {
-        val properPrimaryColor = getProperPrimaryColor()
-
-        val views = ArrayList<View>()
-        participants.forEach { contact ->
-            ItemSelectedContactBinding.inflate(layoutInflater).apply {
-                val selectedContactBg =
-                    AppCompatResources.getDrawable(
-                        this@ThreadActivity,
-                        R.drawable.item_selected_contact_background
-                    )
-                (selectedContactBg as LayerDrawable).findDrawableByLayerId(R.id.selected_contact_bg)
-                    .applyColorFilter(properPrimaryColor)
-                selectedContactHolder.background = selectedContactBg
-
-                selectedContactName.text = contact.name
-                selectedContactName.setTextColor(properPrimaryColor.getContrastColor())
-                selectedContactRemove.applyColorFilter(properPrimaryColor.getContrastColor())
-
-                selectedContactRemove.setOnClickListener {
-                    if (contact.rawId != participants.first().rawId) {
-                        removeSelectedContact(contact.rawId)
-                    }
-                }
-                views.add(root)
-            }
-        }
-        showSelectedContact(views)
+        peoplePanel.participants = participants.toList()
     }
 
     private fun addSelectedContact(contact: SimpleContact) {
-        binding.addContactOrNumber.setText("")
         if (participants.map { it.rawId }.contains(contact.rawId)) {
             return
         }
@@ -1691,6 +1747,7 @@ class ThreadActivity : SimpleActivity() {
         }
 
         val reactions = if (config.showReactionsAsEmojis) collectReactions(messageSnapshot) else null
+        threadReactions = reactions
         val shownMessages = getShownMessages(messageSnapshot, reactions)
 
         var prevDateTime = 0
@@ -1802,9 +1859,17 @@ class ThreadActivity : SimpleActivity() {
         launchActivityForResult(intent, CAPTURE_VIDEO_INTENT)
     }
 
-    private fun launchCaptureAudioIntent() {
-        val intent = Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION)
-        launchActivityForResult(intent, CAPTURE_AUDIO_INTENT)
+    private fun recordVoiceMessage() {
+        handlePermission(PERMISSION_RECORD_AUDIO) { granted ->
+            if (!granted) {
+                toast(org.fossify.commons.R.string.no_audio_permissions)
+                return@handlePermission
+            }
+            VoiceRecorderDialog(this, getAttachmentsDir()) { uri, mimeType ->
+                hideAttachmentPicker()
+                addAttachment(uri, mimeType)
+            }
+        }
     }
 
     private fun launchGetContentIntent(mimeTypes: Array<String>, requestCode: Int) {
@@ -1851,21 +1916,16 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun getAttachmentsAdapter(): AttachmentsAdapter? {
-        val adapter = binding.messageHolder.threadAttachmentsRecyclerview.adapter
-        return adapter as? AttachmentsAdapter
-    }
+    private fun getAttachmentSelections() = composerAttachments.selections
 
-    private fun getAttachmentSelections() = getAttachmentsAdapter()?.attachments ?: emptyList()
-
-    private fun addAttachment(uri: Uri) {
+    private fun addAttachment(uri: Uri, knownMimeType: String? = null) {
         val id = uri.toString()
         if (getAttachmentSelections().any { it.id == id }) {
             toast(R.string.duplicate_item_warning)
             return
         }
 
-        val mimeType = contentResolver.getType(uri)
+        val mimeType = knownMimeType ?: contentResolver.getType(uri)
         if (mimeType == null) {
             toast(org.fossify.commons.R.string.unknown_error_occurred)
             return
@@ -1882,21 +1942,6 @@ class ThreadActivity : SimpleActivity() {
             }
         }
 
-        var adapter = getAttachmentsAdapter()
-        if (adapter == null) {
-            adapter = AttachmentsAdapter(
-                activity = this,
-                recyclerView = binding.messageHolder.threadAttachmentsRecyclerview,
-                onAttachmentsRemoved = {
-                    binding.messageHolder.threadAttachmentsRecyclerview.beGone()
-                    checkSendMessageAvailability()
-                },
-                onReady = { checkSendMessageAvailability() }
-            )
-            binding.messageHolder.threadAttachmentsRecyclerview.adapter = adapter
-        }
-
-        binding.messageHolder.threadAttachmentsRecyclerview.beVisible()
         val attachment = AttachmentSelection(
             id = id,
             uri = uri,
@@ -1904,8 +1949,7 @@ class ThreadActivity : SimpleActivity() {
             filename = getFilenameFromUri(uri),
             isPending = isImage && !isGif
         )
-        adapter.addAttachment(attachment)
-        checkSendMessageAvailability()
+        composerAttachments.add(attachment)
     }
 
     private fun saveAttachments(resultData: Intent) {
@@ -1940,15 +1984,16 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun checkSendMessageAvailability() {
-        binding.messageHolder.apply {
-            if (threadTypeMessage.text!!.isNotEmpty() || (getAttachmentSelections().isNotEmpty() && !getAttachmentSelections().any { it.isPending })) {
-                threadSendMessage.isEnabled = true
-                threadSendMessage.isClickable = true
-                threadSendMessage.alpha = 0.9f
-            } else {
-                threadSendMessage.isEnabled = false
-                threadSendMessage.isClickable = false
-                threadSendMessage.alpha = 0.4f
+        run {
+            val hasText = messageInput.text!!.isNotEmpty()
+            val attachments = getAttachmentSelections()
+            // With nothing typed, the button records a voice message instead
+            val canSend = hasText || (attachments.isNotEmpty() && attachments.none { it.isPending })
+            val canRecord = !hasText && attachments.isEmpty() && !isScheduledMessage
+            composer.sendEnabled = canSend || canRecord
+            if (isSendButtonMic != canRecord) {
+                isSendButtonMic = canRecord
+                updateSendButtonDrawable()
             }
         }
 
@@ -1956,7 +2001,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun sendMessage() {
-        var text = binding.messageHolder.threadTypeMessage.value
+        var text = messageInput.value
         if (text.isEmpty() && getAttachmentSelections().isEmpty()) {
             showErrorToast(getString(org.fossify.commons.R.string.unknown_error_occurred))
             return
@@ -2047,13 +2092,36 @@ class ThreadActivity : SimpleActivity() {
     private fun sendNormalMessage(text: String, subscriptionId: Int) {
         val addresses = participants.getAddresses()
         val attachments = buildMessageAttachments()
+        val delaySeconds = config.undoSendDelay
+        if (delaySeconds <= 0) {
+            sendNow(text, addresses, subscriptionId, attachments)
+            clearCurrentMessage()
+            return
+        }
 
+        // Keep what was typed, to put it back if the user changes their mind
+        val typedText = messageInput.value
+        val quote = replyQuote
+        val replyTitle = composer.replyTitle.orEmpty()
+        val selections = getAttachmentSelections().toList()
+        clearCurrentMessage()
+        undoSendBar.schedule(
+            seconds = delaySeconds,
+            send = { sendNow(text, addresses, subscriptionId, attachments) },
+            undo = {
+                messageInput.setText(typedText)
+                messageInput.setSelection(typedText.length)
+                quote?.let { showReplyBar(replyTitle, it) }
+                selections.forEach { addAttachment(it.uri, it.mimetype) }
+            }
+        )
+    }
+
+    private fun sendNow(text: String, addresses: List<String>, subscriptionId: Int, attachments: List<Attachment>) {
         try {
             refreshedSinceSent = false
             sendMessageCompat(text, addresses, subscriptionId, attachments)
             showLatestSentMessages(maxOf(1, attachments.size))
-            clearCurrentMessage()
-
         } catch (e: Exception) {
             showErrorToast(e)
         } catch (e: Error) {
@@ -2075,9 +2143,17 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    /** Sends [emoji] as a reaction to [message], as an SMS the other phone can show as one. */
-    fun sendReaction(message: Message, emoji: String) {
-        val text = removeDiacriticsIfNeeded(buildReactionText(emoji, message.body))
+    /** The reaction the user already sent to [message], if any. */
+    fun getMyReaction(message: Message) = threadReactions?.myReactionsByMessageKey?.get(message.getProviderKey())
+
+    /** Sends [emoji] as a reaction to [message], or takes back [emoji] when [remove] is true. */
+    fun sendReaction(message: Message, emoji: String, remove: Boolean = false) {
+        val reactionText = if (remove) {
+            buildReactionRemovalText(emoji, message.body)
+        } else {
+            buildReactionText(emoji, message.body)
+        }
+        val text = removeDiacriticsIfNeeded(reactionText)
         val subscriptionId = availableSIMCards.getOrNull(currentSIMCardIndex)?.subscriptionId
             ?: SmsManager.getDefaultSmsSubscriptionId()
         try {
@@ -2094,7 +2170,7 @@ class ThreadActivity : SimpleActivity() {
      * first. The chosen one goes into the input, to send as is or edit.
      */
     private fun showQuickReplies() {
-        val anchor = binding.messageHolder.threadQuickReplies
+        val anchor = messageInput
         val lastMessage = messages.lastOrNull()
         val received = lastMessage?.takeIf { it.isReceivedMessage() }?.body
         val contextual = getContextualReplies(received)
@@ -2126,7 +2202,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun insertQuickReply(reply: String) {
-        binding.messageHolder.threadTypeMessage.apply {
+        messageInput.apply {
             val current = value
             setText(if (current.isBlank()) reply else "$current $reply")
             setSelection(text?.length ?: 0)
@@ -2160,26 +2236,20 @@ class ThreadActivity : SimpleActivity() {
 
     /** Starts a reply that quotes [message], after a swipe on it. */
     private fun startReply(message: Message) {
-        val excerpt = getReplyExcerpt(message.body)
+        val sender = if (message.isReceivedMessage()) message.senderName else getString(R.string.me)
+        showReplyBar(getString(R.string.replying_to, sender), getReplyExcerpt(message.body))
+    }
+
+    private fun showReplyBar(title: String, excerpt: String) {
         replyQuote = excerpt
-        binding.messageHolder.apply {
-            val sender = if (message.isReceivedMessage()) message.senderName else getString(R.string.me)
-            replyTitle.text = getString(R.string.replying_to, sender)
-            replyTitle.setTextColor(getProperPrimaryColor())
-            replyExcerpt.text = excerpt
-            replyExcerpt.setTextColor(getProperTextColor())
-            replyIcon.applyColorFilter(getProperTextColor())
-            cancelReply.applyColorFilter(getProperTextColor())
-            cancelReply.setOnClickListener { cancelReply() }
-            replyHolder.beVisible()
-            threadTypeMessage.requestFocus()
-            showKeyboard(threadTypeMessage)
-        }
+        composer.showReply(title, excerpt)
+        messageInput.requestFocus()
+        showKeyboard(messageInput)
     }
 
     private fun cancelReply() {
         replyQuote = null
-        binding.messageHolder.replyHolder.beGone()
+        composer.hideReply()
     }
 
     // SMS can't carry a real reply, so the quoted text goes first, on its own line
@@ -2198,10 +2268,9 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun clearCurrentMessage() {
-        binding.messageHolder.threadTypeMessage.setText("")
+        messageInput.setText("")
         cancelReply()
-        getAttachmentsAdapter()?.clear()
-        checkSendMessageAvailability()
+        composerAttachments.clear()
     }
 
     private fun insertOrUpdateMessage(message: Message) {
@@ -2234,58 +2303,6 @@ class ThreadActivity : SimpleActivity() {
 
     // show selected contacts, properly split to new lines when appropriate
     // based on https://stackoverflow.com/a/13505029/1967672
-    private fun showSelectedContact(views: ArrayList<View>) {
-        binding.selectedContacts.removeAllViews()
-        var newLinearLayout = LinearLayout(this)
-        newLinearLayout.layoutParams =
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        newLinearLayout.orientation = LinearLayout.HORIZONTAL
-
-        val sideMargin =
-            (binding.selectedContacts.layoutParams as RelativeLayout.LayoutParams).leftMargin
-        val mediumMargin = resources.getDimension(org.fossify.commons.R.dimen.medium_margin).toInt()
-        val parentWidth = realScreenSize.x - sideMargin * 2
-        val firstRowWidth =
-            parentWidth - resources.getDimension(org.fossify.commons.R.dimen.normal_icon_size)
-                .toInt() + sideMargin / 2
-        var widthSoFar = 0
-        var isFirstRow = true
-
-        for (i in views.indices) {
-            val layout = LinearLayout(this)
-            layout.orientation = LinearLayout.HORIZONTAL
-            layout.gravity = Gravity.CENTER_HORIZONTAL or Gravity.BOTTOM
-            layout.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
-            views[i].measure(0, 0)
-
-            var params = LayoutParams(views[i].measuredWidth, LayoutParams.WRAP_CONTENT)
-            params.setMargins(0, 0, mediumMargin, 0)
-            layout.addView(views[i], params)
-            layout.measure(0, 0)
-            widthSoFar += views[i].measuredWidth + mediumMargin
-
-            val checkWidth = if (isFirstRow) firstRowWidth else parentWidth
-            if (widthSoFar >= checkWidth) {
-                isFirstRow = false
-                binding.selectedContacts.addView(newLinearLayout)
-                newLinearLayout = LinearLayout(this)
-                newLinearLayout.layoutParams =
-                    LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-                newLinearLayout.orientation = LinearLayout.HORIZONTAL
-                params = LayoutParams(layout.measuredWidth, layout.measuredHeight)
-                params.topMargin = mediumMargin
-                newLinearLayout.addView(layout, params)
-                widthSoFar = layout.measuredWidth
-            } else {
-                if (!isFirstRow) {
-                    (layout.layoutParams as LayoutParams).topMargin = mediumMargin
-                }
-                newLinearLayout.addView(layout)
-            }
-        }
-        binding.selectedContacts.addView(newLinearLayout)
-    }
-
     private fun removeSelectedContact(id: Int) {
         participants =
             participants.filter { it.rawId != id }.toMutableList() as ArrayList<SimpleContact>
@@ -2435,13 +2452,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateMessageType() {
-        val text = binding.messageHolder.threadTypeMessage.text.toString()
-        val stringId = if (isMmsMessage(text)) {
-            R.string.mms
-        } else {
-            R.string.sms
-        }
-        binding.messageHolder.threadSendMessage.setText(stringId)
+        val text = messageInput.text.toString()
+        // The hint tells whether the message leaves as an SMS or an MMS
+        val hintId = if (isMmsMessage(text)) R.string.mms_message_hint else R.string.sms_message_hint
+        messageInput.hint = getString(hintId)
     }
 
     private fun showScheduledMessageInfo(message: Message) {
@@ -2494,7 +2508,7 @@ class ThreadActivity : SimpleActivity() {
     private fun editScheduledMessage(message: Message) {
         scheduledMessage = message
         clearCurrentMessage()
-        binding.messageHolder.threadTypeMessage.setText(message.body)
+        messageInput.setText(message.body)
         extractAttachments(message)
         scheduledDateTime = DateTime(message.millis())
         showScheduleMessageDialog()
@@ -2524,37 +2538,20 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun setupScheduleSendUi() = binding.messageHolder.apply {
-        val textColor = getProperTextColor()
-        scheduledMessageHolder.background.applyColorFilter(getProperPrimaryColor().darkenColor())
-        scheduledMessageIcon.applyColorFilter(textColor)
-        scheduledMessageButton.apply {
-            setTextColor(textColor)
-            setOnClickListener {
-                launchScheduleSendDialog(scheduledDateTime)
-            }
-        }
-
-        discardScheduledMessage.apply {
-            applyColorFilter(textColor)
-            setOnClickListener {
-                hideScheduleSendUi()
-                if (scheduledMessage != null) {
-                    cancelScheduledMessageAndRefresh(scheduledMessage!!)
-                    scheduledMessage = null
-                }
-            }
+    private fun discardScheduledMessage() {
+        hideScheduleSendUi()
+        if (scheduledMessage != null) {
+            cancelScheduledMessageAndRefresh(scheduledMessage!!)
+            scheduledMessage = null
         }
     }
 
     private fun showScheduleMessageDialog() {
         isScheduledMessage = true
         updateSendButtonDrawable()
-        binding.messageHolder.scheduledMessageHolder.beVisible()
-
         val dateTime = scheduledDateTime
         val millis = dateTime.millis
-        binding.messageHolder.scheduledMessageButton.text =
+        composer.scheduledText =
             if (dateTime.yearOfCentury().get() > DateTime.now().yearOfCentury().get()) {
                 millis.formatDate(this)
             } else {
@@ -2565,21 +2562,15 @@ class ThreadActivity : SimpleActivity() {
 
     private fun hideScheduleSendUi() {
         isScheduledMessage = false
-        binding.messageHolder.scheduledMessageHolder.beGone()
+        composer.scheduledText = null
         updateSendButtonDrawable()
     }
 
     private fun updateSendButtonDrawable() {
-        val drawableResId = if (isScheduledMessage) {
-            R.drawable.ic_schedule_send_vector
-        } else {
-            R.drawable.ic_send_vector
-        }
-        ResourcesCompat.getDrawable(resources, drawableResId, theme)?.apply {
-            applyColorFilter(getProperTextColor())
-            binding.messageHolder.threadSendMessage.setCompoundDrawablesWithIntrinsicBounds(
-                null, this, null, null
-            )
+        composer.sendIcon = when {
+            isScheduledMessage -> SendButtonIcon.SCHEDULE
+            isSendButtonMic -> SendButtonIcon.MIC
+            else -> SendButtonIcon.SEND
         }
     }
 
@@ -2642,78 +2633,38 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun setupAttachmentPickerView() = binding.messageHolder.attachmentPicker.apply {
-        val buttonColors = arrayOf(
-            org.fossify.commons.R.color.md_red_500,
-            org.fossify.commons.R.color.md_brown_500,
-            org.fossify.commons.R.color.md_pink_500,
-            org.fossify.commons.R.color.md_purple_500,
-            org.fossify.commons.R.color.md_teal_500,
-            org.fossify.commons.R.color.md_green_500,
-            org.fossify.commons.R.color.md_indigo_500,
-            org.fossify.commons.R.color.md_blue_500
-        ).map { ResourcesCompat.getColor(resources, it, theme) }
-        arrayOf(
-            choosePhotoIcon,
-            chooseVideoIcon,
-            takePhotoIcon,
-            recordVideoIcon,
-            recordAudioIcon,
-            pickFileIcon,
-            pickContactIcon,
-            scheduleMessageIcon
-        ).forEachIndexed { index, icon ->
-            val iconColor = buttonColors[index]
-            icon.background.applyColorFilter(iconColor)
-            icon.applyColorFilter(iconColor.getContrastColor())
-        }
-
-        val textColor = getProperTextColor()
-        arrayOf(
-            choosePhotoText,
-            chooseVideoText,
-            takePhotoText,
-            recordVideoText,
-            recordAudioText,
-            pickFileText,
-            pickContactText,
-            scheduleMessageText
-        ).forEach { it.setTextColor(textColor) }
-
-        choosePhoto.setOnClickListener {
-            launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
-        }
-        chooseVideo.setOnClickListener {
-            launchGetContentIntent(arrayOf("video/*"), PICK_VIDEO_INTENT)
-        }
-        takePhoto.setOnClickListener {
-            launchCapturePhotoIntent()
-        }
-        recordVideo.setOnClickListener {
-            launchCaptureVideoIntent()
-        }
-        recordAudio.setOnClickListener {
-            launchCaptureAudioIntent()
-        }
-        pickFile.setOnClickListener {
-            launchGetContentIntent(arrayOf("*/*"), PICK_DOCUMENT_INTENT)
-        }
-        pickContact.setOnClickListener {
-            launchPickContactIntent()
-        }
-        scheduleMessage.setOnClickListener {
-            if (isScheduledMessage) {
-                launchScheduleSendDialog(scheduledDateTime)
-            } else {
-                launchScheduleSendDialog()
-            }
+    private fun setupAttachmentPickerView() {
+        val actions = listOf(
+            PickerAction(Icons.Outlined.Image, getString(CommonsR.string.choose_photo)) {
+                launchGetContentIntent(arrayOf("image/*"), PICK_PHOTO_INTENT)
+            },
+            PickerAction(Icons.Outlined.VideoLibrary, getString(CommonsR.string.choose_video)) {
+                launchGetContentIntent(arrayOf("video/*"), PICK_VIDEO_INTENT)
+            },
+            PickerAction(Icons.Outlined.PhotoCamera, getString(CommonsR.string.take_photo), ::launchCapturePhotoIntent),
+            PickerAction(Icons.Outlined.Videocam, getString(CommonsR.string.record_video), ::launchCaptureVideoIntent),
+            PickerAction(Icons.Outlined.Mic, getString(CommonsR.string.record_audio), ::recordVoiceMessage),
+            PickerAction(Icons.Outlined.Description, getString(CommonsR.string.choose_file)) {
+                launchGetContentIntent(arrayOf("*/*"), PICK_DOCUMENT_INTENT)
+            },
+            PickerAction(Icons.Outlined.Person, getString(CommonsR.string.choose_contact), ::launchPickContactIntent),
+            PickerAction(Icons.Outlined.Schedule, getString(R.string.schedule_message)) {
+                if (isScheduledMessage) {
+                    launchScheduleSendDialog(scheduledDateTime)
+                } else {
+                    launchScheduleSendDialog()
+                }
+            },
+        )
+        binding.messageHolder.attachmentPicker.setContent {
+            MessagesTheme(composer.styleVersion) { AttachmentPicker(actions) }
         }
     }
 
     private fun showAttachmentPicker() {
         binding.messageHolder.attachmentPickerDivider.showWithAnimation()
         binding.messageHolder.attachmentPickerHolder.showWithAnimation()
-        animateAttachmentButton(rotation = -135f)
+        composer.isPickerOpen = true
     }
 
     private fun maybeSetupRecycleBinView() {
@@ -2726,31 +2677,18 @@ class ThreadActivity : SimpleActivity() {
         binding.messageHolder.attachmentPickerDivider.beGone()
         binding.messageHolder.attachmentPickerHolder.apply {
             beGone()
-            updateLayoutParams<ConstraintLayout.LayoutParams> {
+            updateLayoutParams<ViewGroup.LayoutParams> {
                 height = config.keyboardHeight
             }
         }
-        animateAttachmentButton(rotation = 0f)
-    }
-
-    private fun animateAttachmentButton(rotation: Float) {
-        binding.messageHolder.threadAddAttachment.animate()
-            .rotation(rotation)
-            .setDuration(500L)
-            .setInterpolator(OvershootInterpolator())
-            .start()
-    }
-
-    private fun getBottomBarColor() = if (isDynamicTheme()) {
-        resources.getColor(org.fossify.commons.R.color.you_bottom_bar_color)
-    } else {
-        getBottomNavigationBackgroundColor()
+        composer.isPickerOpen = false
     }
 
     fun setupMessagingEdgeToEdge() {
+        // The message field lives in Compose, a plain view of the same holder listens instead
         ViewCompat.setOnApplyWindowInsetsListener(
-            binding.messageHolder.threadTypeMessage
-        ) { view, insets ->
+            binding.messageHolder.attachmentPickerDivider
+        ) { _, insets ->
             val type = WindowInsetsCompat.Type.ime()
             val isKeyboardVisible = insets.isVisible(type)
             if (isKeyboardVisible) {
@@ -2780,7 +2718,6 @@ class ThreadActivity : SimpleActivity() {
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 3
         private const val SCROLL_TO_BOTTOM_TOLERANCE = 2
         private const val MAX_REPLY_EXCERPT_LENGTH = 60
-        private const val MAX_SCROLL_BADGE_COUNT = 99
         private const val PREFETCH_THRESHOLD = 45
         private const val SEARCH_HIT_OFFSET_RATIO = 4
         private const val MILLIS_PER_SECOND = 1000L
