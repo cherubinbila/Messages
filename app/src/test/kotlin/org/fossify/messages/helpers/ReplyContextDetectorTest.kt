@@ -5,6 +5,8 @@ import org.fossify.messages.helpers.ReplyContext.CALL
 import org.fossify.messages.helpers.ReplyContext.CONGRATS
 import org.fossify.messages.helpers.ReplyContext.GOOD_NIGHT
 import org.fossify.messages.helpers.ReplyContext.GREETING
+import org.fossify.messages.helpers.ReplyContext.HOW_ARE_YOU
+import org.fossify.messages.helpers.ReplyContext.OPEN_QUESTION
 import org.fossify.messages.helpers.ReplyContext.QUESTION
 import org.fossify.messages.helpers.ReplyContext.THANKS
 import org.fossify.messages.helpers.ReplyContext.WHERE_ARE_YOU
@@ -27,6 +29,14 @@ class ReplyContextDetectorTest {
             "Coucou" to listOf(GREETING),
             "Salut, tu viens ce soir ?" to listOf(WHERE_ARE_YOU, GREETING),
             "On mange ensemble demain ?" to listOf(QUESTION),
+            "Comment tu vas ?" to listOf(HOW_ARE_YOU),
+            "Salut ! Ça va ?" to listOf(HOW_ARE_YOU, GREETING),
+            "Sava ?" to listOf(HOW_ARE_YOU),
+            "How are you?" to listOf(HOW_ARE_YOU),
+            "Ça va aller, courage" to emptyList(),
+            "Tu rentres quand ?" to listOf(OPEN_QUESTION),
+            "What time is the meeting?" to listOf(OPEN_QUESTION),
+            "Thé ou café ?" to listOf(QUESTION),
             "Le colis est arrivé" to emptyList(),
             "Ton code est 4417" to emptyList(),
             "" to emptyList(),

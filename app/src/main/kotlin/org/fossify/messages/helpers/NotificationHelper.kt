@@ -22,7 +22,7 @@ import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.messages.R
 import org.fossify.messages.activities.ThreadActivity
 import org.fossify.messages.extensions.config
-import org.fossify.messages.extensions.getSuggestedReplies
+import org.fossify.messages.extensions.getContextualReplies
 import org.fossify.messages.extensions.showQuickRepliesInNotifications
 import org.fossify.messages.extensions.shortcutHelper
 import org.fossify.messages.messaging.isShortCodeWithLetters
@@ -32,7 +32,6 @@ import org.fossify.messages.receivers.DirectReplyReceiver
 import org.fossify.messages.receivers.MarkAsReadReceiver
 
 private const val MAX_NOTIFICATION_REPLIES = 4
-private const val MAX_NOTIFICATION_ACTIONS = 3
 
 class NotificationHelper(private val context: Context) {
 
@@ -103,9 +102,10 @@ class NotificationHelper(private val context: Context) {
         val isNoReplySms = isShortCodeWithLetters(address)
         if (!isNoReplySms) {
             val replyLabel = context.getString(R.string.reply)
-            // Replies fitting the message, then the most used quick replies, under the reply field
+            // Only replies fitting the message, such as "I'm good, and you?" to "How are you?":
+            // nothing is offered for a message that asks nothing
             val choices = if (context.showQuickRepliesInNotifications) {
-                context.getSuggestedReplies(body, MAX_NOTIFICATION_REPLIES)
+                context.getContextualReplies(body).take(MAX_NOTIFICATION_REPLIES)
             } else {
                 emptyList()
             }
@@ -171,15 +171,13 @@ class NotificationHelper(private val context: Context) {
             addExtras(shownMessageIds)
         }
 
-        var actionCount = 1 // "Mark as read"
-        getCopyCodeAction(body, threadId, notificationId)?.let {
-            builder.addAction(it)
-            actionCount++
-        }
-
-        if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
+        // Two buttons at most, as in most messaging apps: the code to copy or the reply, then
+        // "Mark as read". A short code that cannot be answered gets "Delete" instead of a reply.
+        val copyCodeAction = getCopyCodeAction(body, threadId, notificationId)
+        if (copyCodeAction != null) {
+            builder.addAction(copyCodeAction)
+        } else if (replyAction != null && context.config.lockScreenVisibilitySetting == LOCK_SCREEN_SENDER_MESSAGE) {
             builder.addAction(replyAction)
-            actionCount++
         }
 
         builder.addAction(
@@ -188,18 +186,12 @@ class NotificationHelper(private val context: Context) {
             markAsReadPendingIntent
         )
             .setChannelId(notificationChannelId)
-        if (isNoReplySms) {
+        if (isNoReplySms && copyCodeAction == null) {
             builder.addAction(
                 org.fossify.commons.R.drawable.ic_delete_vector,
                 context.getString(org.fossify.commons.R.string.delete),
                 deleteSmsPendingIntent
             ).setChannelId(notificationChannelId)
-            actionCount++
-        }
-
-        // Android shows 3 actions at most: "Remind me later" only fits when there is room
-        if (actionCount < MAX_NOTIFICATION_ACTIONS) {
-            builder.addAction(getRemindLaterAction(threadId, notificationId, sender ?: address, body))
         }
 
         var shortcut = context.shortcutHelper.getShortcut(threadId)
@@ -217,34 +209,6 @@ class NotificationHelper(private val context: Context) {
                 context.shortcutHelper.reportReceiveMessageUsage(threadId)
             }
         }
-    }
-
-    /** Opens the conversation and asks when to be reminded of the message. */
-    private fun getRemindLaterAction(
-        threadId: Long,
-        notificationId: Int,
-        sender: String,
-        body: String,
-    ): NotificationCompat.Action {
-        val intent = Intent(context, ThreadActivity::class.java).apply {
-            // A distinct action keeps this intent apart from the notification's own content intent
-            action = REMIND_LATER
-            putExtra(THREAD_ID, threadId)
-            putExtra(REMIND_LATER, true)
-            putExtra(REMIND_LATER_SENDER, sender)
-            putExtra(REMIND_LATER_BODY, body)
-        }
-        val pendingIntent = PendingIntent.getActivity(
-            context,
-            notificationId,
-            intent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        return NotificationCompat.Action.Builder(
-            org.fossify.commons.R.drawable.ic_clock_vector,
-            context.getString(R.string.remind_me_later),
-            pendingIntent
-        ).build()
     }
 
     /** A "Copy code" action when [body] is a verification message, put first so it stays visible. */

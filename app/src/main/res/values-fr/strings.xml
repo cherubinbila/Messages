@@ -109,7 +109,7 @@
     <string name="manage_quick_replies">Gérer les réponses rapides</string>
     <string name="add_quick_reply">Ajouter une réponse rapide</string>
     <string name="edit_quick_reply">Modifier la réponse rapide</string>
-    <string name="quick_replies_description">Des réponses toutes prêtes, proposées par le bouton à côté du champ de saisie et sous le champ de réponse des notifications. Touchez-en une pour la modifier ou la supprimer, glissez la poignée ≡ pour changer l\'ordre, ou faites un appui long pour la monter ou la descendre.</string>
+    <string name="quick_replies_description">Des réponses toutes prêtes, proposées par le bouton à côté du champ de saisie. Touchez-en une pour la modifier ou la supprimer, glissez la poignée ≡ pour changer l\'ordre, ou faites un appui long pour la monter ou la descendre.</string>
     <string-array name="default_quick_replies">
         <item>J\'arrive</item>
         <item>Je te rappelle</item>
@@ -119,6 +119,10 @@
     </string-array>
     <string name="smsc_number_of_sim">%s (celui de la SIM)</string>
     <string name="suggested_replies">Suggestions</string>
+    <string-array name="replies_how_are_you">
+        <item>Je vais bien, et toi ?</item>
+        <item>Ça va, merci 😊</item>
+    </string-array>
     <string-array name="replies_where_are_you">
         <item>J\'arrive</item>
         <item>J\'y suis dans 10 minutes</item>
@@ -147,6 +151,10 @@
         <item>Oui</item>
         <item>Non</item>
         <item>Je te dis ça</item>
+    </string-array>
+    <string-array name="replies_open_question">
+        <item>Je te dis ça</item>
+        <item>Je regarde et je te reviens</item>
     </string-array>
     <string name="remind_me_later">Me le rappeler plus tard</string>
     <string name="reminders">Rappels</string>
@@ -248,7 +256,7 @@
     <string name="setting_hint_notif">Réglages des notifications d’Android</string>
     <string name="setting_title_lock_screen">Sur l’écran verrouillé</string>
     <string name="setting_title_notif_replies">Réponses suggérées</string>
-    <string name="setting_hint_notif_replies">Propose des réponses dans la notification</string>
+    <string name="setting_hint_notif_replies">Propose des réponses adaptées quand le message pose une question, salue ou remercie</string>
     <string name="setting_title_blocked_numbers">Numéros bloqués</string>
     <string name="setting_hint_blocked_numbers">Leurs messages n’arrivent plus</string>
     <string name="setting_title_blocked_keywords">Mots-clés bloqués</string>
