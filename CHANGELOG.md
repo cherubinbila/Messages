@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.14.1] - 2026-12-18
+### Security
+- A contact card received in a message no longer loads a photo from a link it names: only a photo inside the card is shown, so its sender cannot tell when and from where the message was seen
+
 ## [1.14.0] - 2026-12-17
 ### Added
 - Star messages to find them again in the new "Starred messages" screen of the main menu; a ★ marks them in the conversation
@@ -428,7 +432,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#927]: https://github.com/FossifyOrg/Messages/issues/927
 [#967]: https://github.com/FossifyOrg/Messages/issues/967
 
-[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.14.0...HEAD
+[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.14.1...HEAD
+[1.14.1]: https://github.com/cherubinbila/Messages/compare/1.14.0...1.14.1
 [1.14.0]: https://github.com/cherubinbila/Messages/compare/1.13.0...1.14.0
 [1.13.0]: https://github.com/cherubinbila/Messages/compare/1.12.0...1.13.0
 [1.12.0]: https://github.com/cherubinbila/Messages/compare/1.11.0...1.12.0
