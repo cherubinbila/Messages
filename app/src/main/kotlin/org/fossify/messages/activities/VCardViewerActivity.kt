@@ -70,7 +70,8 @@ class VCardViewerActivity : SimpleActivity() {
         val nameRow = SettingItem(
             id = index * ROWS_PER_CARD,
             title = name,
-            avatar = SettingAvatar(name, photo?.url, photo?.data),
+            // Only the photo inside the card, never a link from it: loading one would tell its sender
+            avatar = SettingAvatar(name, null, photo?.data),
             onClick = {},
         )
         val properties = card.properties.mapIndexed { position, property ->

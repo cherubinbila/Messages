@@ -126,8 +126,9 @@ fun ContactCard(uri: Uri, clicks: AttachmentClicks, modifier: Modifier = Modifie
                 val summary = ContactSummary(
                     name = first.parseNameFromVCard().orEmpty(),
                     others = (vCards.size - 1).coerceAtLeast(0),
+                    // Only the photo inside the card: loading a link from a received card would tell
+                    // its sender, without a tap, when and from where the message was seen
                     photoData = photo?.data,
-                    photoUrl = photo?.url,
                 )
                 if (continuation.isActive) continuation.resume(summary)
             }
@@ -137,7 +138,7 @@ fun ContactCard(uri: Uri, clicks: AttachmentClicks, modifier: Modifier = Modifie
         val summary = card
         Avatar(
             name = summary?.name.orEmpty(),
-            photoUri = summary?.photoUrl,
+            photoUri = null,
             isGroup = false,
             size = 40.dp,
             photoData = summary?.photoData,
@@ -164,7 +165,7 @@ fun ContactCard(uri: Uri, clicks: AttachmentClicks, modifier: Modifier = Modifie
     }
 }
 
-private class ContactSummary(val name: String, val others: Int, val photoData: ByteArray?, val photoUrl: String?)
+private class ContactSummary(val name: String, val others: Int, val photoData: ByteArray?)
 
 @Composable
 internal fun IconTile(iconRes: Int) {

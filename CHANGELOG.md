@@ -5,6 +5,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Security
+- A contact card received in a message no longer loads a photo from a link it names: only a photo inside the card is shown, so its sender cannot tell when and from where the message was seen
+
 
 ## [1.14.0] - 2026-12-17
 ### Added
