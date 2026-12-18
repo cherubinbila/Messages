@@ -58,6 +58,7 @@ import org.fossify.messages.dialogs.ConfirmationDialog
 import org.fossify.messages.dialogs.PermissionRequiredDialog
 import org.fossify.messages.dialogs.RadioGroupDialog
 import org.fossify.commons.extensions.addBlockedNumber
+import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beGone
 import org.fossify.commons.extensions.beVisible
@@ -2662,6 +2663,10 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun showAttachmentPicker() {
+        // A faint line in the text's color, so it shows as softly on dark pages as on light ones
+        binding.messageHolder.attachmentPickerDivider.setBackgroundColor(
+            getProperTextColor().adjustAlpha(PICKER_DIVIDER_ALPHA)
+        )
         binding.messageHolder.attachmentPickerDivider.showWithAnimation()
         binding.messageHolder.attachmentPickerHolder.showWithAnimation()
         composer.isPickerOpen = true
@@ -2712,6 +2717,7 @@ class ThreadActivity : SimpleActivity() {
 
     companion object {
         private const val TYPE_EDIT = 14
+        private const val PICKER_DIVIDER_ALPHA = 0.12f
         private const val TYPE_SEND = 15
         private const val TYPE_DELETE = 16
         private const val MIN_DATE_TIME_DIFF_SECS = 300

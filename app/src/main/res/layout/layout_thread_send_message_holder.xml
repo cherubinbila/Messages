@@ -26,6 +26,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/small_margin"
         android:overScrollMode="always"
+        android:scrollbars="none"
         android:visibility="gone"
         tools:visibility="visible">
 
