@@ -72,6 +72,8 @@ private fun PickerButton(action: PickerAction, modifier: Modifier = Modifier) {
         Text(
             text = action.label,
             style = MaterialTheme.typography.labelMedium,
+            // Set here: outside a Surface the text would stay black, unreadable in dark themes
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 2,
         )

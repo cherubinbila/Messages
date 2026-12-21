@@ -84,7 +84,6 @@
     <string name="restore_whole_conversation_confirmation">Er du sikker på at du vil gjenopprette alle meldingene i denne samtalen?</string>
     <string name="couldnt_download_mms">Kunne ikke laste ned MMS</string>
     <string name="empty_recycle_bin_messages_confirmation">Er du sikker på at du vil tømme papirkurven? Meldingene vil slettes permanent.</string>
-    <string name="enable_custom_notifications">Aktiver tilpassede varslinger</string>
     <string name="message_details">Meldingsdetaljer</string>
     <string name="message_details_sender">Avsender</string>
     <string name="message_details_receiver">Mottaker</string>

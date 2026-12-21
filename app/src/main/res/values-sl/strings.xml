@@ -73,7 +73,6 @@
     <string name="faq_2_text">Velikost sporočil MMS omejujejo operaterji, zato lahko poskusite nastaviti manjšo omejitev v nastavitvah aplikacije.</string>
     <string name="faq_3_title">Ali aplikacija podpira načrtovana sporočila\?</string>
     <string name="faq_3_text">Da, lahko načrtujete pošiljanje sporočil v prihodnosti, da dolgo pritisnete gumb Pošlji in izberete želeni datum in čas.</string>
-    <string name="enable_custom_notifications">Omogoči obvestila po meri</string>
     <string name="no_archived_conversations">Ni bilo najdenih arhiviranih pogovorov</string>
     <string name="archive_emptied_successfully">Arhiv je bil uspešno izpraznjen</string>
     <string name="empty_archive_confirmation">Ste prepričani, da želite izprazniti arhiv? Vsi arhivirani pogovori bodo trajno izgubljeni.</string>

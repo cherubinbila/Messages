@@ -100,7 +100,6 @@
     <string name="error_radio_turned_off">לא ניתן לשלוח הודעה, הרדיו כבוי</string>
     <string name="attachment_sized_exceeds_max_limit">גודל הקובץ המצורף חורג ממגבלת ה-MMS המקסימלית</string>
     <string name="couldnt_download_mms">לא ניתן היה להוריד MMS</string>
-    <string name="enable_custom_notifications">לאפשר התראות מותאמות אישית</string>
     <string name="keywords">מילות מפתח</string>
     <string name="export_blocked_keywords">ייצא מילות מפתח חסומות</string>
     <string name="import_blocked_keywords">ייבא מילות מפתח חסומות</string>

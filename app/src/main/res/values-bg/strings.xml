@@ -100,7 +100,6 @@
     <string name="faq_3_text">Да, можете да планирате изпращане на съобщения в бъдеще, като натиснете продължително бутона „Изпращане“ и изберете желаната дата и час.</string>
     <string name="app_launcher_name">Съобщения</string>
     <string name="me">Аз</string>
-    <string name="enable_custom_notifications">Известия по избор</string>
     <string name="update_message">Промяна на съобщението</string>
     <string name="message_details">Подробности за съобщението</string>
     <string name="keywords">Ключови думи</string>

@@ -113,7 +113,6 @@
     <string name="app_launcher_name">رسائل</string>
     <string name="message_details">تفاصيل الرسالة</string>
     <string name="me">أنا</string>
-    <string name="enable_custom_notifications">تفعيل الإشعارات المخصصة</string>
     <string name="update_message">حدّث الرسالة</string>
     <string name="keywords">الكلمات المفتاحية</string>
     <string name="export_blocked_keywords">صدِّر الكلمات الرئيسية المحظورة</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="unarchive">درآوردن از بایگانی</string>
-    <string name="enable_custom_notifications">تنظیم اعلان شخصی‌شده</string>
     <string name="archive">بایگانی کردن</string>
     <string name="show_archived_conversations">نمایش بایگانی‌ها</string>
     <string name="empty_archive">حذف همه‌ی بایگانی‌ها</string>

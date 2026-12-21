@@ -74,7 +74,6 @@
     <string name="faq_2_text">Az MMS méretét korlátozzák a szolgáltatók, próbáljon kisebb korlátot beállítani az alkalmazásbeállításokban.</string>
     <string name="faq_3_title">Az alkalmazás támogatja az ütemezett üzeneteket\?</string>
     <string name="faq_3_text">Igen, a Küldés gomb hosszú megnyomásával, és a kívánt dátum és idő kiválasztásával beütemezheti a jövőben elküldendő üzeneteket.</string>
-    <string name="enable_custom_notifications">Egyéni értesítések engedélyezése</string>
     <string name="archived_conversations">Archívum</string>
     <string name="show_archived_conversations">Archivált beszélgetések megjelenítése</string>
     <string name="archive">Archívum</string>

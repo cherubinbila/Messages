@@ -30,7 +30,6 @@
     <string name="mark_as_read">Marcáil mar Léamh</string>
     <string name="mark_as_unread">Marcáil mar Neamhléite</string>
     <string name="me">Mise</string>
-    <string name="enable_custom_notifications">Cumasaigh fógraí saincheaptha</string>
     <string name="unarchive">Díchartlann</string>
     <string name="empty_archive">Scrios gach comhrá sa chartlann</string>
     <string name="archived_conversations">Cartlann</string>

@@ -47,7 +47,6 @@
     <string name="mark_as_read">標為已讀</string>
     <string name="mark_as_unread">標為未讀</string>
     <string name="me">我</string>
-    <string name="enable_custom_notifications">啟用自訂通知</string>
     <string name="unarchive">取消封存</string>
     <string name="empty_archive">刪除所有已封存的對話</string>
     <string name="archived_conversations">封存</string>

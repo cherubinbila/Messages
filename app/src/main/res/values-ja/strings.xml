@@ -83,7 +83,6 @@
     <string name="no_archived_conversations">アーカイブされた会話が見つかりませんでした</string>
     <string name="restore_all_messages">すべてのメッセージを復元する</string>
     <string name="restore">復元</string>
-    <string name="enable_custom_notifications">カスタム通知を有効にする</string>
     <string name="keyword">キーワード</string>
     <string name="blocked_keywords">ブロックされたキーワード</string>
     <string name="manage_blocked_keywords">ブロックされたキーワードを管理する</string>

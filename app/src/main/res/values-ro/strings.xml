@@ -99,7 +99,6 @@
     <string name="couldnt_download_mms">Nu s-a putut descărca MMS</string>
     <string name="duplicate_item_warning">Elementul duplicat nu a fost inclus</string>
     <string name="restore">Restaurare</string>
-    <string name="enable_custom_notifications">Activează notificările personalizate</string>
     <string name="error_service_is_unavailable">Nu s-a putut trimite mesajul, serviciul nu este disponibil</string>
     <string name="faq_3_title">Aplicația acceptă mesajele programate?</string>
     <string name="archive">Arhivează</string>
