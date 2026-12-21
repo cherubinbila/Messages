@@ -5,11 +5,13 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.material3.Typography
 import android.graphics.Typeface
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -39,7 +41,11 @@ fun MessagesTheme(key: Any? = null, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val colorScheme = remember(context, key) { context.messagesColorScheme() }
     val typography = remember(context, key) { context.messagesTypography() }
-    MaterialTheme(colorScheme = colorScheme, typography = typography, shapes = MessagesShapes, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = typography, shapes = MessagesShapes) {
+        // Text and icons drawn outside a Surface take the theme's text color, not black, which
+        // could not be read on dark pages
+        CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface, content = content)
+    }
 }
 
 private val MessagesShapes = Shapes(
