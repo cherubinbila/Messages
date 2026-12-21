@@ -63,7 +63,6 @@
     <string name="faq_2_text">Ukuran MMS dibatasi oleh penyedia, Anda dapat menetapkan batas yang lebih kecil dalam pengaturan aplikasi.</string>
     <string name="faq_3_title">Apakah aplikasi mendukung penjadwalan pesan\?</string>
     <string name="faq_3_text">Ya, Anda bisa menjadwalkan pesan untuk dikirim di masa depan dengan menekan lama pada tombol Kirim dan memilih tanggal dan waktu yang diinginkan.</string>
-    <string name="enable_custom_notifications">Aktifkan notifikasi khusus</string>
     <string name="message_details">Detail pesan</string>
     <string name="message_details_receiver">Penerima</string>
     <string name="message_details_sent_at">Dikirim pukul</string>

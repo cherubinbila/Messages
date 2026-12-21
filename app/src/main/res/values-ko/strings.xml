@@ -27,7 +27,6 @@
     <string name="faq_2_title">받는 사람이 제 MMS를 못 받았다고 합니다. 제가 무엇을 해야 하나요?</string>
     <string name="faq_2_text">MMS 크기는 이동 통신사에서 제한합니다. 앱 설정에서 크기 제한을 더 작게 설정해 보세요.</string>
     <string name="new_message">새 메시지</string>
-    <string name="enable_custom_notifications">사용자 지정 알림 사용</string>
     <string name="empty_archive">보관한 대화 모두 삭제</string>
     <string name="show_archived_conversations">보관된 대화 표시</string>
     <plurals name="delete_conversations">

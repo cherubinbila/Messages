@@ -83,7 +83,6 @@
     <string name="schedule_send_warning">Laoskit ar pellgomzer war elum ha bezit sur n\'eus ket netra o lazhañ an arload en drekleur.</string>
     <string name="mark_as_read">Merkañ evel lennet</string>
     <string name="mark_as_unread">Merkañ evel anlennet</string>
-    <string name="enable_custom_notifications">Gweredekaat ar c\'hemennoù personelaet</string>
     <string name="empty_archive">Dilemel an holl gaozadennoù diellet</string>
     <string name="show_archived_conversations">Diskouez ar c\'haozeadennoù diellet</string>
     <string name="no_archived_conversations">N\'eus ket bet kavet kaozeadenn diellet ebet</string>

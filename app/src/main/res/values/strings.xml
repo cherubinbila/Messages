@@ -58,7 +58,6 @@
     <string name="mark_as_read">Mark as Read</string>
     <string name="mark_as_unread">Mark as Unread</string>
     <string name="me">Me</string>
-    <string name="enable_custom_notifications">Enable custom notifications</string>
     <!-- Archive -->
     <string name="unarchive">Unarchive</string>
     <string name="empty_archive">Delete all archived conversations</string>
@@ -500,7 +499,6 @@
         <item quantity="one">%d participant</item>
         <item quantity="other">%d participants</item>
     </plurals>
-    <string name="details_group_mms">Group MMS</string>
     <string name="details_scheduled">Scheduled messages</string>
     <string name="details_notifications_default">Default</string>
     <string name="details_notifications_custom">Custom</string>

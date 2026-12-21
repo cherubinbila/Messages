@@ -47,7 +47,6 @@
     <string name="mark_as_read">ทำเครื่องหมายว่าอ่านแล้ว</string>
     <string name="mark_as_unread">ทำเครื่องหมายว่ายังไม่ได้อ่าน</string>
     <string name="me">ฉัน</string>
-    <string name="enable_custom_notifications">เปิดใช้งานการแจ้งเตือนแบบกำหนดเอง</string>
     <string name="unarchive">นำออกจากที่เก็บถาวร</string>
     <string name="empty_archive">ลบการสนทนาที่เก็บถาวรทั้งหมด</string>
     <string name="archived_conversations">ที่เก็บถาวร</string>

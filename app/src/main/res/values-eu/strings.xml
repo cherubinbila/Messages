@@ -48,7 +48,6 @@
     <string name="mark_as_read">Markatu Irakurri gisa</string>
     <string name="mark_as_unread">Markatu ez irakurri gisa</string>
     <string name="me">Ni</string>
-    <string name="enable_custom_notifications">Gaitu jakinarazpen pertsonalizatuak</string>
     <string name="unarchive">Desartxibatu</string>
     <string name="empty_archive">Ezabatu gordetako elkarrizketa guztiak</string>
     <string name="archived_conversations">Artxibatu</string>

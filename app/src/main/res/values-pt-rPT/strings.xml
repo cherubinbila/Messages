@@ -66,7 +66,6 @@
     <string name="pin_conversation">Fixar</string>
     <string name="unpin_conversation">Desafixar</string>
     <string name="cancel_schedule_send">Cancelar envio agendado</string>
-    <string name="enable_custom_notifications">Ativar notificações personalizadas</string>
     <string name="empty_archive">Eliminar todas as conversas arquivadas</string>
     <string name="archived_conversations">Arquivo</string>
     <string name="show_archived_conversations">Mostrar conversas arquivadas</string>

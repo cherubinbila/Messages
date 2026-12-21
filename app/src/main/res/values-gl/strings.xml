@@ -76,7 +76,6 @@
     <string name="message_details_sent_at">Enviada o</string>
     <string name="message_details_received_at">Recibida o</string>
     <string name="me">Eu</string>
-    <string name="enable_custom_notifications">Activar notificacións personalizadas</string>
     <string name="unarchive">Non arquivar</string>
     <string name="empty_archive">Eliminar todas as conversas arquivadas</string>
     <string name="archived_conversations">Arquivo</string>

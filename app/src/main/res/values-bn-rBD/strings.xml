@@ -62,7 +62,6 @@
     <string name="archived_conversations">আর্কাইভকৃত বার্তাসমূহ</string>
     <string name="forward_message">ফরোয়ার্ড করুন</string>
     <string name="no_archived_conversations">কোনো আর্কাইভকৃত কথোপকথন পাওয়া যায়নি</string>
-    <string name="enable_custom_notifications">কাস্টম বিজ্ঞপ্তি সক্রিয় করুন</string>
     <string name="archive_emptied_successfully">আর্কাইভ সফলভাবে খালি করা হয়েছে</string>
     <string name="add_a_blocked_keyword">একটি ব্লকড কীওয়ার্ড যোগ করুন</string>
     <string name="unarchive">আর্কাইভ মুক্ত করুন</string>

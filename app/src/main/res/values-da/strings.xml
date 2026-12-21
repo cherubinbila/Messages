@@ -44,7 +44,6 @@
     <string name="mark_as_read">Markér som læst</string>
     <string name="mark_as_unread">Markér som ulæst</string>
     <string name="me">Mig</string>
-    <string name="enable_custom_notifications">Aktivér brugerdefinerede notifikationer</string>
     <string name="unarchive">Fjern arkivering</string>
     <string name="empty_archive">Slet alle arkiverede samtaler</string>
     <string name="archived_conversations">Arkiv</string>

@@ -103,7 +103,6 @@
     <string name="faq_2_text">O tamanho das MMS é limitado pelas operadoras. Tente definir um limite inferior nas definições da aplicação.</string>
     <string name="faq_3_title">Posso agendar mensagens com esta aplicação\?</string>
     <string name="faq_3_text">Sim, pode agendar mensagens e escolher a data e hora de envio com um toque longo no botão Enviar.</string>
-    <string name="enable_custom_notifications">Ativar notificações personalizadas</string>
     <string name="message_details">Detalhes da mensagem</string>
     <string name="app_launcher_name">Mensagens</string>
     <string name="keywords">Palavras-chave</string>
