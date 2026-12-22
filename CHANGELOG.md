@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.15.1] - 2026-12-22
 ### Changed
 - Libraries brought up to date: Kotlin 2.5, Compose 1.13 and Material 3 1.5, Android Gradle plugin 9.5.3 and Gradle 9.9.4, compiled against Android 37.2 (still targeting Android 16)
 
@@ -452,7 +454,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#927]: https://github.com/FossifyOrg/Messages/issues/927
 [#967]: https://github.com/FossifyOrg/Messages/issues/967
 
-[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.15.0...HEAD
+[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.15.1...HEAD
+[1.15.1]: https://github.com/cherubinbila/Messages/compare/1.15.0...1.15.1
 [1.15.0]: https://github.com/cherubinbila/Messages/compare/1.14.2...1.15.0
 [1.14.2]: https://github.com/cherubinbila/Messages/compare/1.14.1...1.14.2
 [1.14.1]: https://github.com/cherubinbila/Messages/compare/1.14.0...1.14.1
