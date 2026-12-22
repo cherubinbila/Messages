@@ -5,6 +5,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Libraries brought up to date: Kotlin 2.5, Compose 1.13 and Material 3 1.5, Android Gradle plugin 9.5.3 and Gradle 9.9.4, compiled against Android 37.2 (still targeting Android 16)
+
+### Fixed
+- The fallback names on attachment cards ("Attachment", "Unknown") follow a change of the app's language at once
 
 ## [1.15.0] - 2026-12-22
 ### Changed

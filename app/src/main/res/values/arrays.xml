@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- The icon colors of commons, with Kibaru's ochre in place of the green: the green's
          launcher alias (".Green", the one enabled out of the box) shows the ochre icon, so the
          default icon and the picker agree. Same order as appIconColorStrings in commons. -->
-    <array name="md_app_icon_colors">
+    <array name="md_app_icon_colors" tools:ignore="UnusedResources">
         <item>@color/md_red_700</item>
         <item>@color/md_pink_700</item>
         <item>@color/md_purple_700</item>

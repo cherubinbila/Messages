@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Kibaru's own icon color, an earth ochre -->
     <color name="kibaru_ochre">#FFC9661E</color>
     <!-- Kibaru's main color in the app: a deeper ochre, so white text on it stays readable (5:1) -->
     <color name="kibaru_primary">#FFB35415</color>
     <!-- Override commons: the main color an install starts with -->
-    <color name="default_primary_color">@color/kibaru_primary</color>
-    <color name="default_accent_color">@color/kibaru_primary</color>
+    <color name="default_primary_color" tools:ignore="UnusedResources">@color/kibaru_primary</color>
+    <color name="default_accent_color" tools:ignore="UnusedResources">@color/kibaru_primary</color>
 </resources>
