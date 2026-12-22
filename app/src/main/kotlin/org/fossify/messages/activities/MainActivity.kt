@@ -63,6 +63,7 @@ import org.fossify.messages.models.Conversation
 import org.fossify.messages.models.Events
 import org.fossify.messages.models.Message
 import org.fossify.messages.helpers.newestFirst
+import org.fossify.messages.helpers.shownAppIconColor
 import org.fossify.messages.models.SearchResult
 import org.fossify.messages.ui.conversations.ConversationListCallbacks
 import org.fossify.messages.ui.conversations.ConversationListScreen
@@ -558,7 +559,7 @@ class MainActivity : SimpleActivity(), ConversationListCallbacks {
 
     @SuppressLint("NewApi")
     private fun checkShortcut() {
-        val appIconColor = config.appIconColor
+        val appIconColor = shownAppIconColor()
         if (config.lastHandledShortcutColor != appIconColor) {
             val newConversation = getCreateNewContactShortcut(appIconColor)
 

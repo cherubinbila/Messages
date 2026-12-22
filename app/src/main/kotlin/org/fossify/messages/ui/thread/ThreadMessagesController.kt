@@ -129,12 +129,25 @@ class ThreadMessagesController(
 
     fun lastVisibleIndex() = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
 
+    /** False once the list shows its end, or when it is too short to scroll at all. */
+    fun canScrollDown() = listState.canScrollForward
+
     fun viewportHeight() = listState.layoutInfo.viewportSize.height
 
-    /** Calls [onScrolled] whenever the list moves, and [onStopped] when it comes to rest. */
+    /**
+     * Calls [onScrolled] whenever the list moves or its length changes (a short list that fills in
+     * never moves, yet whether it can scroll changes), and [onStopped] when it comes to rest.
+     */
     fun onScroll(onScrolled: () -> Unit, onStopped: () -> Unit) {
         activity.lifecycleScope.launch {
-            snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+            snapshotFlow {
+                listOf(
+                    listState.firstVisibleItemIndex,
+                    listState.firstVisibleItemScrollOffset,
+                    listState.layoutInfo.totalItemsCount,
+                    if (listState.canScrollForward) 1 else 0,
+                )
+            }
                 .distinctUntilChanged()
                 .collect { onScrolled() }
         }
