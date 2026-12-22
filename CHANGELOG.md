@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- The app is now called **Kibaru** ("the news" in Dioula), with its own icon, two speech bubbles answering each other, and an earth ochre as its color; it no longer shares Fossify Messages' name and look. The application id stays the same: it updates over the previous version with nothing lost
+- Ochre is the default main color, and the first one offered in "Colors and theme"; the app icon's ochre takes the place of the green
+- New screenshots and banner for the app's listing and the README
+
+### Fixed
+- Choosing the app icon's color works: it showed an error and kept the old icon
+- The button down to the last message no longer stays on screen in a conversation short enough to fit
 
 ## [1.14.2] - 2026-12-22
 ### Fixed
