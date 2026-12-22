@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.15.1] - 2026-12-22
+### Changed
+- Libraries brought up to date: Kotlin 2.5, Compose 1.13 and Material 3 1.5, Android Gradle plugin 9.5.3 and Gradle 9.9.4, compiled against Android 37.2 (still targeting Android 16)
+
+### Fixed
+- The fallback names on attachment cards ("Attachment", "Unknown") follow a change of the app's language at once
+
 ## [1.15.0] - 2026-12-22
 ### Changed
 - The app is now called **Kibaru** ("the news" in Dioula), with its own icon, two speech bubbles answering each other, and an earth ochre as its color; it no longer shares Fossify Messages' name and look. The application id stays the same: it updates over the previous version with nothing lost
@@ -447,7 +454,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#927]: https://github.com/FossifyOrg/Messages/issues/927
 [#967]: https://github.com/FossifyOrg/Messages/issues/967
 
-[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.15.0...HEAD
+[Unreleased]: https://github.com/cherubinbila/Messages/compare/1.15.1...HEAD
+[1.15.1]: https://github.com/cherubinbila/Messages/compare/1.15.0...1.15.1
 [1.15.0]: https://github.com/cherubinbila/Messages/compare/1.14.2...1.15.0
 [1.14.2]: https://github.com/cherubinbila/Messages/compare/1.14.1...1.14.2
 [1.14.1]: https://github.com/cherubinbila/Messages/compare/1.14.0...1.14.1

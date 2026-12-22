@@ -97,7 +97,7 @@ fun DocumentCard(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f, fill = false)) {
             Text(
-                text = title.ifEmpty { context.getString(R.string.attachment) },
+                text = title.ifEmpty { stringResource(R.string.attachment) },
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 2,
@@ -146,7 +146,7 @@ fun ContactCard(uri: Uri, clicks: AttachmentClicks, modifier: Modifier = Modifie
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f, fill = false)) {
             Text(
-                text = summary?.name?.ifEmpty { null } ?: context.getString(org.fossify.commons.R.string.unknown),
+                text = summary?.name?.ifEmpty { null } ?: stringResource(org.fossify.commons.R.string.unknown),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
