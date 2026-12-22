@@ -98,7 +98,6 @@
     <string name="faq_2_text">Kích cỡ MMS bị giới hạn bởi nhà mạng, bạn có thể thử giảm giới hạn trong cài đặt ứng dụng.</string>
     <string name="faq_3_title">Ứng dụng có hỗ trợ lên lịch gửi tin nhắn không?</string>
     <string name="faq_3_text">Có, bạn có thể lên lịch gửi tin nhắn trong tương lai bằng cách nhấn giữ nút Gửi rồi chọn ngày giờ mong muốn.</string>
-    <string name="app_launcher_name">Tin nhắn</string>
     <string name="keywords">Các từ khóa</string>
     <string name="export_blocked_keywords">Xuất từ khóa bị chặn</string>
     <string name="import_blocked_keywords">Nhập từ khóa bị chặn</string>

@@ -10,14 +10,14 @@ enum class ThemeChoice { LIGHT, DARK, BLACK, SYSTEM, CUSTOM }
 
 /** The text and page colors of the themes, and how a choice is read and saved in Fossify's settings. */
 object ThemeColors {
-    /** The main colors offered as swatches, after the app's own green. */
+    /** The main colors offered as swatches, after the app's own ochre. */
     val MAIN_COLORS = listOf(
         0xFF1565C0.toInt(), 0xFF00796B.toInt(), 0xFFE65100.toInt(), 0xFFC62828.toInt(), 0xFF6A1B9A.toInt(),
     )
 
-    /** The swatches to show: the app's green, the others, and [current] when it is none of them. */
+    /** The swatches to show: the app's ochre, the others, and [current] when it is none of them. */
     fun swatches(context: Context, current: Int): List<Int> =
-        swatches(context.getColor(org.fossify.commons.R.color.color_primary), current)
+        swatches(context.getColor(org.fossify.messages.R.color.kibaru_primary), current)
 
     /** Pure, for the tests: [appColor] first, then the main colors, then [current] if missing. */
     fun swatches(appColor: Int, current: Int): List<Int> {
@@ -78,7 +78,7 @@ object ThemeColors {
         config.textColor = palette.text
         config.backgroundColor = palette.background
         if (config.primaryColor == Color.WHITE || config.primaryColor == Color.BLACK) {
-            config.primaryColor = context.getColor(org.fossify.commons.R.color.color_primary)
+            config.primaryColor = context.getColor(org.fossify.messages.R.color.kibaru_primary)
         }
     }
 

@@ -40,7 +40,6 @@
     <string name="invalid_short_code">Nevar atbildēt uz īsajiem kodiem kā šis</string>
     <string name="no_archived_conversations">Netika atrasta neviena arhivēta saruna</string>
     <string name="restore">Atjaunot</string>
-    <string name="app_launcher_name">Ziņojumi</string>
     <string name="no_conversations_found">Netika atrasta neviena saglabāta saruna</string>
     <string name="no_reply_support">Sūtītājs neatbalsta atbildes</string>
     <string name="compress_error">Nav iespējams saspiest attēlu līdz atlasītajam lielumam</string>

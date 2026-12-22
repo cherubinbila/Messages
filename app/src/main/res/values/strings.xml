@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_launcher_name">Messages</string>
+    <string name="app_launcher_name" translatable="false">Kibaru</string>
     <string name="type_a_message">Type a message…</string>
     <string name="message_not_sent_short">Message not sent</string>
     <string name="message_not_sent_touch_retry">Not sent. Touch to retry.</string>
@@ -297,7 +297,7 @@
     <string name="setting_hint_keep_archived">They stay archived when a new message arrives</string>
     <string name="setting_title_recycle_bin">Recycle bin</string>
     <string name="setting_hint_recycle_bin">Deleted messages wait there before being erased</string>
-    <string name="setting_title_lock_app">Lock Messages</string>
+    <string name="setting_title_lock_app">Lock Kibaru</string>
     <string name="setting_hint_lock_app">Ask to unlock when opening the app</string>
     <string name="send_message">Send</string>
     <string name="search_in_messages">Search messages</string>
@@ -419,7 +419,7 @@
     <string name="move_down">Move down</string>
 
     <!-- App lock -->
-    <string name="lock_title_locked">Messages is locked</string>
+    <string name="lock_title_locked">Kibaru is locked</string>
     <string name="lock_confirm_identity">Confirm it’s you</string>
     <string name="lock_hint_device">Unlock with your fingerprint, your face or your phone’s code</string>
     <string name="lock_unlock">Unlock</string>
@@ -432,7 +432,7 @@
     </plurals>
     <string name="lock_too_many">Too many attempts</string>
     <string name="lock_wait">Try again in %s. The pause doubles with each new series of mistakes.</string>
-    <string name="lock_prompt_title">Unlock Messages</string>
+    <string name="lock_prompt_title">Unlock Kibaru</string>
     <string name="lock_prompt_use_code">Use the code</string>
     <string name="lock_choose_code">Choose a code</string>
     <string name="lock_choose_code_hint">4 to 8 digits</string>

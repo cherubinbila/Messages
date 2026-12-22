@@ -273,7 +273,7 @@
     <string name="setting_hint_keep_archived">Elles restent archivées quand un message arrive</string>
     <string name="setting_title_recycle_bin">Corbeille</string>
     <string name="setting_hint_recycle_bin">Les messages supprimés y attendent avant d’être effacés</string>
-    <string name="setting_title_lock_app">Verrouiller Messages</string>
+    <string name="setting_title_lock_app">Verrouiller Kibaru</string>
     <string name="setting_hint_lock_app">Demander de déverrouiller en ouvrant l’app</string>
     <string name="send_message">Envoyer</string>
     <string name="search_in_messages">Rechercher dans les messages</string>
@@ -322,7 +322,6 @@
     <string name="messages">Messages</string>
     <string name="suggestions">Suggestions</string>
     <string name="archived_conversations">Archive</string>
-    <string name="app_launcher_name">Messages</string>
     <string name="export_blocked_keywords">Exporter les mots-clés bloqués</string>
     <string name="import_blocked_keywords">Importer des mots clés bloqués</string>
     <string name="keywords">Mots-clés</string>
@@ -400,7 +399,7 @@
     <string name="move_down">Descendre</string>
 
     <!-- Verrouillage de l'app -->
-    <string name="lock_title_locked">Messages est verrouillé</string>
+    <string name="lock_title_locked">Kibaru est verrouillé</string>
     <string name="lock_confirm_identity">Confirme que c’est toi</string>
     <string name="lock_hint_device">Déverrouille avec ton empreinte, ton visage ou le code de ton téléphone</string>
     <string name="lock_unlock">Déverrouiller</string>
@@ -414,7 +413,7 @@
     </plurals>
     <string name="lock_too_many">Trop d’essais</string>
     <string name="lock_wait">Réessaie dans %s. La pause double à chaque nouvelle série d’erreurs.</string>
-    <string name="lock_prompt_title">Déverrouiller Messages</string>
+    <string name="lock_prompt_title">Déverrouiller Kibaru</string>
     <string name="lock_prompt_use_code">Utiliser le code</string>
     <string name="lock_choose_code">Choisis un code</string>
     <string name="lock_choose_code_hint">4 à 8 chiffres</string>
