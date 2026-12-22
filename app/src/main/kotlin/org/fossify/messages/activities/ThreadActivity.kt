@@ -961,6 +961,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun scrollToBottom() {
+        hideScrollToBottomButton()
         val position = getOrCreateThreadAdapter().currentList.lastIndex
         if (position >= 0) {
             getOrCreateThreadAdapter().scrollToIndex(position, smoothScroll = true)
@@ -972,7 +973,9 @@ class ThreadActivity : SimpleActivity() {
         controller.onScroll(
             onScrolled = {
                 tryLoadMoreMessages()
-                val isCloseToBottom = controller.lastVisibleIndex() >= controller.itemCount - SCROLL_TO_BOTTOM_FAB_LIMIT
+                // A list too short to scroll is always at its bottom
+                val isCloseToBottom = !controller.canScrollDown() ||
+                    controller.lastVisibleIndex() >= controller.itemCount - SCROLL_TO_BOTTOM_FAB_LIMIT
                 if (isCloseToBottom) hideScrollToBottomButton() else showScrollToBottomButton()
             },
             onStopped = { tryLoadMoreMessages() }

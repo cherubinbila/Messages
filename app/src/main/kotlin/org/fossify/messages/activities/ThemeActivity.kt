@@ -11,7 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import org.fossify.commons.extensions.baseConfig
-import org.fossify.commons.extensions.checkAppIconColor
 import org.fossify.commons.extensions.formatTime
 import org.fossify.commons.extensions.getAppIconColors
 import org.fossify.commons.extensions.getFilenameFromUri
@@ -42,6 +41,8 @@ import org.fossify.messages.ui.settings.ThemeHeaderModel
 import org.fossify.messages.ui.settings.ThemeTile
 import org.fossify.messages.ui.updateSystemBars
 import org.fossify.messages.helpers.safeFontName
+import org.fossify.messages.helpers.applyAppIconColor
+import org.fossify.messages.helpers.shownAppIconColor
 import java.io.File
 import java.io.IOException
 
@@ -135,7 +136,7 @@ class ThemeActivity : SimpleActivity() {
             SettingsSection(
                 getString(R.string.theme_icon_and_font),
                 listOf(
-                    colorRow(ICON_ROW, CommonsR.string.app_icon_color, baseConfig.appIconColor) { pickIconColor() },
+                    colorRow(ICON_ROW, CommonsR.string.app_icon_color, shownAppIconColor()) { pickIconColor() },
                     SettingItem(FONT_ROW, getString(CommonsR.string.app_font), value = fontName()) { pickFont() },
                 ),
             )
@@ -157,10 +158,10 @@ class ThemeActivity : SimpleActivity() {
     private fun pickIconColor() {
         val pick = {
             val title = getString(CommonsR.string.app_icon_color)
-            showSwatchPicker(title, getAppIconColors(), baseConfig.appIconColor) {
+            showSwatchPicker(title, getAppIconColors(), shownAppIconColor()) {
                 changed {
                     baseConfig.appIconColor = it
-                    checkAppIconColor()
+                    applyAppIconColor(it)
                 }
             }
         }

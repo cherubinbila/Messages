@@ -1,3 +1,23 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
-    <path android:fillColor="#ffffff" android:pathData="M198.4 320.29l-22.08 22.08q-4.56 4.56-10.44 2.04-5.88-2.52-5.88-9V185.89q0-7.92 5.64-13.56 5.64-5.64 13.56-5.64h153.6q7.92 0 13.56 5.64 5.64 5.64 5.64 13.56v115.2q0 7.92-5.64 13.56-5.64 5.64-13.56 5.64zm9.6-38.4h57.6q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76H208q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76zm0-28.8h96q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76h-96q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76zm0-28.8h96q4.08 0 6.84-2.76t2.76-6.84q0-4.08-2.76-6.84t-6.84-2.76h-96q-4.08 0-6.84 2.76t-2.76 6.84q0 4.08 2.76 6.84t6.84 2.76z" android:strokeWidth="0.24"/>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kibaru: two speech bubbles answering each other, kept inside the 66 dp safe circle of adaptive icons.
+     The lines of the front bubble are holes, so they take the icon's background color. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="56.5"
+        android:scaleX="0.6"
+        android:scaleY="0.6"
+        android:translateY="-2.5">
+        <path
+            android:fillColor="#C8FFFFFF"
+            android:pathData="M24,24h36a10,10 0,0 1,10 10v16a10,10 0,0 1,-10 10H38l-12,9v-9h-2a10,10 0,0 1,-10 -10V34a10,10 0,0 1,10 -10z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M84,46H52a10,10 0,0 0,-10 10v14a10,10 0,0 0,10 10h20l12,9v-9a10,10 0,0 0,10 -10V56a10,10 0,0 0,-10 -10zM56,58.75h24a2.25,2.25 0,0 1,0 4.5h-24a2.25,2.25 0,0 1,0 -4.5zM56,66.75h15a2.25,2.25 0,0 1,0 4.5h-15a2.25,2.25 0,0 1,0 -4.5z" />
+    </group>
 </vector>

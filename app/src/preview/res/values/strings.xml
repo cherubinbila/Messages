@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Messages (preview)</string>
-    <string name="app_launcher_name">Messages (preview)</string>
+    <string name="app_name" translatable="false">Kibaru (preview)</string>
+    <string name="app_launcher_name">Kibaru (preview)</string>
 </resources>
